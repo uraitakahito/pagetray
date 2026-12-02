@@ -32,39 +32,13 @@ pub fn parse_http_error_metadata(
     crate::json_errors::parse_error_metadata(response_body, response_headers)
 }
 
-pub(crate) mod shape_add_review_marks;
-
-pub(crate) mod shape_create_file;
-
-pub(crate) mod shape_create_file_input;
-
-pub(crate) mod shape_create_page;
-
-pub(crate) mod shape_create_page_input;
-
-pub(crate) mod shape_delete_files;
-
-pub(crate) mod shape_delete_pages;
-
-pub(crate) mod shape_get_file_rules;
-
 pub(crate) mod shape_get_health;
 
 pub(crate) mod shape_get_message_facets;
 
-pub(crate) mod shape_get_page_facets;
-
-pub(crate) mod shape_list_files;
-
 pub(crate) mod shape_list_messages;
 
-pub(crate) mod shape_list_pages;
-
-pub(crate) mod shape_list_reviews;
-
 pub(crate) mod shape_put_message;
-
-pub(crate) mod shape_set_reply_state;
 
 pub(crate) fn or_empty_doc(data: &[u8]) -> &[u8] {
     if data.is_empty() {
@@ -74,49 +48,23 @@ pub(crate) fn or_empty_doc(data: &[u8]) -> &[u8] {
     }
 }
 
-pub(crate) mod shape_add_review_marks_input;
-
-pub(crate) mod shape_conflict;
-
-pub(crate) mod shape_create_file_output;
-
-pub(crate) mod shape_create_page_output;
-
 pub(crate) mod shape_forbidden;
 
 pub(crate) mod shape_internal_error;
-
-pub(crate) mod shape_not_found;
 
 pub(crate) mod shape_payload_too_large;
 
 pub(crate) mod shape_put_message_input;
 
-pub(crate) mod shape_set_reply_state_input;
-
 pub(crate) mod shape_unavailable;
-
-pub(crate) mod shape_unsupported_media_type;
 
 pub(crate) mod shape_validation_exception;
 
 pub(crate) mod shape_facet_counts;
 
-pub(crate) mod shape_file_types;
-
-pub(crate) mod shape_files;
-
 pub(crate) mod shape_messages;
 
-pub(crate) mod shape_pages;
-
-pub(crate) mod shape_paths;
-
-pub(crate) mod shape_reviews_of;
-
 pub(crate) mod shape_sender;
-
-pub(crate) mod shape_targets;
 
 pub(crate) mod shape_validation_exception_field_list;
 
@@ -124,14 +72,6 @@ pub(crate) mod shape_actor_summary;
 
 pub(crate) mod shape_facet_count;
 
-pub(crate) mod shape_file;
-
-pub(crate) mod shape_file_type;
-
 pub(crate) mod shape_message;
-
-pub(crate) mod shape_page;
-
-pub(crate) mod shape_review_of;
 
 pub(crate) mod shape_validation_exception_field;

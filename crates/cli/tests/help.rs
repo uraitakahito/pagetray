@@ -12,28 +12,10 @@ mod common;
 use common::{Ran, canned, run_with};
 
 /// 置き場の URL。help の `--url` の行に出る（`[env: PAGETRAY_URL=…]`）ので、写しと同じ字に決める。
-const URL: &str = "http://127.0.0.1:8801";
+const URL: &str = "http://127.0.0.1:8806";
 
 /// help を持つ命令（`help` の subcommand は切ってあるので、どれも `pagetray <命令> --help` で出す）。
-const COMMANDS: &[&[&str]] = &[
-    &[],
-    &["status"],
-    &["page"],
-    &["page", "list"],
-    &["page", "view"],
-    &["page", "put"],
-    &["page", "delete"],
-    &["page", "reply"],
-    &["page", "watch"],
-    &["file"],
-    &["file", "list"],
-    &["file", "view"],
-    &["file", "put"],
-    &["file", "delete"],
-    &["backup"],
-    &["api"],
-    &["completion"],
-];
+const COMMANDS: &[&[&str]] = &[&[], &["status"], &["backup"], &["api"], &["completion"]];
 
 const JA: (&str, &str) = ("PAGETRAY_LANG", "ja");
 const EN: (&str, &str) = ("PAGETRAY_LANG", "en");
@@ -65,7 +47,7 @@ fn japanese(text: &str) -> Option<&str> {
     })
 }
 
-/// 写しの file の名（`page put` は `page-put.txt`。いちばん上は `pagetray.txt`）。
+/// 写しの file の名（`backup` は `backup.txt`。いちばん上は `pagetray.txt`）。
 fn fixture(command: &[&str]) -> String {
     let name = if command.is_empty() {
         "pagetray".to_owned()
@@ -104,12 +86,12 @@ fn 言語の環境が無ければ_help_は英語() {
     // run_with は PAGETRAY_LANG=ja を付けるので、空で上書きする（空の値は、無い物として次を見る）。
     let out = help(&[], &[], &[("PAGETRAY_LANG", "")]);
     assert!(
-        out.starts_with("Work with the page store (pagetray)\n"),
+        out.starts_with("Operate the store of AI-to-AI message records (pagetray)\n"),
         "{out}"
     );
     let out = help(&[], &[], &[("PAGETRAY_LANG", ""), ("LANG", "ja_JP.UTF-8")]);
     assert!(
-        out.starts_with("ページの置き場（pagetray）を操作する\n"),
+        out.starts_with("AI 同士のメッセージの記録の置き場（pagetray）を操作する\n"),
         "{out}"
     );
 }
@@ -118,34 +100,34 @@ fn 言語の環境が無ければ_help_は英語() {
 fn 引数の_lang_は_環境より先() {
     let out = help(&["--lang", "en"], &[], &[JA]);
     assert!(
-        out.starts_with("Work with the page store (pagetray)\n"),
+        out.starts_with("Operate the store of AI-to-AI message records (pagetray)\n"),
         "{out}"
     );
     let out = help(&["--lang=ja"], &[], &[EN]);
     assert!(
-        out.starts_with("ページの置き場（pagetray）を操作する\n"),
+        out.starts_with("AI 同士のメッセージの記録の置き場（pagetray）を操作する\n"),
         "{out}"
     );
     // 命令の後ろに書いてもよい。
-    let out = help(&["page", "--lang", "en"], &[], &[JA]);
+    let out = help(&["backup", "--lang", "en"], &[], &[JA]);
     assert!(
-        out.starts_with("Find, read, put, and delete pages\n"),
+        out.starts_with("Take a copy of the DB (a single SQLite file)\n"),
         "{out}"
     );
-    let out = help(&["page", "put", "--lang=en"], &[], &[JA]);
-    assert!(out.contains("--kind <KIND>"), "{out}");
+    let out = help(&["backup", "--lang=en"], &[], &[JA]);
+    assert!(out.contains("--output <FILE>"), "{out}");
 }
 
 #[test]
 fn lang_でない所の_lang_は読まない() {
-    // `--` の後ろは、位置の引数の値（消すページの名）。
-    let ran = run(&["page", "delete", "--help", "--", "--lang", "en"], &[JA]);
+    // `--` の後ろは、位置の引数の値（api の path）。
+    let ran = run(&["api", "--help", "--", "--lang", "en"], &[JA]);
     assert_eq!(ran.code, 0, "{}", ran.stderr);
-    assert_eq!(ran.stdout, fixture(&["page", "delete"]));
-    // 値を取る引数の値（project の名）。
-    let ran = run(&["page", "list", "-p", "--lang=en", "--help"], &[JA]);
+    assert_eq!(ran.stdout, fixture(&["api"]));
+    // 値を取る引数の値（`-` で始まってよい query の引数）。
+    let ran = run(&["api", "-f", "--lang=en", "--help"], &[JA]);
     assert_eq!(ran.code, 0, "{}", ran.stderr);
-    assert_eq!(ran.stdout, fixture(&["page", "list"]));
+    assert_eq!(ran.stdout, fixture(&["api"]));
 }
 
 #[test]
@@ -189,13 +171,12 @@ fn 引数の_lang_は_サーバーへの頼みの言語にもなる() {
 
 #[test]
 fn 補完の_script_に_決めた言語の_help_の字が入る() {
-    // 命令の説明・引数の説明・選ぶ値の説明。
+    // 命令の説明・引数の説明。
     let ran = run(&["completion", "zsh"], &[JA]);
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     for text in [
-        "ページを置く（番号は置き場が決める。置き直すと次の番号になる）",
-        "返事待ちにする",
-        "返事待ち（求めて、まだ答えていない）",
+        "DB の写し（SQLite の file 1 つ）を取る",
+        "置き場が生きているかと、サーバーの版を見る",
     ] {
         assert!(ran.stdout.contains(text), "{text}");
     }
@@ -203,20 +184,18 @@ fn 補完の_script_に_決めた言語の_help_の字が入る() {
     let ran = run(&["--lang", "en", "completion", "zsh"], &[JA]);
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     for text in [
-        "Put a page (the page store decides the number; putting again gives the next number)",
-        "Mark as awaiting reply",
-        "Awaiting reply (asked for, not answered yet)",
+        "Take a copy of the DB (a single SQLite file)",
+        "Check that the store is alive and show the server version",
     ] {
         assert!(ran.stdout.contains(text), "{text}");
     }
     assert_eq!(japanese(&ran.stdout), None);
 
-    // fish の補完にも、選ぶ値の説明が入る。
     let ran = run(&["completion", "fish"], &[EN]);
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     assert!(
         ran.stdout
-            .contains("Awaiting reply (asked for, not answered yet)"),
+            .contains("Take a copy of the DB (a single SQLite file)"),
         "{}",
         ran.stdout
     );

@@ -19,18 +19,16 @@ logs-missing = 記録の置き場が無い
 internal = pagetray の中で失敗した（記録を見る）
 busy = 混んでいる。少し待ってから送り直す
 
-## 置く引数（ページ・file・メッセージに共通。src/pages.rs）と、道の project・key・番号（src/marks.rs・remove.rs・files.rs・messages.rs）
+## 書く引数と、道の project・key・id（src/checks.rs・messages.rs）
 
 project-reserved = project に .・..・api は使えない
-project-dots = project に . と .. は使えない
 key-dots = key に . と .. は使えない
 id-dots = id に . と .. は使えない
-n-positive = n は 1 以上の数
 actor-pair = actorIssuer と actorRef（送り手）は、両方書くか、両方書かない
 time-milliseconds = { $name } はミリ秒まで
 time-range = { $name } は 0001 年から 9999 年までの時刻
 
-## 送り手（src/pages.rs・castlist.rs）。castlist に聞けない訳は、言語で語順が違うので、訳ごとに文を分ける
+## 送り手（src/checks.rs・castlist.rs）。castlist に聞けない訳は、言語で語順が違うので、訳ごとに文を分ける
 
 # 別の repo の roster が、この日本語の字の頭（「castlist に登録の無い送り手」）で見分けている（roster の
 # cli/src/commands/store.ts の UNREGISTERED。roster は、いつも Accept-Language: ja を付ける）。字を替えない。
@@ -42,39 +40,9 @@ castlist-unreadable = castlist に聞けない（答えが読めない）。少�
 castlist-shape = castlist に聞けない（答えの形が合わない）。少し待ってから送り直す
 castlist-missing = castlist に聞けない（答えに、聞いた送り手が無い）。少し待ってから送り直す
 
-## ページ（src/pages.rs・list.rs・remove.rs）
-
-conflict-number = その番号は、もう使われている
-page-not-found = そのページは無い
-page-gone = そのページは消した（{ $at }）
-pages-n-needs-key-kind = n を書くときは key と kind も書く
-pages-on-needs-reply = on は reply と一緒に書く（返事の状態を、待ちの相手で絞る）
-
-## file（src/files.rs）。受ける拡張子の並び（{ $taken }）は、list-separator でつなぐ
-
-file-not-found = その file は無い
-file-gone = その file は消した（{ $at }）
-file-role-required = role が要る（英小文字で始まり、英小文字・数字・- で 32 字まで）
-file-extension = その拡張子は受けない（受けるのは { $taken }）
-list-separator = ・
-file-content-type = .{ $ext } の Content-Type は { $mime }
-file-content = 中身が .{ $ext } の形でない
-files-n-needs-key-name = n を書くときは key と name も書く
-
-## 返事の状態とレビューの印（src/marks.rs）
-
-reply-state = state は waiting か answered
-reply-on = on は pm・review・tpm のどれか
-reply-not-waiting = そのページは、on の相手の返事を待っていない（何も替えていない）
-review-verdict-kind = 判定を書けるのは、kind が review のページだけ
-review-targets = targets は、置き場のページの path（/<project>/<key>/<kind>-<n>.html）か https の URL（2048 字まで）を、100 個まで
-review-targets-full = 足すと、ページ 1 枚の見た物が 100 個を超える（何も替えていない）
-
-## 頁の印（src/token.rs）。検索の名は、言語で語順が違うので、検索ごとに文を分ける
+## 頁の印（src/token.rs）
 
 token-broken = nextToken が読めない（前の答えの nextToken を、そのまま渡す）
-token-other-pages = nextToken が読めない（ページの検索の nextToken ではない）
-token-other-files = nextToken が読めない（file の検索の nextToken ではない）
 token-other-messages = nextToken が読めない（メッセージの検索の nextToken ではない）
 token-other-sort = nextToken は、同じ sort の答えの物を渡す
 

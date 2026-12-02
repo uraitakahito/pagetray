@@ -1,6 +1,7 @@
-//! 新着の知らせ（SSE。`GET /api/events`）。ページを置くと名の無い event、file を置くと `event: file`、返事と印を書くと
-//! `event: reply`・`event: review`（替わらなかった時も）。消した時は送らない。中身は、API の答えと同じ camelCase の記録
-//! （ページの記録に `url` は入らない）。遅れて取りこぼした聞き手は、捨てた分を飛ばして続ける（容量 64）。
+//! 新着の知らせ（SSE。`GET /api/events`）。メッセージの記録を置く・書き足すと `event: message-record`（替わらなかった時も）。
+//! 中身は、API の答えと同じ camelCase の記録。遅れて取りこぼした聞き手は、捨てた分を飛ばして続ける（容量 64）。
+//! 中身と書き足しの知らせの細かい決まりは tests/messages.rs が見る。2.x のページ・file・返事・印の知らせ（名の無い event・
+//! `file`・`reply`・`review`）は、3.0.0 で artifact-shelf に移した。
 
 mod common;
 
@@ -8,7 +9,7 @@ use std::time::Duration;
 
 use axum::body::Body;
 use axum::http::{StatusCode, header};
-use common::{App, PNG, get, html};
+use common::{App, get, message};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -66,134 +67,53 @@ async fn quiet(body: &mut Body) {
 async fn a_put_is_pushed_to_listeners() {
     let s = App::start().await;
     let mut body = listen(&s).await;
-    s.place(
-        "p",
-        "SKILLS-14",
-        "result",
-        "role=software-engineer&workspace=workspace:1",
-        &html("結果", "できた"),
-    )
-    .await;
+    let made = s.place_message("p", "m-1", "").await;
     let (name, json) = next(&mut body).await;
-    // 名の無い event（前からの受け手は、これだけを読む）。
-    assert_eq!(name, None);
-    assert_eq!(json["path"], "/p/SKILLS-14/result-1.html");
-    assert_eq!(json["role"], "software-engineer");
-    assert_eq!(json["title"], "結果");
-    assert_eq!(json["n"], "1");
-    assert!(json.get("url").is_none(), "{json}");
-    assert!(json.get("location").is_none(), "{json}");
+    assert_eq!(name.as_deref(), Some("message-record"));
+    assert_eq!(json["project"], "p");
+    assert_eq!(json["id"], "m-1");
+    assert_eq!(json, made);
     // 中身は、一覧の行と同じ記録（camelCase。時刻も同じ字）。
-    let (_, _, listed) = s.json("/api/pages?project=p").await;
-    assert_eq!(json, listed["pages"][0]);
+    let (_, _, listed) = s.json("/api/messages?project=p").await;
+    assert_eq!(json, listed["messages"][0]);
     assert!(json["createdAt"].is_string(), "{json}");
 }
 
 #[tokio::test]
-async fn a_file_is_pushed_as_a_file_event() {
+async fn refused_writes_push_nothing() {
     let s = App::start().await;
     let mut body = listen(&s).await;
-    s.place_file("p", "K-1", "name=shot.png&role=tpm", "image/png", PNG)
-        .await;
-    let (name, json) = next(&mut body).await;
-    assert_eq!(name.as_deref(), Some("file"));
-    assert_eq!(json["path"], "/p/K-1/files/shot-1.png");
-    assert_eq!(json["project"], "p");
-    assert_eq!(json["key"], "K-1");
-    assert!(json.get("url").is_none(), "{json}");
-    let (_, _, listed) = s.json("/api/files?project=p").await;
-    assert_eq!(json, listed["files"][0]);
-}
-
-#[tokio::test]
-async fn replies_and_review_marks_are_pushed_even_when_nothing_changes() {
-    let s = App::start().await;
-    s.place("p", "K-1", "review", "role=staff-engineer", "<p>x</p>")
-        .await;
-    let page = "/p/K-1/review-1.html";
-    let mut body = listen(&s).await;
-
-    let (status, _, answer) = s.reply(page, json!({ "state": "waiting" })).await;
-    assert_eq!(status, StatusCode::OK, "{answer}");
-    let (name, json) = next(&mut body).await;
-    assert_eq!(name.as_deref(), Some("reply"));
-    assert_eq!(json, answer);
-    assert_eq!(json["path"], page);
-    assert!(json["askedAt"].is_string(), "{json}");
-    // 同じ相手を待つ間の waiting は何も替えないが、知らせは送る。
-    let (status, _, again) = s.reply(page, json!({ "state": "waiting" })).await;
-    assert_eq!(status, StatusCode::OK);
-    let (name, json) = next(&mut body).await;
-    assert_eq!(name.as_deref(), Some("reply"));
-    assert_eq!(json, again);
-
-    let (status, _, marked) = s
-        .review(
-            page,
-            Some(json!({ "verdict": "approve", "targets": ["/p/K-1/plan-1.html"] })),
-        )
-        .await;
-    assert_eq!(status, StatusCode::OK, "{marked}");
-    let (name, json) = next(&mut body).await;
-    assert_eq!(name.as_deref(), Some("review"));
-    assert_eq!(json, marked);
-    assert_eq!(json["verdict"], "approve");
-    // 本文の無い印（何も替えない）も、知らせは送る。
-    let (status, _, _) = s.review(page, None).await;
-    assert_eq!(status, StatusCode::OK);
-    let (name, _) = next(&mut body).await;
-    assert_eq!(name.as_deref(), Some("review"));
-}
-
-#[tokio::test]
-async fn refused_writes_and_deletes_push_nothing() {
-    let s = App::start().await;
-    s.place("p", "K-1", "plan", "role=tpm", "<p>x</p>").await;
-    s.place_file("p", "K-1", "name=shot.png&role=tpm", "image/png", PNG)
-        .await;
-    let mut body = listen(&s).await;
-    // 断った書き込み（409・404）は知らせない。
-    let (status, _, _) = s
-        .reply(
-            "/p/K-1/plan-1.html",
-            json!({ "state": "answered", "on": "review" }),
-        )
-        .await;
-    assert_eq!(status, StatusCode::CONFLICT);
-    let (status, _, _) = s
-        .reply("/p/K-1/plan-9.html", json!({ "state": "waiting" }))
-        .await;
-    assert_eq!(status, StatusCode::NOT_FOUND);
-    // 消した時は送らない。
-    let (status, _, json) = s.remove("project=p").await;
-    assert_eq!(status, StatusCode::OK, "{json}");
-    let (status, _, json) = s.remove_files("project=p").await;
-    assert_eq!(status, StatusCode::OK, "{json}");
+    let mut bad = message();
+    bad["state"] = json!("done");
+    let (status, _, _) = s.put_message("p", "m-1", "", bad).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _, _) = s.put_message("api", "m-1", "", message()).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
     quiet(&mut body).await;
     // 次に置いた物が、次の知らせ。
-    s.place("p", "K-1", "plan", "role=tpm", "<p>y</p>").await;
+    s.place_message("p", "m-2", "").await;
     let (name, json) = next(&mut body).await;
-    assert_eq!(name, None);
-    assert_eq!(json["path"], "/p/K-1/plan-2.html");
+    assert_eq!(name.as_deref(), Some("message-record"));
+    assert_eq!(json["id"], "m-2");
 }
 
 #[tokio::test]
 async fn a_lagging_listener_drops_what_it_missed_and_goes_on() {
     let s = App::start().await;
     let mut body = listen(&s).await;
-    // 読まずに 70 枚。覚えておけるのは新しい 64 件なので、初めの 6 件は捨てる。
-    for _ in 0..70 {
-        s.place("p", "K-1", "result", "role=tpm", "<p>x</p>").await;
+    // 読まずに 70 件。覚えておけるのは新しい 64 件なので、初めの 6 件は捨てる。
+    for n in 1..=70 {
+        s.place_message("p", &format!("m-{n}"), "").await;
     }
     let (_, json) = next(&mut body).await;
-    assert_eq!(json["path"], "/p/K-1/result-7.html");
+    assert_eq!(json["id"], "m-7");
     for n in 8..=70 {
         let (_, json) = next(&mut body).await;
-        assert_eq!(json["path"], format!("/p/K-1/result-{n}.html"));
+        assert_eq!(json["id"], format!("m-{n}"));
     }
-    s.place("p", "K-1", "result", "role=tpm", "<p>x</p>").await;
+    s.place_message("p", "m-71", "").await;
     let (_, json) = next(&mut body).await;
-    assert_eq!(json["path"], "/p/K-1/result-71.html");
+    assert_eq!(json["id"], "m-71");
 }
 
 #[tokio::test]
@@ -201,7 +121,7 @@ async fn every_listener_hears_each_put() {
     let s = App::start().await;
     let mut a = listen(&s).await;
     let mut b = listen(&s).await;
-    s.place("p", "K-1", "plan", "role=tpm", "<p>x</p>").await;
-    assert_eq!(next(&mut a).await.1["path"], "/p/K-1/plan-1.html");
-    assert_eq!(next(&mut b).await.1["path"], "/p/K-1/plan-1.html");
+    s.place_message("p", "m-1", "").await;
+    assert_eq!(next(&mut a).await.1["id"], "m-1");
+    assert_eq!(next(&mut b).await.1["id"], "m-1");
 }

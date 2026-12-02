@@ -85,50 +85,6 @@ impl Server {
         })
     }
 
-    /// API を直に呼んで 1 枚置き、置き場の中の path を返す（置く命令の試験でない所で、材料を置くため）。
-    /// `query` は `role=…` などの引数（`&` でつなぐ）。
-    pub fn place(&self, project: &str, key: &str, kind: &str, query: &str, html: &str) -> String {
-        let uri = format!("/api/projects/{project}/keys/{key}/kinds/{kind}/pages?{query}");
-        let (status, json) = self.send("POST", &uri, Some("text/html"), html.as_bytes().to_vec());
-        assert_eq!(status, 201, "{json}");
-        json["path"].as_str().unwrap().to_owned()
-    }
-
-    /// API を直に呼んで file を 1 つ置き、置き場の中の path を返す。
-    pub fn place_file(
-        &self,
-        project: &str,
-        key: &str,
-        query: &str,
-        content_type: &str,
-        body: &[u8],
-    ) -> String {
-        let uri = format!("/api/projects/{project}/keys/{key}/files?{query}");
-        let (status, json) = self.send("POST", &uri, Some(content_type), body.to_vec());
-        assert_eq!(status, 201, "{json}");
-        json["path"].as_str().unwrap().to_owned()
-    }
-
-    /// ページの返事の状態を、API を直に呼んで書く（`path` はページの path）。
-    pub fn reply(&self, path: &str, state: &str) {
-        let (project, key, file) = {
-            let mut parts = path.trim_start_matches('/').splitn(3, '/');
-            (
-                parts.next().unwrap(),
-                parts.next().unwrap(),
-                parts.next().unwrap(),
-            )
-        };
-        let (kind, n) = file
-            .strip_suffix(".html")
-            .and_then(|f| f.rsplit_once('-'))
-            .unwrap();
-        let uri = format!("/api/projects/{project}/keys/{key}/kinds/{kind}/pages/{n}/reply");
-        let body = serde_json::json!({ "state": state }).to_string();
-        let (status, json) = self.send("PUT", &uri, Some("application/json"), body.into_bytes());
-        assert_eq!(status, 200, "{json}");
-    }
-
     /// メッセージの記録を、API を直に呼んで置く・書き足す（CLI に、その命令は無い）。
     pub fn put_message(&self, project: &str, id: &str, body: &serde_json::Value) {
         let uri = format!("/api/projects/{project}/messages/{id}");
@@ -147,9 +103,6 @@ impl Drop for Server {
         let _ = std::fs::remove_dir_all(&self.dir);
     }
 }
-
-/// 中身の見方に合う、小さな PNG（頭の印だけ）。
-pub const PNG: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR";
 
 /// 命令の結果。
 pub struct Ran {
@@ -290,15 +243,4 @@ pub fn scripted(answers: Vec<(&'static str, String)>) -> (String, mpsc::Receiver
         }
     });
     (url, received)
-}
-
-pub fn html(title: &str, text: &str) -> String {
-    format!(
-        "<!doctype html><html><head><title>{title}</title></head><body><p>{text}</p></body></html>"
-    )
-}
-
-/// tab 区切りの出力を、行と欄に分ける。
-pub fn rows(stdout: &str) -> Vec<Vec<&str>> {
-    stdout.lines().map(|l| l.split('\t').collect()).collect()
 }

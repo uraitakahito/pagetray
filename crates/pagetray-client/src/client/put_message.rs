@@ -3,7 +3,7 @@ impl super::Client {
     /// Constructs a fluent builder for the [`PutMessage`](crate::operation::put_message::builders::PutMessageFluentBuilder) operation.
     ///
     /// - The fluent builder is configurable:
-    ///   - [`project(impl Into<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::project) / [`set_project(Option<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::set_project):<br>required: **true**<br>状態の folder の名（ページの project と同じ）。`api`・`.`・`..` は置けない（server が 400）。<br>
+    ///   - [`project(impl Into<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::project) / [`set_project(Option<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::set_project):<br>required: **true**<br>project の名。`api`・`.`・`..` は置けない（server が 400）。<br>
     ///   - [`id(impl Into<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::id) / [`set_id(Option<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::set_id):<br>required: **true**<br>メッセージの id（呼ぶ側が付ける。project の中で 1 つ）。`.`・`..` は置けない（server が 400）。<br>
     ///   - [`actor_issuer(impl Into<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::actor_issuer) / [`set_actor_issuer(Option<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::set_actor_issuer):<br>required: **false**<br>付随する id を出した物（`actorRef` と組。片方だけは 400）。<br>
     ///   - [`actor_ref(impl Into<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::actor_ref) / [`set_actor_ref(Option<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::set_actor_ref):<br>required: **false**<br>付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。<br>
@@ -19,7 +19,7 @@ impl super::Client {
     ///   - [`deliveries(i32)`](crate::operation::put_message::builders::PutMessageFluentBuilder::deliveries) / [`set_deliveries(Option<i32>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::set_deliveries):<br>required: **false**<br>受け手に本文を出した回数（呼ぶ側が数えて書く）。書き足す時は、大きい方を保つ。<br>
     ///   - [`reply_to(impl Into<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::reply_to) / [`set_reply_to(Option<String>)`](crate::operation::put_message::builders::PutMessageFluentBuilder::set_reply_to):<br>required: **false**<br>返事の先のメッセージの id。<br>
     /// - On success, responds with [`PutMessageOutput`](crate::operation::put_message::PutMessageOutput) with field(s):
-    ///   - [`project(String)`](crate::operation::put_message::PutMessageOutput::project): URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
+    ///   - [`project(String)`](crate::operation::put_message::PutMessageOutput::project): URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
     ///   - [`id(String)`](crate::operation::put_message::PutMessageOutput::id): メッセージの id: 英数字と `.`・`_`・`-` で 128 字まで。
     ///   - [`key(Option<String>)`](crate::operation::put_message::PutMessageOutput::key): Key（課題の名）。書いて置いた時だけ。
     ///   - [`heading(String)`](crate::operation::put_message::PutMessageOutput::heading): メッセージの見出しの名。

@@ -7,14 +7,12 @@ use std::time::Duration;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
-use common::{App, PNG, error_type, get, html, refused, temp_db};
+use common::{App, error_type, get, refused, temp_db};
 use http_body_util::BodyExt;
 use pagetray_server::runlog::RunLog;
 use sqlx::SqlitePool;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use tower::ServiceExt;
-
-const SE: &str = "role=software-engineer&workspace=workspace:1";
 
 /// DB の folder の中の、バックアップの一時の file の名（`pages.db.backup-…`）。
 fn leftovers(db: &Path) -> Vec<String> {
@@ -49,31 +47,11 @@ async fn open_copy(bytes: &[u8]) -> (SqlitePool, std::path::PathBuf) {
 }
 
 #[tokio::test]
-async fn backup_is_a_whole_sqlite_file_with_the_pages_and_the_files() {
+async fn backup_is_a_whole_sqlite_file_with_the_messages_and_their_senders() {
     let app = App::start().await;
-    app.place("p", "SKILLS-14", "plan", SE, &html("計画", "控えに入る字"))
+    app.place_message("p", "m-1", "actorIssuer=tpm&actorRef=claude.session%3Aa")
         .await;
-    app.place("p", "SKILLS-14", "plan", SE, "<p>2</p>").await;
-    app.place_file(
-        "p",
-        "SKILLS-14",
-        &format!("{SE}&name=a.png"),
-        "image/png",
-        PNG,
-    )
-    .await;
-    app.place_file(
-        "p",
-        "SKILLS-14",
-        &format!("{SE}&name=a.png"),
-        "image/png",
-        PNG,
-    )
-    .await;
-    let (status, _, json) = app
-        .remove_files("project=p&key=SKILLS-14&name=a.png&n=1")
-        .await;
-    assert_eq!(status, StatusCode::OK, "{json}");
+    app.place_message("p", "m-2", "").await;
 
     let (status, headers, bytes) = app.send(get("/api/backup")).await;
     assert_eq!(
@@ -95,22 +73,28 @@ async fn backup_is_a_whole_sqlite_file_with_the_pages_and_the_files() {
     assert_eq!(leftovers(&app.path), Vec::<String>::new());
 
     let (pool, copy) = open_copy(&bytes).await;
-    let pages: Vec<(i64, Vec<u8>)> = sqlx::query_as("select n, body from pages order by n")
-        .fetch_all(&pool)
-        .await
-        .unwrap();
-    assert_eq!(pages.len(), 2);
-    assert_eq!(pages[1], (2, b"<p>2</p>".to_vec()));
-    let files: Vec<(i64, Vec<u8>)> = sqlx::query_as("select n, body from files")
-        .fetch_all(&pool)
-        .await
-        .unwrap();
-    assert_eq!(files, [(2, PNG.to_vec())]);
-    let removed: i64 = sqlx::query_scalar("select count(*) from files_removed")
+    let messages: Vec<(String, Option<i64>)> =
+        sqlx::query_as("select message_id, sender_id from messages order by message_id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        messages,
+        [("m-1".to_owned(), Some(1)), ("m-2".to_owned(), None)]
+    );
+    let senders: i64 = sqlx::query_scalar("select count(*) from senders")
         .fetch_one(&pool)
         .await
         .unwrap();
-    assert_eq!(removed, 1);
+    assert_eq!(senders, 1);
+    // 3.0.0 で落としたページと file の表は、写しにも無い。
+    let gone: i64 = sqlx::query_scalar(
+        "select count(*) from sqlite_master where name in ('pages', 'files', 'removed', 'files_removed')",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(gone, 0);
     pool.close().await;
     common::remove_db(&copy);
 }
@@ -134,7 +118,7 @@ async fn backup_body_is_not_cut_by_the_request_timeout() {
         ..Default::default()
     })
     .await;
-    app.place("p", "k", "plan", SE, "<p>1</p>").await;
+    app.place_message("p", "m-1", "").await;
     let response = app.app.clone().oneshot(get("/api/backup")).await.unwrap();
     assert_eq!(response.status(), StatusCode::OK);
     // 時間切れの長さより後に読み始める。
@@ -142,11 +126,11 @@ async fn backup_body_is_not_cut_by_the_request_timeout() {
     let bytes = response.into_body().collect().await.unwrap().to_bytes();
     assert!(bytes.starts_with(b"SQLite format 3\0"));
     let (pool, copy) = open_copy(&bytes).await;
-    let pages: i64 = sqlx::query_scalar("select count(*) from pages")
+    let messages: i64 = sqlx::query_scalar("select count(*) from messages")
         .fetch_one(&pool)
         .await
         .unwrap();
-    assert_eq!(pages, 1);
+    assert_eq!(messages, 1);
     pool.close().await;
     common::remove_db(&copy);
 }
@@ -155,11 +139,15 @@ async fn backup_body_is_not_cut_by_the_request_timeout() {
 #[tokio::test]
 async fn backup_cut_by_the_timeout_leaves_no_file_beside_the_db() {
     let app = App::start().await;
-    // 写しを作るのに 1 ms より長くかかる大きさにする。
-    let big = format!("<p>{}</p>", "x".repeat(4 * 1024 * 1024));
-    for _ in 0..4 {
-        app.place("p", "k", "plan", SE, &big).await;
-    }
+    // 写しを作るのに 1 ms より長くかかる大きさにする（8000 字の記録を 2000 件。およそ 16 MB）。
+    app.execute(
+        "with recursive i(n) as (select 1 union all select n + 1 from i where n < 2000)
+         insert into messages(project, message_id, heading, from_name, to_name, text, sent_at, state, created_at, updated_at)
+         select 'p', 'm-' || n, 'request', 'a', 'b', hex(randomblob(4000)), '2026-11-24T00:00:00.000Z', 'waiting',
+                '2026-11-24T00:00:00.000Z', '2026-11-24T00:00:00.000Z'
+         from i",
+    )
+    .await;
     let short = pagetray_server::app_with(
         app.db.clone(),
         pagetray_server::Config {

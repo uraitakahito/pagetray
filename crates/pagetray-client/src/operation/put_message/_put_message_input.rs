@@ -3,7 +3,7 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct PutMessageInput {
-    /// 状態の folder の名（ページの project と同じ）。`api`・`.`・`..` は置けない（server が 400）。
+    /// project の名。`api`・`.`・`..` は置けない（server が 400）。
     pub project: ::std::option::Option<::std::string::String>,
     /// メッセージの id（呼ぶ側が付ける。project の中で 1 つ）。`.`・`..` は置けない（server が 400）。
     pub id: ::std::option::Option<::std::string::String>,
@@ -35,7 +35,7 @@ pub struct PutMessageInput {
     pub reply_to: ::std::option::Option<::std::string::String>,
 }
 impl PutMessageInput {
-    /// 状態の folder の名（ページの project と同じ）。`api`・`.`・`..` は置けない（server が 400）。
+    /// project の名。`api`・`.`・`..` は置けない（server が 400）。
     pub fn project(&self) -> ::std::option::Option<&str> {
         self.project.as_deref()
     }
@@ -126,18 +126,18 @@ pub struct PutMessageInputBuilder {
     pub(crate) reply_to: ::std::option::Option<::std::string::String>,
 }
 impl PutMessageInputBuilder {
-    /// 状態の folder の名（ページの project と同じ）。`api`・`.`・`..` は置けない（server が 400）。
+    /// project の名。`api`・`.`・`..` は置けない（server が 400）。
     /// This field is required.
     pub fn project(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.project = ::std::option::Option::Some(input.into());
         self
     }
-    /// 状態の folder の名（ページの project と同じ）。`api`・`.`・`..` は置けない（server が 400）。
+    /// project の名。`api`・`.`・`..` は置けない（server が 400）。
     pub fn set_project(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.project = input;
         self
     }
-    /// 状態の folder の名（ページの project と同じ）。`api`・`.`・`..` は置けない（server が 400）。
+    /// project の名。`api`・`.`・`..` は置けない（server が 400）。
     pub fn get_project(&self) -> &::std::option::Option<::std::string::String> {
         &self.project
     }

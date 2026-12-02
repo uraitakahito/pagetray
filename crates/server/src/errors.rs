@@ -2,10 +2,8 @@
 use axum::http::{HeaderName, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use pagetray_sdk::error::{
-    AddReviewMarksError, Conflict, CreateFileError, CreatePageError, DeleteFilesError,
-    DeletePagesError, GetMessageFacetsError, GetPageFacetsError, InternalError, ListFilesError,
-    ListMessagesError, ListPagesError, ListReviewsError, PutMessageError, SetReplyStateError,
-    Unavailable, ValidationException,
+    GetMessageFacetsError, InternalError, ListMessagesError, PutMessageError, Unavailable,
+    ValidationException,
 };
 
 use pagetray_sdk::model::ValidationExceptionField;
@@ -51,7 +49,6 @@ pub fn invalid(message: impl Into<String>) -> ValidationException {
 }
 
 /// 読む操作の失敗: 混んでいる（503。送り直せば通る見込み）か、server の中の失敗（500）。
-/// 書く操作（返事・印・消す）の、DB の失敗にも使う（[`Failure::write`]）。
 pub enum Failure {
     Busy,
     Internal(InternalError),
@@ -63,15 +60,6 @@ impl Failure {
         match error {
             sqlx::Error::PoolTimedOut => Failure::Busy,
             error => Failure::Internal(internal(operation, &error)),
-        }
-    }
-
-    /// 書けない訳。書く接続が空かなければ混んでいる、ほかは中の失敗。
-    pub fn write(operation: &str, error: WriteError) -> Self {
-        match error {
-            WriteError::Busy => Failure::Busy,
-            WriteError::Taken => Failure::Internal(internal(operation, &"the number is taken")),
-            WriteError::Db(e) => Failure::Internal(internal(operation, &e)),
         }
     }
 
@@ -110,20 +98,9 @@ macro_rules! from_failure {
     )*};
 }
 
-from_failure!(
-    ListPagesError,
-    SetReplyStateError,
-    AddReviewMarksError,
-    DeletePagesError,
-    ListFilesError,
-    DeleteFilesError,
-    ListMessagesError,
-    GetMessageFacetsError,
-    GetPageFacetsError,
-    ListReviewsError
-);
+from_failure!(ListMessagesError, GetMessageFacetsError);
 
-/// 書いて足す操作（CreatePage・CreateFile）の失敗: 中身の誤り（400）・castlist に登録の無い送り手（400）・番号が使われている（409）・
+/// 書く操作（PutMessage）の失敗: 中身の誤り（400）・castlist に登録の無い送り手（400）・一意の決まりに当たった（来るはずが無い）・
 /// 混んでいる（503）・castlist に聞けない（503）・中の失敗（500）。
 pub enum PutFailure {
     Invalid(String),
@@ -136,7 +113,7 @@ pub enum PutFailure {
 }
 
 impl PutFailure {
-    /// 書けない訳を、答えの誤りにする。`taken` は番号が使われている時の訳。
+    /// 書けない訳を、答えの誤りにする。`taken` は一意の決まりに当たった時の訳。
     pub fn write(operation: &str, error: WriteError, taken: &str) -> Self {
         match error {
             WriteError::Busy => PutFailure::Busy,
@@ -160,25 +137,6 @@ impl PutFailure {
         }
     }
 }
-
-macro_rules! from_put_failure {
-    ($($error:ty),*) => {$(
-        impl From<PutFailure> for $error {
-            fn from(failure: PutFailure) -> Self {
-                match failure {
-                    PutFailure::Invalid(message) => PutFailure::validation(message, false).into(),
-                    PutFailure::UnknownSender(message) => PutFailure::validation(message, true).into(),
-                    PutFailure::Conflict(message) => Conflict { message }.into(),
-                    PutFailure::Busy => busy().into(),
-                    PutFailure::Unreachable(message) => Unavailable { message }.into(),
-                    PutFailure::Internal(e) => e.into(),
-                }
-            }
-        }
-    )*};
-}
-
-from_put_failure!(CreatePageError, CreateFileError);
 
 /// PutMessage は、番号を取り合わない（同じ id は書き足す）ので、409 の型を持たない。来るはずの無い [`PutFailure::Conflict`]
 /// （一意の決まりに当たった）は、中の失敗にする。

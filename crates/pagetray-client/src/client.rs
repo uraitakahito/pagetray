@@ -43,14 +43,14 @@ pub(crate) struct Handle {
 /// # Using the `Client`
 ///
 /// A client has a function for every operation that can be performed by the service.
-/// For example, the [`AddReviewMarks`](crate::operation::add_review_marks) operation has
-/// a [`Client::add_review_marks`], function which returns a builder for that operation.
+/// For example, the [`GetMessageFacets`](crate::operation::get_message_facets) operation has
+/// a [`Client::get_message_facets`], function which returns a builder for that operation.
 /// The fluent builder ultimately has a `send()` function that returns an async future that
 /// returns a result, as illustrated below:
 ///
 /// ```rust,ignore
-/// let result = client.add_review_marks()
-///     .project("example")
+/// let result = client.get_message_facets()
+///     .to("example")
 ///     .send()
 ///     .await;
 /// ```
@@ -106,12 +106,6 @@ impl Client {
     }
 }
 
-mod add_review_marks;
-
-mod create_file;
-
-mod create_page;
-
 /// Operation customization and supporting types.
 ///
 /// The underlying HTTP requests made during an operation can be customized
@@ -123,7 +117,7 @@ mod create_page;
 /// # let client: pagetray_client::Client = unimplemented!();
 /// use ::http_1x::header::{HeaderName, HeaderValue};
 ///
-/// let result = client.add_review_marks()
+/// let result = client.get_health()
 ///     .customize()
 ///     .mutate_request(|req| {
 ///         // Add `x-example-header` with value
@@ -139,26 +133,10 @@ mod create_page;
 /// ```
 pub mod customize;
 
-mod delete_files;
-
-mod delete_pages;
-
-mod get_file_rules;
-
 mod get_health;
 
 mod get_message_facets;
 
-mod get_page_facets;
-
-mod list_files;
-
 mod list_messages;
 
-mod list_pages;
-
-mod list_reviews;
-
 mod put_message;
-
-mod set_reply_state;

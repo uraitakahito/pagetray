@@ -47,38 +47,26 @@ async fn senders_refuse_update_and_delete() {
 }
 
 #[tokio::test]
-async fn foreign_keys_refuse_missing_parents_and_targets_go_with_their_page() {
+async fn foreign_keys_and_checks_refuse_bad_messages() {
     let app = App::start().await;
-    app.place("p", "k", "review", "role=tpm", "<p>1</p>").await;
-    for sql in [
-        "update pages set sender_id = 99 where id = 1",
-        "insert into files(project, key, name, ext, n, type, size, sha256, role, workspace, created_at, body, sender_id)
-         values('p', 'k', 'a', 'png', 1, 'image/png', 1, 'x', 'tpm', '', '2026-11-24T00:00:00.000Z', x'00', 99)",
-        "insert into page_targets(page_id, target) values(99, '/p/k/plan-1.html')",
-        "insert into messages(project, message_id, heading, from_name, to_name, text, sent_at, state, created_at, updated_at, sender_id)
-         values('p', 'm-1', 'request', 'a', 'b', 'x', '2026-11-24T00:00:00.000Z', 'waiting', '2026-11-24T00:00:00.000Z', '2026-11-24T00:00:00.000Z', 99)",
+    let insert = |sender: &str, state: &str| {
+        format!(
+            "insert into messages(project, message_id, heading, from_name, to_name, text, sent_at, state, created_at, updated_at, sender_id)
+             values('p', 'm-1', 'request', 'a', 'b', 'x', '2026-11-24T00:00:00.000Z', '{state}', '2026-11-24T00:00:00.000Z', '2026-11-24T00:00:00.000Z', {sender})"
+        )
+    };
+    for (sql, why) in [
+        (insert("99", "waiting"), "FOREIGN KEY"),
+        // 状態は、決まった字だけ。
+        (insert("null", "done"), "CHECK"),
     ] {
-        let refused = sqlx::query(sql)
+        let refused = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
             .execute(app.db.write())
             .await
             .expect_err(&format!("断らない: {sql}"));
-        assert!(refused.to_string().contains("FOREIGN KEY"), "{sql}: {refused}");
+        assert!(refused.to_string().contains(why), "{sql}: {refused}");
     }
-    // 判定と待ちの相手は、決まった字だけ。
-    for sql in [
-        "update pages set verdict = 'ok' where id = 1",
-        "update pages set waits_on = 'pm' where id = 1",
-    ] {
-        let refused = sqlx::query(sql)
-            .execute(app.db.write())
-            .await
-            .expect_err(&format!("断らない: {sql}"));
-        assert!(refused.to_string().contains("CHECK"), "{sql}: {refused}");
-    }
-    app.execute("insert into page_targets(page_id, target) values(1, 'https://example.com/pr/1')")
-        .await;
-    app.execute("delete from pages where id = 1").await;
-    assert_eq!(app.count("page_targets").await, 0);
+    assert_eq!(app.count("messages").await, 0);
 }
 
 #[tokio::test]
@@ -125,7 +113,7 @@ async fn a_db_with_broken_foreign_keys_is_not_opened() {
     let path = temp_db("broken");
     let db = Db::open(&path).await.unwrap();
     db.close().await;
-    // 外のキーを切った接続で、無い送り手を指すページを書く。
+    // 外のキーを切った接続で、無い送り手を指すメッセージの記録を書く。
     let mut conn =
         sqlx::SqliteConnection::connect_with(&SqliteConnectOptions::new().filename(&path))
             .await
@@ -135,8 +123,8 @@ async fn a_db_with_broken_foreign_keys_is_not_opened() {
         .await
         .unwrap();
     sqlx::query(
-        "insert into pages(project, key, kind, n, title, role, workspace, created_at, body, sender_id)
-         values('p', 'k', 'plan', 1, '', 'tpm', '', '2026-11-24T00:00:00.000Z', x'00', 99)",
+        "insert into messages(project, message_id, heading, from_name, to_name, text, sent_at, state, created_at, updated_at, sender_id)
+         values('p', 'm-1', 'request', 'a', 'b', 'x', '2026-11-24T00:00:00.000Z', 'waiting', '2026-11-24T00:00:00.000Z', '2026-11-24T00:00:00.000Z', 99)",
     )
     .execute(&mut conn)
     .await
@@ -147,17 +135,17 @@ async fn a_db_with_broken_foreign_keys_is_not_opened() {
         matches!(&refused, OpenError::ForeignKey(rows) if rows.len() == 1),
         "{refused}"
     );
-    assert!(refused.to_string().contains("pages"), "{refused}");
+    assert!(refused.to_string().contains("messages"), "{refused}");
     remove_db(&path);
 }
 
 #[tokio::test]
 async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
     let app = App::start().await;
-    app.place("p", "k", "plan", "role=tpm", "<p>1</p>").await;
+    app.place_message("p", "m-1", "").await;
     app.db.close().await;
     let db = Db::open(&app.path).await.unwrap();
-    let pages: i64 = sqlx::query_scalar("select count(*) from pages")
+    let messages: i64 = sqlx::query_scalar("select count(*) from messages")
         .fetch_one(db.read())
         .await
         .unwrap();
@@ -165,8 +153,8 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
         .fetch_one(db.read())
         .await
         .unwrap();
-    // 移行は 2 つ（0001 と、メッセージの記録の表の 0002）。開き直しても増えない。
-    assert_eq!((pages, migrations), (1, 2));
+    // 移行は 3 つ（0001・メッセージの記録の表の 0002・ページと file の表を落とす 0003）。開き直しても増えない。
+    assert_eq!((messages, migrations), (1, 3));
     db.close().await;
 }
 

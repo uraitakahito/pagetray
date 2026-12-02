@@ -8,7 +8,7 @@ pub struct FacetCount {
     pub value: ::std::string::String,
     #[allow(missing_docs)] // documentation missing in model
     pub count: i64,
-    /// 値に添える字（送り手の名・workspace の Key）。ある時だけ（1.3.0 から）。
+    /// 値に添える字。ある時だけ（1.3.0 から。今のメッセージの候補には付かない）。
     pub note: ::std::option::Option<::std::string::String>,
 }
 impl FacetCount {
@@ -21,7 +21,7 @@ impl FacetCount {
     pub fn count(&self) -> i64 {
         self.count
     }
-    /// 値に添える字（送り手の名・workspace の Key）。ある時だけ（1.3.0 から）。
+    /// 値に添える字。ある時だけ（1.3.0 から。今のメッセージの候補には付かない）。
     pub fn note(&self) -> ::std::option::Option<&str> {
         self.note.as_deref()
     }
@@ -74,17 +74,17 @@ impl FacetCountBuilder {
     pub fn get_count(&self) -> &::std::option::Option<i64> {
         &self.count
     }
-    /// 値に添える字（送り手の名・workspace の Key）。ある時だけ（1.3.0 から）。
+    /// 値に添える字。ある時だけ（1.3.0 から。今のメッセージの候補には付かない）。
     pub fn note(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.note = ::std::option::Option::Some(input.into());
         self
     }
-    /// 値に添える字（送り手の名・workspace の Key）。ある時だけ（1.3.0 から）。
+    /// 値に添える字。ある時だけ（1.3.0 から。今のメッセージの候補には付かない）。
     pub fn set_note(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.note = input;
         self
     }
-    /// 値に添える字（送り手の名・workspace の Key）。ある時だけ（1.3.0 から）。
+    /// 値に添える字。ある時だけ（1.3.0 から。今のメッセージの候補には付かない）。
     pub fn get_note(&self) -> &::std::option::Option<::std::string::String> {
         &self.note
     }

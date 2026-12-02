@@ -1,35 +1,35 @@
-//! 送り手の記録（処理より先に書く）。置く時に、付随する id（`actorIssuer`・`actorRef`）で castlist に送り手を聞き
-//! （生成した castlist の client。TLS の無い HTTP/1.1・1 秒・送り直さない）、その答えを残す。
-//! castlist は、試験の中で待ち受ける偽物（common/castlist.rs）。決まりは docs/src/api.md の「送り手」。
+//! 送り手の記録（処理より先に書く）。メッセージの記録を「送った側」が置く時（状態が `waiting`・`carried`）に、
+//! 付随する id（`actorIssuer`・`actorRef`）で castlist に送り手を聞き（生成した castlist の client。TLS の無い HTTP/1.1・1 秒・
+//! 送り直さない）、その答えを残す。castlist は、試験の中で待ち受ける偽物（common/castlist.rs）。
+//! 決まりは docs/src/api.md の「送り手」。書き足しと送り手の決まり（送った側の書き込みだけ）は tests/messages.rs が見る。
+//! 2.x では、ページと file を置く時にも同じ決まりで聞いていた（3.0.0 で artifact-shelf に移した）。
 mod common;
 
 use std::time::{Duration, Instant};
 
-use axum::body::Body;
 use axum::http::StatusCode;
 use common::castlist::{
     ACTOR_A, ACTOR_B, AS_OF, AS_OF_STORED, Fake, NAME_A, NAME_B, Reply, answer, closed_url,
 };
-use common::{App, PNG, error_type, html, pages_uri, put_page, scalar};
+use common::{App, error_type, json_request, message, message_uri, scalar};
 use http_body_util::BodyExt;
 use pagetray_server::castlist::Castlist;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-const SE: &str = "role=software-engineer&workspace=workspace:1";
 const AS_A: &str = "actorIssuer=tpm&actorRef=claude.session%3Aa";
 const AS_PM: &str = "actorIssuer=tpm&actorRef=tpm.person%3Apm";
 const NOBODY: &str = "actorIssuer=tpm&actorRef=claude.session%3Anobody";
 
-/// 何も残っていないか（ページ・索引・送り手）。
+/// 何も残っていないか（メッセージの記録・送り手）。
 async fn nothing_stored(app: &App) {
-    assert_eq!(app.count("pages").await, 0, "pages");
-    assert_eq!(app.count("pages_fts").await, 0, "pages_fts");
+    assert_eq!(app.count("messages").await, 0, "messages");
     assert_eq!(app.count("senders").await, 0, "senders");
 }
 
-fn query(actor: &str) -> String {
-    format!("{SE}&{actor}")
+/// 送った側の記録を置く（id `m-1`。`project` と付随する id は引数）。
+async fn put(app: &App, project: &str, actor: &str) -> (StatusCode, axum::http::HeaderMap, Value) {
+    app.put_message(project, "m-1", actor, message()).await
 }
 
 /// 聞けない時の答え: 503 `Unavailable`。`message` は「castlist に聞けない」で始まる。
@@ -46,12 +46,10 @@ fn assert_unavailable(status: StatusCode, headers: &axum::http::HeaderMap, json:
 }
 
 #[tokio::test]
-async fn a_page_from_a_known_sender_keeps_the_answer() {
+async fn a_message_from_a_known_sender_keeps_the_answer() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
-    let (status, _, json) = app
-        .put("p", "SKILLS-14", "plan", &query(AS_A), html("計画", "本文"))
-        .await;
+    let (status, _, json) = put(&app, "p", AS_A).await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
     assert_eq!(
         json["sender"],
@@ -74,10 +72,10 @@ async fn a_page_from_a_known_sender_keeps_the_answer() {
             Some(AS_OF_STORED.to_owned()),
         )]
     );
-    // ページは、足した送り手の行を指す。行を足した時刻も残す字。
+    // 記録は、足した送り手の行を指す。行を足した時刻も残す字。
     let pointed: i64 = scalar(
         &app,
-        "select count(*) from pages p join senders s on s.id = p.sender_id",
+        "select count(*) from messages m join senders s on s.id = m.sender_id",
     )
     .await;
     assert_eq!(pointed, 1);
@@ -85,9 +83,7 @@ async fn a_page_from_a_known_sender_keeps_the_answer() {
     assert_eq!(created_at.len(), 24, "{created_at}");
     assert!(created_at.ends_with('Z'), "{created_at}");
 
-    let (status, _, json) = app
-        .put("p", "SKILLS-14", "brief", &query(AS_PM), "<p>x</p>")
-        .await;
+    let (status, _, json) = app.put_message("p", "m-2", AS_PM, message()).await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
     assert_eq!(json["sender"]["actor"]["id"], ACTOR_B);
     assert_eq!(json["sender"]["actor"]["name"], NAME_B);
@@ -95,16 +91,16 @@ async fn a_page_from_a_known_sender_keeps_the_answer() {
     assert_eq!(fake.requests().len(), 2);
 }
 
-/// 送り手の行は、置くたびに 1 行足す（同じ送り手でもまとめない）。
+/// 送り手の行は、記録を置くたびに 1 行足す（同じ送り手でもまとめない）。
 #[tokio::test]
 async fn every_put_adds_its_own_sender_row() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
-    for _ in 0..2 {
-        app.place("p", "k", "plan", &query(AS_A), "<p>x</p>").await;
+    for id in ["m-1", "m-2"] {
+        app.place_message("p", id, AS_A).await;
     }
     assert_eq!(app.senders().await.len(), 2);
-    let distinct: i64 = scalar(&app, "select count(distinct sender_id) from pages").await;
+    let distinct: i64 = scalar(&app, "select count(distinct sender_id) from messages").await;
     assert_eq!(distinct, 2);
 }
 
@@ -114,7 +110,7 @@ async fn every_put_adds_its_own_sender_row() {
 async fn castlist_is_asked_as_127_0_0_1_without_an_origin() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&format!("http://localhost:{}", fake.port)).await;
-    app.place("p", "k", "plan", &query(AS_A), "<p>x</p>").await;
+    app.place_message("p", "m-1", AS_A).await;
     let requests = fake.requests();
     assert_eq!(requests.len(), 1, "{requests:?}");
     let (head, body) = requests[0].split_once("\r\n\r\n").unwrap();
@@ -146,7 +142,7 @@ async fn castlist_is_asked_as_127_0_0_1_without_an_origin() {
 #[tokio::test]
 async fn when_castlist_is_not_listening_nothing_is_stored() {
     let app = App::with_castlist(&closed_url()).await;
-    let (status, headers, json) = app.put("p", "k", "plan", &query(AS_A), "<p>x</p>").await;
+    let (status, headers, json) = put(&app, "p", AS_A).await;
     assert_unavailable(status, &headers, &json);
     nothing_stored(&app).await;
 }
@@ -157,7 +153,7 @@ async fn when_castlist_is_too_slow_nothing_is_stored() {
     let fake = Fake::slow(Duration::from_millis(1500)).await;
     let app = App::with_castlist(&fake.url).await;
     let started = Instant::now();
-    let (status, headers, json) = app.put("p", "k", "plan", &query(AS_A), "<p>x</p>").await;
+    let (status, headers, json) = put(&app, "p", AS_A).await;
     let took = started.elapsed();
     assert_unavailable(status, &headers, &json);
     assert!(took >= Duration::from_millis(900), "{took:?}");
@@ -174,7 +170,7 @@ async fn when_castlist_answers_an_error_nothing_is_stored() {
     for code in [400, 403, 500, 503] {
         let fake = Fake::answering(code).await;
         let app = App::with_castlist(&fake.url).await;
-        let (status, headers, json) = app.put("p", "k", "plan", &query(AS_A), "<p>x</p>").await;
+        let (status, headers, json) = put(&app, "p", AS_A).await;
         assert_unavailable(status, &headers, &json);
         nothing_stored(&app).await;
         assert_eq!(fake.requests().len(), 1, "{code}: 送り直した");
@@ -209,7 +205,7 @@ async fn when_the_answer_is_unreadable_nothing_is_stored() {
     ] {
         let fake = Fake::body(body.clone()).await;
         let app = App::with_castlist(&fake.url).await;
-        let (status, headers, json) = app.put("p", "k", "plan", &query(AS_A), "<p>x</p>").await;
+        let (status, headers, json) = put(&app, "p", AS_A).await;
         assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}: {json}");
         assert_unavailable(status, &headers, &json);
         nothing_stored(&app).await;
@@ -218,7 +214,7 @@ async fn when_the_answer_is_unreadable_nothing_is_stored() {
     let long = "a".repeat(128);
     let fake = Fake::body(with_actor(&known.replace("t-23zs.swe.1", &long))).await;
     let app = App::with_castlist(&fake.url).await;
-    let (status, _, json) = app.put("p", "k", "plan", &query(AS_A), "<p>x</p>").await;
+    let (status, _, json) = put(&app, "p", AS_A).await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
     assert_eq!(json["sender"]["actor"]["name"], long);
 }
@@ -231,7 +227,7 @@ async fn a_chunked_answer_is_read() {
     })
     .await;
     let app = App::with_castlist(&fake.url).await;
-    let (status, _, json) = app.put("p", "k", "plan", &query(AS_A), "<p>x</p>").await;
+    let (status, _, json) = put(&app, "p", AS_A).await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
     assert_eq!(json["sender"]["actor"]["name"], NAME_A);
 }
@@ -247,7 +243,7 @@ async fn a_chunked_answer_is_read() {
 async fn a_sender_castlist_does_not_know_is_refused() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
-    let (status, headers, json) = app.put("p", "k", "plan", &query(NOBODY), "<p>x</p>").await;
+    let (status, headers, json) = put(&app, "p", NOBODY).await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{json}");
     assert_eq!(error_type(&headers), "ValidationException", "{json}");
     assert!(
@@ -267,128 +263,34 @@ async fn a_sender_castlist_does_not_know_is_refused() {
     nothing_stored(&app).await;
 }
 
-/// castlist の URL が無ければ、聞かずに付随する id だけを残す（答えの欄は空）。
-#[tokio::test]
-async fn without_castlist_only_the_attached_ids_are_kept() {
-    let app = App::start().await;
-    let (status, _, json) = app.put("p", "k", "plan", &query(AS_A), "<p>x</p>").await;
-    assert_eq!(status, StatusCode::CREATED, "{json}");
-    assert_eq!(
-        json["sender"],
-        json!({ "issuer": "tpm", "ref": "claude.session:a" })
-    );
-    assert_eq!(
-        app.senders().await,
-        [(
-            "tpm".to_owned(),
-            "claude.session:a".to_owned(),
-            None,
-            None,
-            None,
-            None,
-        )]
-    );
-}
-
 /// 付随する id を書かなければ、送り手の行を作らず、答えに `sender` は出ない（castlist にも聞かない）。
 #[tokio::test]
 async fn without_actor_params_nothing_about_the_sender_is_kept() {
     let app = App::with_castlist(&closed_url()).await;
-    let (status, _, json) = app.put("p", "k", "plan", SE, "<p>x</p>").await;
+    let (status, _, json) = put(&app, "p", "").await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
     assert!(json.get("sender").is_none(), "{json}");
     assert_eq!(app.count("senders").await, 0);
-    let sender_id: Option<i64> = scalar(&app, "select sender_id from pages").await;
+    let sender_id: Option<i64> = scalar(&app, "select sender_id from messages").await;
     assert_eq!(sender_id, None);
 }
 
-/// 付随する id は両方書くか両方書かないかで、形も見る。合わなければ castlist に聞かずに 400。
-/// ほかの引数が断られる時も、castlist には聞かない（検査の順: 引数 → 付随する id → castlist → DB）。
-#[tokio::test]
-async fn actor_params_must_come_together_and_in_shape() {
-    let fake = Fake::start().await;
-    let app = App::with_castlist(&fake.url).await;
-    let long = format!(
-        "actorIssuer=tpm&actorRef=claude.session%3A{}",
-        "a".repeat(257)
-    );
-    for (project, actor) in [
-        ("p", "actorIssuer=tpm"),
-        ("p", "actorRef=claude.session%3Aa"),
-        ("p", "actorIssuer=TPM&actorRef=claude.session%3Aa"),
-        ("p", "actorIssuer=&actorRef=claude.session%3Aa"),
-        ("p", "actorIssuer=tpm&actorRef="),
-        ("p", "actorIssuer=tpm&actorRef=claude.session"),
-        ("p", "actorIssuer=tpm&actorRef=claude.session%3A"),
-        ("p", "actorIssuer=tpm&actorRef=%3Aa"),
-        ("p", "actorIssuer=tpm&actorRef=Claude%3Aa"),
-        ("p", "actorIssuer=tpm&actorRef=claude.session%3Aa%01b"),
-        ("p", long.as_str()),
-        // ほかの引数が合わない。
-        ("api", AS_A),
-    ] {
-        let (status, headers, json) = app
-            .put(project, "k", "plan", &query(actor), "<p>x</p>")
-            .await;
-        assert_eq!(status, StatusCode::BAD_REQUEST, "{actor}: {json}");
-        assert_eq!(error_type(&headers), "ValidationException", "{actor}");
-    }
-    let (_, _, json) = app
-        .put("p", "k", "plan", &query("actorIssuer=tpm"), "<p>x</p>")
-        .await;
-    assert!(
-        json["message"].as_str().unwrap_or("").contains("両方"),
-        "{json}"
-    );
-    assert!(fake.requests().is_empty(), "断る物を castlist に聞いた");
-    nothing_stored(&app).await;
-    // 値には :・空白・/ があってよい（castlist の ai.common#ActorRef と同じ形。初めの : で分ける）。
-    for actor in [
-        "actorIssuer=tpm&actorRef=cmux.workspace.ref%3Aworkspace%3A3",
-        "actorIssuer=tpm&actorRef=claude.session%3Aa%20b",
-        "actorIssuer=tpm&actorRef=claude.session%3Aa%2Fb",
-    ] {
-        let (status, _, json) = app.put("p", "k", "plan", &query(actor), "<p>x</p>").await;
-        // 偽の castlist は知らないので、castlist に聞いた上での 400。
-        assert_eq!(status, StatusCode::BAD_REQUEST, "{actor}: {json}");
-        assert!(
-            json["message"]
-                .as_str()
-                .unwrap_or("")
-                .starts_with("castlist に登録の無い送り手"),
-            "{actor}: {json}"
-        );
-    }
-    assert_eq!(fake.requests().len(), 3);
-}
-
-/// castlist に聞いた後で番号が使われていて 409 なら、送り手の行も残さない（同じ取引）。
-#[tokio::test]
-async fn a_conflict_after_asking_keeps_no_sender() {
-    let fake = Fake::start().await;
-    let app = App::with_castlist(&fake.url).await;
-    let import = format!("{}&n=1", query(AS_A));
-    app.place("p", "k", "plan", &import, "<p>1</p>").await;
-    let (status, headers, json) = app.put("p", "k", "plan", &import, "<p>2</p>").await;
-    assert_eq!(status, StatusCode::CONFLICT, "{json}");
-    assert_eq!(error_type(&headers), "Conflict");
-    assert_eq!(app.count("senders").await, 1);
-    assert_eq!(app.count("pages").await, 1);
-}
-
-/// castlist を待つ間、書く接続を握らない。castlist が 900 ms かかる時に 10 枚を同時に置いても、
-/// その間の読む要求（ページの本文）と、送り手の無い置く要求は待たされない。
+/// castlist を待つ間、書く接続を握らない。castlist が 900 ms かかる時に 10 件を同時に置いても、
+/// その間の読む要求（一覧）と、送り手の無い置く要求は待たされない。
 #[tokio::test]
 async fn waiting_for_castlist_does_not_hold_the_write_connection() {
     let fake = Fake::slow(Duration::from_millis(900)).await;
     let app = App::with_castlist(&fake.url).await;
-    app.place("p", "k", "note", SE, "<p>x</p>").await;
+    app.place_message("p", "first", "").await;
     let mut puts = Vec::new();
     for i in 0..10 {
         let router = app.app.clone();
         puts.push(tokio::spawn(async move {
-            let uri = pages_uri("p", "k", "result", &query(AS_A));
-            let request = put_page(&uri, Body::from(format!("<title>{i}</title>")));
+            let request = json_request(
+                "PUT",
+                &message_uri("p", &format!("m-{i}"), AS_A),
+                Some(message()),
+            );
             let response = router.oneshot(request).await.unwrap();
             let status = response.status();
             let bytes = response.into_body().collect().await.unwrap().to_bytes();
@@ -398,10 +300,10 @@ async fn waiting_for_castlist_does_not_hold_the_write_connection() {
             )
         }));
     }
-    // 10 枚が castlist を待ち始めるまで。
+    // 10 件が castlist を待ち始めるまで。
     tokio::time::sleep(Duration::from_millis(150)).await;
     let started = Instant::now();
-    let (status, _, _) = app.get("/p/k/note-1.html").await;
+    let (status, _, _) = app.get("/api/messages").await;
     let read = started.elapsed();
     assert_eq!(status, StatusCode::OK);
     assert!(
@@ -409,7 +311,7 @@ async fn waiting_for_castlist_does_not_hold_the_write_connection() {
         "読むのが {read:?} 待った"
     );
     let started = Instant::now();
-    app.place("p", "k", "note", SE, "<p>y</p>").await;
+    app.place_message("p", "second", "").await;
     let placed = started.elapsed();
     assert!(
         placed < Duration::from_millis(200),
@@ -422,243 +324,6 @@ async fn waiting_for_castlist_does_not_hold_the_write_connection() {
     }
     assert_eq!(app.count("senders").await, 10);
     assert_eq!(fake.requests().len(), 10);
-}
-
-// --- file の送り手（CreateFile。ページと同じ決まり）---
-
-/// file を置く引数（`SE` と名と、付随する id）。
-fn file_query(name: &str, actor: &str) -> String {
-    format!("{SE}&name={name}&{actor}")
-}
-
-#[tokio::test]
-async fn a_file_from_a_known_sender_keeps_the_answer() {
-    let fake = Fake::start().await;
-    let app = App::with_castlist(&fake.url).await;
-    let (status, _, json) = app
-        .put_file(
-            "p",
-            "SKILLS-14",
-            &file_query("a.png", AS_PM),
-            Some("image/png"),
-            PNG,
-        )
-        .await;
-    assert_eq!(status, StatusCode::CREATED, "{json}");
-    assert_eq!(fake.requests().len(), 1, "偽の castlist に聞いていない");
-    assert_eq!(
-        json["sender"],
-        json!({
-            "issuer": "tpm",
-            "ref": "tpm.person:pm",
-            "actor": { "id": ACTOR_B, "name": NAME_B, "kind": "human" },
-            "resolvedAt": AS_OF,
-        })
-    );
-    assert_eq!(
-        app.senders().await,
-        [(
-            "tpm".to_owned(),
-            "tpm.person:pm".to_owned(),
-            Some(ACTOR_B.to_owned()),
-            Some(NAME_B.to_owned()),
-            Some("human".to_owned()),
-            Some(AS_OF_STORED.to_owned()),
-        )]
-    );
-    let pointed: i64 = scalar(
-        &app,
-        "select count(*) from files f join senders s on s.id = f.sender_id",
-    )
-    .await;
-    assert_eq!(pointed, 1);
-    // 一覧の行にも、同じ送り手が出る。
-    let (_, _, listed) = app.json("/api/files?project=p").await;
-    assert_eq!(listed["files"][0]["sender"], json["sender"]);
-}
-
-/// castlist の無い pagetray は、聞かずに付随する id だけを残す。付随する id が無ければ送り手の行を作らない。
-#[tokio::test]
-async fn a_file_without_castlist_keeps_only_the_attached_ids() {
-    let app = App::start().await;
-    let (status, _, json) = app
-        .put_file("p", "k", &file_query("a.png", AS_A), Some("image/png"), PNG)
-        .await;
-    assert_eq!(status, StatusCode::CREATED, "{json}");
-    assert_eq!(
-        json["sender"],
-        json!({ "issuer": "tpm", "ref": "claude.session:a" })
-    );
-    let (status, _, json) = app
-        .put_file(
-            "p",
-            "k",
-            &format!("{SE}&name=b.png"),
-            Some("image/png"),
-            PNG,
-        )
-        .await;
-    assert_eq!(status, StatusCode::CREATED, "{json}");
-    assert!(json.get("sender").is_none(), "{json}");
-    assert_eq!(app.count("senders").await, 1);
-}
-
-/// file の送り手も、聞けなければ 503・知らなければ 400（何も残さない）。
-#[tokio::test]
-async fn a_file_from_an_unknown_or_unreachable_sender_stores_nothing() {
-    let fake = Fake::start().await;
-    let app = App::with_castlist(&fake.url).await;
-    let (status, headers, json) = app
-        .put_file(
-            "p",
-            "k",
-            &file_query("a.png", NOBODY),
-            Some("image/png"),
-            PNG,
-        )
-        .await;
-    assert_eq!(status, StatusCode::BAD_REQUEST, "{json}");
-    assert_eq!(error_type(&headers), "ValidationException");
-    assert_eq!(json["fieldList"][0]["path"], "/actorRef", "{json}");
-    let closed = App::with_castlist(&closed_url()).await;
-    let (status, headers, json) = closed
-        .put_file("p", "k", &file_query("a.png", AS_A), Some("image/png"), PNG)
-        .await;
-    assert_unavailable(status, &headers, &json);
-    for app in [&app, &closed] {
-        assert_eq!(app.count("files").await, 0);
-        assert_eq!(app.count("senders").await, 0);
-    }
-}
-
-/// castlist には、ほかの検査（400・415）を見終えてから聞く。断る物は castlist に聞かない。
-#[tokio::test]
-async fn castlist_is_asked_after_the_other_file_checks() {
-    let fake = Fake::start().await;
-    let app = App::with_castlist(&fake.url).await;
-    for (query, content_type, body, status) in [
-        (
-            format!("role=tpm&name=a.png&n=0&{AS_A}"),
-            "image/png",
-            PNG,
-            StatusCode::BAD_REQUEST,
-        ),
-        (
-            format!("name=a.png&{AS_A}"),
-            "image/png",
-            PNG,
-            StatusCode::BAD_REQUEST,
-        ),
-        (
-            file_query("a.svg", AS_A),
-            "image/svg+xml",
-            &b"<svg/>"[..],
-            StatusCode::UNSUPPORTED_MEDIA_TYPE,
-        ),
-        (
-            file_query("a.png", AS_A),
-            "image/jpeg",
-            PNG,
-            StatusCode::UNSUPPORTED_MEDIA_TYPE,
-        ),
-        (
-            file_query("a.png", AS_A),
-            "image/png",
-            b"%PDF-1.7",
-            StatusCode::UNSUPPORTED_MEDIA_TYPE,
-        ),
-    ] {
-        let (got, _, json) = app
-            .put_file("p", "k", &query, Some(content_type), body.to_vec())
-            .await;
-        assert_eq!(got, status, "{query}: {json}");
-    }
-    assert!(fake.requests().is_empty(), "{:?}", fake.requests());
-    assert_eq!(app.count("senders").await, 0);
-}
-
-/// castlist に聞いた後で番号が使われていて 409 なら、送り手の行も残さない（同じ取引）。
-#[tokio::test]
-async fn a_file_conflict_after_asking_keeps_no_sender() {
-    let fake = Fake::start().await;
-    let app = App::with_castlist(&fake.url).await;
-    let import = format!("{}&n=1", file_query("a.png", AS_A));
-    app.place_file("p", "k", &import, "image/png", PNG).await;
-    let (status, headers, json) = app
-        .put_file("p", "k", &import, Some("image/png"), PNG)
-        .await;
-    assert_eq!(status, StatusCode::CONFLICT, "{json}");
-    assert_eq!(error_type(&headers), "Conflict");
-    assert_eq!(app.count("senders").await, 1);
-    assert_eq!(app.count("files").await, 1);
-}
-
-/// browser の中のページからの上げ（`Origin` 付き）は、付随する id を付けても断る（2.0.0 で画面の form の例外を無くした）。
-/// 何も残さず、castlist にも聞かない。
-#[tokio::test]
-async fn a_browser_upload_with_actor_params_is_refused() {
-    let app = App::with_castlist(&closed_url()).await;
-    let request =
-        axum::http::Request::post(common::files_uri("p", "K-1", &format!("name=a.png&{AS_A}")))
-            .header(axum::http::header::HOST, common::HOST)
-            .header(
-                axum::http::header::ORIGIN,
-                format!("http://{}", common::HOST),
-            )
-            .header("sec-fetch-site", "same-origin")
-            .header(axum::http::header::CONTENT_TYPE, "image/png")
-            .body(Body::from(PNG))
-            .unwrap();
-    let (status, _, json) = app.send_json(request).await;
-    assert_eq!(status, StatusCode::FORBIDDEN, "{json}");
-    assert_eq!(app.count("files").await, 0);
-    assert_eq!(app.count("senders").await, 0);
-}
-
-/// `actor=<castlist のアクターの id>` で、その送り手の file だけ（castlist の答えの無い送り手は当たらない）。
-#[tokio::test]
-async fn the_actor_filter_keeps_only_that_senders_files() {
-    let fake = Fake::start().await;
-    let app = App::with_castlist(&fake.url).await;
-    app.place_file("p", "k", &file_query("a.png", AS_A), "image/png", PNG)
-        .await;
-    app.place_file("p", "k", &file_query("b.png", AS_PM), "image/png", PNG)
-        .await;
-    app.place_file("p", "k", &format!("{SE}&name=c.png"), "image/png", PNG)
-        .await;
-    let bare = App::start().await;
-    bare.place_file("p", "k", &file_query("d.png", AS_A), "image/png", PNG)
-        .await;
-    assert_eq!(
-        app.file_paths(&format!("actor={ACTOR_A}")).await,
-        ["/p/k/files/a-1.png"]
-    );
-    assert_eq!(
-        app.file_paths(&format!("actor={ACTOR_B}")).await,
-        ["/p/k/files/b-1.png"]
-    );
-    assert_eq!(app.file_paths("").await.len(), 3);
-    // ページの送り手では当たらない（file の一覧はページを見ない）。
-    assert!(app.paths(&format!("actor={ACTOR_A}")).await.is_empty());
-    // castlist の答えの無い送り手は当たらない。
-    assert!(
-        bare.file_paths(&format!("actor={ACTOR_A}"))
-            .await
-            .is_empty()
-    );
-}
-
-/// file を消しても、送り手の行は残る（外のキーは合ったまま）。
-#[tokio::test]
-async fn removing_a_file_keeps_its_sender() {
-    let app = App::start().await;
-    app.place_file("p", "k", &file_query("a.png", AS_A), "image/png", PNG)
-        .await;
-    let (status, _, json) = app.remove_files("project=p").await;
-    assert_eq!(status, StatusCode::OK, "{json}");
-    assert_eq!(app.count("files").await, 0);
-    assert_eq!(app.count("senders").await, 1);
-    assert_eq!(app.foreign_key_violations().await, 0);
 }
 
 // --- castlist の居場所（PAGETRAY_CASTLIST_URL）---

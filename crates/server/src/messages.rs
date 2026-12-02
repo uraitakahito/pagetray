@@ -12,12 +12,12 @@ use pagetray_sdk::model::FacetCount;
 use pagetray_sdk::output::{GetMessageFacetsOutput, ListMessagesOutput, PutMessageOutput};
 
 use crate::castlist::Castlist;
+use crate::checks::{ask, check, is_dot, stamp_of};
 use crate::db::{Db, NewMessage, message_from_sender};
 use crate::errors::{Failure, PutFailure, internal, invalid};
-use crate::events::{Events, Note};
+use crate::events::Events;
 use crate::facets::{Count, MessagePicked};
 use crate::i18n::text;
-use crate::pages::{Checked, ask, check, is_dot, stamp_of};
 use crate::record;
 use crate::search::{LIMIT, MessageQuery};
 use crate::token;
@@ -42,12 +42,10 @@ pub async fn put_message(
     input: PutMessageInput,
 ) -> Result<PutMessageOutput, PutMessageError> {
     const OPERATION: &str = "PutMessage";
-    // project・key の . と ..・project の api・付随する id の組は、ページを置く時と同じ決まり。
-    let Checked { actor, .. } = check(
+    // project・key の . と ..・project の api・付随する id の組（2.x のページを置く時と同じ決まり）。
+    let actor = check(
         &input.project,
-        input.key.as_deref().unwrap_or_default(),
-        None,
-        None,
+        input.key.as_deref(),
         (input.actor_issuer.as_ref(), input.actor_ref.as_ref()),
     )
     .map_err(PutFailure::Invalid)?;
@@ -97,7 +95,7 @@ pub async fn put_message(
     // 答えの記録に直せてから知らせる（直せずに 500 を返す書き込みを、画面に知らせない）。
     let message =
         record::message(row).map_err(|e| PutFailure::Internal(internal(OPERATION, &e)))?;
-    events.send(Note::Message(message.clone()));
+    events.send(&message);
     Ok(record::put_message_output(
         message,
         if created { 201 } else { 200 },
@@ -114,10 +112,7 @@ pub async fn list_messages(
     let after = input
         .next_token
         .as_deref()
-        .map(|t| {
-            token::after_by(t, TOKEN_KIND, token::Search::Messages, sort_name(oldest))
-                .map_err(invalid)
-        })
+        .map(|t| token::after(t, TOKEN_KIND, sort_name(oldest)).map_err(invalid))
         .transpose()?;
     let query = MessageQuery {
         project: input.project,
@@ -140,7 +135,7 @@ pub async fn list_messages(
         .more
         .then(|| page.rows.last())
         .flatten()
-        .map(|last| token::next_by(TOKEN_KIND, sort_name(oldest), &last.sent_at, last.id));
+        .map(|last| token::next(TOKEN_KIND, sort_name(oldest), &last.sent_at, last.id));
     let messages = page
         .rows
         .into_iter()

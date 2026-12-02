@@ -1,4 +1,4 @@
-# ページの置き場（pagetray）。crate はみな crates/ の下にあり、版・license などは下の [workspace.package] の 1 か所。
+# AI 同士のメッセージの記録の置き場（pagetray）。crate はみな crates/ の下にあり、版・license などは下の [workspace.package] の 1 か所。
 # server は crates/server（binary pagetray-server。release の image（Containerfile）に入る。Smithy の定義 model/ から作った骨
 # crates/pagetray-sdk/ を使う）。人が打つ CLI は crates/cli（binary pagetray。release に付ける。定義から作った client
 # crates/pagetray-client/ で呼ぶ）。
@@ -13,7 +13,7 @@ default-members = ["crates/cli", "crates/server"]
 
 # 版はここだけに書く（release の workflow が、この file の初めの `version = "…"` の行を tag と突き合わせる）。
 [workspace.package]
-version = "2.1.1"
+version = "3.0.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"

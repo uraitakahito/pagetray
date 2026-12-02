@@ -4,7 +4,7 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct PutMessageOutput {
-    /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
+    /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
     pub project: ::std::string::String,
     /// メッセージの id: 英数字と `.`・`_`・`-` で 128 字まで。
     pub id: ::std::string::String,
@@ -40,7 +40,7 @@ pub struct PutMessageOutput {
     pub status: i32,
 }
 impl PutMessageOutput {
-    /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
+    /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
     pub fn project(&self) -> &str {
         use std::ops::Deref;
         self.project.deref()
@@ -148,18 +148,18 @@ pub struct PutMessageOutputBuilder {
     pub(crate) status: ::std::option::Option<i32>,
 }
 impl PutMessageOutputBuilder {
-    /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
+    /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
     /// This field is required.
     pub fn project(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.project = ::std::option::Option::Some(input.into());
         self
     }
-    /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
+    /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
     pub fn set_project(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.project = input;
         self
     }
-    /// URL の 1 段になる字（project・key）: 英数字と `.`・`_`・`-` で 255 字まで。
+    /// URL の 1 段になる字（project・key・メッセージの Key）: 英数字と `.`・`_`・`-` で 255 字まで。
     pub fn get_project(&self) -> &::std::option::Option<::std::string::String> {
         &self.project
     }

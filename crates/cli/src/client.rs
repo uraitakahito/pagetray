@@ -1,11 +1,10 @@
 //! 置き場（新しい server）に HTTP で頼む。
 //!
 //! - 生成した操作（`/healthz`・`/api/…` の定義の道）は、定義から作った client（`pagetray_client`）で呼ぶ。
-//! - 手の道（ページの本文・file の中身・新着の知らせ・`api` の命令）は、同じ HTTP の client（aws-smithy-http-client の
-//!   hyper の作りの connector）で直に呼ぶ。
+//! - 手の道（DB の写し・`api` の命令）は、同じ HTTP の client（aws-smithy-http-client の hyper の作りの connector）で直に呼ぶ。
 //! - どちらも、TLS の無い HTTP/1.1・接続を使い回さない・送り直さない・環境変数の proxy を使わない・`Host: 127.0.0.1:<port>`
-//!   （置き場は Host が 127.0.0.1・localhost でない要求を断る。つなぐ先の名がどうでも届くように。port は `--url` の物で、
-//!   置き場が答えの `url`・`Location` を Host で組むので、開ける link になる）・`Origin` を付けない。
+//!   （置き場は Host が 127.0.0.1・localhost でない要求を断る。つなぐ先の名がどうでも届くように。port は `--url` の物）・
+//!   `Origin` を付けない。
 //! - 生成した層が知らない道に返す 404 `UnknownOperationException`（この CLI の呼ぶ操作を知らない、定義より古い置き場）は、
 //!   生成した操作と、CLI が自分で組む手の道（[`Route::Own`]）では code 4。`api` の命令の道（[`Route::Typed`]）では、
 //!   ほかの断りと同じく code 1。
@@ -31,7 +30,7 @@ use std::time::Duration;
 use crate::i18n::{text, text_with};
 use crate::lang::Lang;
 
-/// 終わりの code: 置き場が断った（4xx・5xx。無い・消したページを含む）。
+/// 終わりの code: 置き場が断った（4xx・5xx）。
 pub const REFUSED: u8 = 1;
 /// 終わりの code: 使い方の誤り（clap が引数の誤りに使う code と同じ）。
 pub const USAGE: u8 = 2;
@@ -42,7 +41,7 @@ pub const API: u8 = 4;
 
 /// ふだんの命令が、置き場の答えを待つ時間（つなぐ・送る・答えを読み終えるまでの全部）。
 pub const TIMEOUT: Duration = Duration::from_secs(10);
-/// 1 つの答えで読む上限（ページ 1 枚の上限 16 MiB より大きく取る）。
+/// 1 つの答えで読む上限（置き場の要求の本文の上限 16 MiB より大きく取る）。
 const MAX_REPLY: usize = 64 * 1024 * 1024;
 /// 生成した層が、知らない道に返す誤りの種類。
 const UNKNOWN_OPERATION: &str = "UnknownOperationException";
@@ -300,21 +299,6 @@ impl Reply {
             let frame = frame.map_err(|e| {
                 Failure::new(DOWN, text_with("out-answer-unreadable", &[("error", &e)]))
             })?;
-            if let Ok(data) = frame.into_data() {
-                return Ok(Some(data.to_vec()));
-            }
-        }
-    }
-
-    /// 本文を、届いた分ずつ読む（新着の知らせ）。置き場がきれいに閉じれば `None`。途中で切れた（置き場が落ちた・
-    /// 接続が切れた）時は code 3。
-    pub async fn chunk(&mut self) -> Result<Option<Vec<u8>>, Failure> {
-        loop {
-            let Some(frame) = self.body.frame().await else {
-                return Ok(None);
-            };
-            let frame = frame
-                .map_err(|e| Failure::new(DOWN, text_with("out-answer-cut", &[("error", &e)])))?;
             if let Ok(data) = frame.into_data() {
                 return Ok(Some(data.to_vec()));
             }

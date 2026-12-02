@@ -2,6 +2,21 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 3.0.0
+
+API の版: 無い。**壊す変わり**: ページと file の 11 の操作を定義（`model/model/pagetray.smithy`）から外した（`ci/gen.sh --diff` の smithy diff は、service から操作を外すことを壊す変わりとして数えず、v2.1.1 と比べて「壊す形に変わっていない」で通る。壊す変わりなのは、呼ぶ側から見て道が無くなるから）。メッセージの記録の 3 つの操作（`PutMessage`・`ListMessages`・`GetMessageFacets`）と `GetHealth` の道・型・欄は、2.1.1 と同じ。
+
+ページ（HTML）と file の置き場を [artifact-shelf](https://github.com/uraitakahito/artifact-shelf)（別の repo・別の container）に移し、pagetray を AI 同士のメッセージの記録の置き場だけにした版（AI-59）。pagetray の名は変えない。メッセージを送る・配るのは roster（NATS）で、pagetray は記録の写しを持つだけ（callboard の `/messages` が見せる）。
+
+- **外した操作**（どれも、生成した層の 404 `UnknownOperationException` になる）: `CreatePage`・`ListPages`・`SetReplyState`・`AddReviewMarks`・`DeletePages`・`CreateFile`・`ListFiles`・`DeleteFiles`・`GetPageFacets`・`ListReviews`・`GetFileRules`。それらだけが使う型（`Page`・`File`・`ReviewOf`・`FileType`・`UnsupportedMediaType` など）も外した。手の道のページの本文（`/{project}/{key}/{kind}-{n}.html`）と file の中身（`/{project}/{key}/files/…`）も無くなり、404 `UnknownOperationException`。
+- **新着の知らせ**（`GET /api/events`）は、`event: message-record` だけ。ページ・file・返事・印の知らせ（名の無い event・`file`・`reply`・`review`）は無くなった。
+- 残る物: `PutMessage`（`PUT /api/projects/{project}/messages/{id}`）・`ListMessages`・`GetMessageFacets`・`GetHealth`（`/healthz`）・`GET /api/backup`・`GET /api/logs`・守りの層・castlist への送り手の問い合わせ・表 `senders`。メッセージの API の道は替えていない。
+- **DB の移行 `0003_drop_artifacts.sql` を足した**: 指す側から先に `page_targets`・`pages_fts` → `pages` → `files` → `files_removed`・`removed` を落とす（索引は表と一緒に消える）。`messages` と `senders`（2.x でページと file を置いた時の行も）は残る。移行の取引の中では `VACUUM` を流せないので、DB の file は小さくならない（`GET /api/backup` の写しは `VACUUM INTO` で作るので小さい）。**当てた後は 2.x の image で開けない**（2.x は自分の知らない移行 3 を当てた DB を断る）。
+- **port と volume を替える**: `127.0.0.1:8806` → 中の 8080 だけ（`8801`・`8800` は artifact-shelf が使う）。volume は `pagetray-data-v2`。上げる時は、2.x を止めてから `pagetray-data-v1` を読むだけで付けて `pagetray-data-v2` に写して起こし、`pagetray-data-v1` は戻す時のために残す（[動かす](https://uraitakahito.github.io/pagetray/run.html) の「3.0.0 に上げる」）。image の中の port（8080）・`PAGETRAY_DB`（`/data/pages.db`）・`PAGETRAY_LISTEN` は替えていない。
+- **CLI（`pagetray`）**: `page`（`list`・`view`・`put`・`delete`・`reply`・`watch`）と `file`（`list`・`view`・`put`・`delete`）の命令を外した（打つと code 2）。残るのは `status`・`backup`・`api`・`completion`。既定の URL（`--url`・`PAGETRAY_URL`）を `http://127.0.0.1:8801` から `http://127.0.0.1:8806` にした。`PAGETRAY_PROJECT`・`PAGETRAY_ROLE`・`BROWSER` は読まなくなった。`PAGETRAY_NO_DELETE` は `api` の `DELETE` を止める物として残す。
+- **外に出す文**: ページと file の誤りの文（サーバーの `page-not-found`・`file-extension`・`reply-on` など 23 の文の鍵）と、CLI の `page`・`file` の help と出力の文を消した。残る日本語の文は 2.1.1 と 1 字も違わない（CLI の `api` の path の例だけ `/api/pages` から `/api/messages` に、help の説明の数か所をメッセージの記録の物に替えた）。
+- **上げる順**: 本の「動かす」の「3.0.0 に上げる」の手順で（2.x を止めて、その volume から artifact-shelf と `pagetray-data-v2` に写し、artifact-shelf を `8801`・`8800` で、この版を `8806` で起こす）。roster と callboard は、前もってメッセージの記録とページ・file の口を別に持てる版にしておき、起こした後に、メッセージの記録の口を `8806` に替える。
+
 ## 2.1.1
 
 API の版: 無い（API の操作・型・欄は 2.1.0 と同じ。定義（`model/`）は変えていない）。image と CLI の tar に、配る時に添える許しの文を置き、起きた行と止める合図を直した版。

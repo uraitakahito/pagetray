@@ -3,13 +3,13 @@
 Usage: pagetray api [OPTIONS] <PATH>
 
 Arguments:
-  <PATH>  置き場の中の path（`/api/pages` など）
+  <PATH>  置き場の中の path（`/api/messages` など）
 
 Options:
-      --url <URL>            置き場の URL [env: PAGETRAY_URL=http://127.0.0.1:8801] [default: http://127.0.0.1:8801]
+      --url <URL>            置き場の URL [env: PAGETRAY_URL=http://127.0.0.1:8806] [default: http://127.0.0.1:8806]
   -X, --method <METHOD>      HTTP の method（既定は GET。--input があれば POST）
   -f, --field <名=値>          query の引数（`名=値`。何度でも書ける）
       --lang <LANG>          言語（無ければ、環境変数 PAGETRAY_LANG・LC_ALL・LC_MESSAGES・LANG から決める。どれも無ければ英語） [possible values: ja, en]
       --input <FILE>         要求の本文にする file（`-` は stdin）
-      --content-type <TYPE>  本文の種類（ページを置く時は text/html、file を置く時は file の種類） [default: application/json]
+      --content-type <TYPE>  本文の種類（メッセージの記録を置く時は application/json） [default: application/json]
   -h, --help                 Print help

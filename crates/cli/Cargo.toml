@@ -1,10 +1,10 @@
 # 人が打つ CLI（binary pagetray）。pagetray の server（crates/server・binary pagetray-server）を呼ぶ。
-# 生成した操作は、定義（model/）から作った client（crates/pagetray-client/）で呼ぶ。手の道（ページの本文・file の中身・
-# 新着の知らせ・直に呼ぶ api）は、同じ HTTP の client（aws-smithy-http-client の hyper の作り）で直に呼ぶ（docs/src/cli.md の「呼び方」）。
+# 生成した操作は、定義（model/）から作った client（crates/pagetray-client/）で呼ぶ。手の道（backup・直に呼ぶ api）は、
+# 同じ HTTP の client（aws-smithy-http-client の hyper の作り）で直に呼ぶ（docs/src/cli.md の「呼び方」）。
 # release に付ける CLI はこれ。
 [package]
 name = "pagetray"
-description = "ページの置き場（pagetray）を端末から操作する CLI"
+description = "AI 同士のメッセージの記録の置き場（pagetray）を端末から操作する CLI"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

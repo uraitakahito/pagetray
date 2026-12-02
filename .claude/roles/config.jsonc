@@ -28,10 +28,13 @@
     ],
   },
   "infra": {
-    // ページの置き場（pagetray の container と、DB を置く volume）。止めると担当はページを置けず、
-    // volume を消すと置かれたページの記録が消える。起こし方は docs の「動かす」（docs/src/run.md。https://uraitakahito.github.io/pagetray/run.html）。
+    // AI 同士のメッセージの記録の置き場（pagetray の container と、DB を置く volume。3.0.0 から port は 127.0.0.1:8806）。
+    // 止めると、メッセージの記録の写し（callboard の /messages が見せる物）が残らないだけで、メッセージを送る・配るのは roster が
+    // NATS で続ける。volume を消すと、置かれたメッセージの記録が消える。ページと file は artifact-shelf（別の repo・別の container）に
+    // 移した。起こし方は docs の「動かす」（docs/src/run.md。https://uraitakahito.github.io/pagetray/run.html）。
     // roster の guard の当て方（roster の docs-site の設定のページの「環境の手続き」）のうち、要るところだけ:
-    // - 項目は命令の語で当て、末尾に * の語は前方一致（pagetray-data* は volume の pagetray-data-v1 と、-v の値 pagetray-data-v1:/data に当たる）。
+    // - 項目は命令の語で当て、末尾に * の語は前方一致（pagetray-data* は volume の pagetray-data-v2・前の pagetray-data-v1 と、
+    //   -v の値 pagetray-data-v2:/data に当たる）。
     //   container の命令の旗はそろえてから当てるので、--name=…・--volume …・--mount …,source=… も、--name …・-v … の項目で当たる。
     //   語で当たらなくても、命令の字に項目の字（--name=… と --volume … の書き方も）が含まれれば止める。
     // - 名を宣言した container（--name の項目）と volume（-v の項目）を的にする container の命令は、ここに書いていない動詞
@@ -55,7 +58,7 @@
         "container rm pagetray",
         "container volume delete pagetray-data*",
         "container volume rm pagetray-data*",
-        // volume を付ける命令（写しから戻すもこれに当たる）。動く pagetray-data-v1 を守る。
+        // volume を付ける命令（写しから戻すもこれに当たる）。動く pagetray-data-v2 と、前の pagetray-data-v1 を守る。
         "-v pagetray-data*",
         // volume の略の v（container v rm …）。語が volume と違うので、略の形も並べる（roster の t-9tac）。
         "container v delete pagetray-data*",
