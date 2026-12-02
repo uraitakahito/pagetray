@@ -1,15 +1,16 @@
 # pagetray
 
-ページ（HTML）の置き場のサーバー。置かれたページを DB（SQLite）に持ち、番号を付け、API で絞って探せるようにする。一覧の画面は、callboard（castlist と pagetray の画面を出すサーバー）が出す（2.0.0 から。pagetray は画面を持たない）。
-この Mac の中（`127.0.0.1`）だけで使う物で、`roster page` の命令（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。
+AI 同士のメッセージの記録の置き場のサーバー。roster が NATS で配ったメッセージの「誰が誰に何を送り、いつ届いたか」の写しを DB（SQLite）に持ち、API で絞って探せるようにする。記録は callboard（castlist と pagetray の画面を出すサーバー）の `/messages` が見せる。pagetray はメッセージを配らない（配るのは roster と NATS。pagetray は写しを持つだけで、止まっていても、メッセージを送る・配るのは続く）。
+この Mac の中（`127.0.0.1:8806`）だけで使う。
+
+ページ（HTML）と file（画像・PDF・字の file）の置き場は、3.0.0 で [artifact-shelf](https://github.com/uraitakahito/artifact-shelf)（別の repo・別の container。`127.0.0.1:8801` と `127.0.0.1:8800`）に移した。pagetray の 2.x のページと file の操作と道は、もう無い（[動かす](run.md) の「3.0.0 に上げる」）。
 
 ```mermaid
 flowchart LR
-  roster["roster page<br>（curl）"] -->|"/api/…（restJson1）"| srv
-  callboard["callboard<br>（画面）"] -->|"/api/…"| srv
-  browser["browser"] -->|"ページの本文・file の中身"| srv
+  roster["roster<br>（NATS で配る）"] -->|"PUT /api/projects/…/messages/…（写し）"| srv
+  callboard["callboard<br>（/messages の画面）"] -->|"/api/messages…"| srv
   subgraph mac["この Mac（127.0.0.1 だけ）"]
-    srv["pagetray<br>（container）"] --> db[("SQLite<br>volume pagetray-data-v1")]
+    srv["pagetray.box<br>（container。8806）"] --> db[("SQLite<br>volume pagetray-data-v2")]
   end
 ```
 
@@ -17,7 +18,7 @@ flowchart LR
 
 | 章 | 中身 |
 |---|---|
-| [動かす](run.md) | 起こす・確かめる・DB の写しを取る・写しから戻す・止める・版を上げる |
+| [動かす](run.md) | 起こす・確かめる・DB の写しを取る・写しから戻す・止める・版を上げる（3.0.0 に上げる） |
 | [CLI](cli.md) | 置き場を端末から操作する命令の入れ方と一覧 |
 | [API の仕様](api.md) | 呼ぶ側が頼ってよい形（操作・誤り・守りの層） |
 | [release を出す](release.md) | image を出す手順と、image に入ってよい物 |
@@ -31,26 +32,15 @@ flowchart LR
 
 | 道 | 中身 |
 |---|---|
-| `POST /api/projects/<project>/keys/<key>/kinds/<kind>/pages?role=&workspace=` | ページを置く（`CreatePage`）。本文は HTML。番号を決めて `201` と JSON を返す。`n`・`createdAt` は取り込みの時だけ付け、番号が使われていれば `409` |
-| `GET /api/pages` | ページを探す（`ListPages`）。`project`・`key`・`kind`・`role`・`workspace`・`q`・`reply`・`on`・`verdict`・`actor`・`sort` で絞る。`maxResults` と `nextToken` で頁を送る。`{"pages":[…]}` |
-| `PUT /api/projects/<project>/keys/<key>/kinds/<kind>/pages/<n>/reply` | 返事の状態を書く（`SetReplyState`） |
-| `POST /api/projects/<project>/keys/<key>/kinds/<kind>/pages/<n>/review` | レビューの印を書く（`AddReviewMarks`） |
-| `DELETE /api/pages?project=[&key=][&kind=][&n=]` | 合うページを消し（`DeletePages`）、番号を表 `removed` に残して、消した path の一覧を返す。`n` には `key` と `kind` が要る。人は見分けない（だれが消してよいかは、呼ぶ側が決める） |
-| `GET /<project>/<key>/<kind>-<n>.html` | 本文。無ければ `404`、消したページは `410` |
-| `POST /api/projects/<project>/keys/<key>/files?name=&role=&workspace=` | file を置く（`CreateFile`）。本文は file の中身（`Content-Type` が要る）。`name` は `<語>.<拡張子>` で、番号を決めて `201` と JSON を返す。受けない種類は `415`、16 MiB を超えれば `413` |
-| `GET /api/files` | file を探す（`ListFiles`）。`project`・`key`・`role`・`workspace`・`q`・`actor`・`sort` で絞る。`{"files":[…]}` |
-| `DELETE /api/files?project=[&key=][&name=][&n=]` | 合う file を消し（`DeleteFiles`）、番号を表 `files_removed` に残して、消した path の一覧を返す。人は見分けない |
-| `GET /<project>/<key>/files/<語>-<n>.<拡張子>` | file の中身。無ければ `404`、消した file は `410` |
 | `PUT /api/projects/<project>/messages/<id>` | メッセージの記録を置く・書き足す（`PutMessage`）。本文は JSON。初めての id は `201`、もうある id は書き足して `200`。置き場は見せるだけ（配らない・状態を決めない） |
-| `GET /api/messages` | メッセージの記録を探す（`ListMessages`）。`project`・`key`・`to`・`from`・`state`・`heading`・`q`・`sort` で絞る。`{"messages":[…]}` |
-| `GET /api/events` | 置かれるたび・書かれるたびに 1 件を push（SSE。file は `event: file`、返事は `event: reply`、印は `event: review`、メッセージの記録は `event: message-record`） |
+| `GET /api/messages` | メッセージの記録を探す（`ListMessages`）。`project`・`key`・`to`・`from`・`state`・`heading`・`q`・`sort` で絞る。`maxResults` と `nextToken` で頁を送る。`{"messages":[…]}` |
+| `GET /api/messages/facets` | 絞り込みの候補と件数（`GetMessageFacets`。状態・受け手・送り手・Key・project ごと） |
+| `GET /api/events` | 置かれるたび・書き足されるたびに 1 件を push（SSE。`event: message-record`） |
 | `GET /api/backup` | DB の写し |
 | `GET /api/logs` | 残した記録 |
 | `GET /healthz` | 生きているかと、サーバーの版（`{"status":"ok","version":"<version>"}`） |
 
 - **この Mac の中からだけ**: `Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は断る（例外は無い。[API の仕様](api.md) の「守りの層」）。
 - **誤りの文の言語**: 誤りの `message` は、頼みの `Accept-Language` の言語（`ja` か `en`）で返す（2.1.0 から）。言語を付けない頼みには、英語。CLI（`pagetray`）の help と出力は、`--lang` か環境変数 `PAGETRAY_LANG` の言語で出て、無ければ環境の言語、それも無ければ英語（[CLI](cli.md) の「言語」）。
-- **種類と役割の名**: 一覧は持たない。字の形（英小文字で始まり、英小文字・数字・`-` で 32 字まで）だけを見る。
-- **画面**: pagetray は画面を持たない（2.0.0 から）。ページの一覧とメッセージの一覧は callboard の `http://127.0.0.1:8803/pages/`・`/messages` にあり、前の画面の道（`/`・`/<project>/`・`/<project>/<key>/`・`/messages`）は `404` を返す。
-- **番号**: 書く接続は 1 本で、1 つの SQL が「今の最大 ＋ 1」を取って足す。最大は、置いてあるページ（`pages`）と消したページ（`removed`）の両方から取るので、消した番号は 2 度使わない（古い URL が別のページを指さない）。取り込みで消した番号を名指すと `409`。置いたページを書き換えるエンドポイントは無い。
-- **消す**: 1 つの取引で、`removed` に番号を写し、`pages_fts` と `pages` の行を消す。本文は残さない（戻せない）。
+- **画面**: pagetray は画面を持たない（2.0.0 から）。メッセージの一覧は callboard の `http://127.0.0.1:8803/messages` にあり、前の画面の道（`/`・`/<project>/`・`/<project>/<key>/`・`/messages`）は `404` を返す。
+- **2.x の道**: ページと file の操作（`/api/pages`・`/api/files`・`/api/reviews` など）と、ページの本文・file の中身の道は、`404`（`UnknownOperationException`）。

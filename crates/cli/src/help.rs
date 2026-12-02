@@ -6,15 +6,14 @@
 //! | 字 | 鍵 | 例 |
 //! |---|---|---|
 //! | いちばん上の命令の説明 | `help-pagetray` | |
-//! | 命令の説明 | `help-<命令の道>` | `help-page-put` |
-//! | 引数の説明 | `help-<命令の道>-<引数の id>`（いちばん上の命令の引数は `help-<引数の id>`） | `help-page-put-kind`・`help-url` |
-//! | 引数の値の名 | `value-<引数の id>`（この鍵が在る引数だけ差し替える。命令によらない） | `value-kind` |
-//! | 選ぶ値の説明 | `choice-<値の型>-<値>`（[`choice`]。`ValueEnum` の実装が引く） | `choice-verdict-approve` |
+//! | 命令の説明 | `help-<命令の道>` | `help-backup` |
+//! | 引数の説明 | `help-<命令の道>-<引数の id>`（いちばん上の命令の引数は `help-<引数の id>`） | `help-backup-output`・`help-url` |
+//! | 引数の値の名 | `value-<引数の id>`（この鍵が在る引数だけ差し替える。命令によらない） | `value-output` |
 //!
-//! 引数の id（derive の欄の名）の `_` は `-` に替える（`next_token` → `next-token`）。
+//! 引数の id（derive の欄の名）の `_` は `-` に替える（`content_type` → `content-type`）。
+//! 2.x の選ぶ値の説明（`choice-…`。`page` の命令の値）は、3.0.0 で `page` と一緒に外した。
 //! clap が自分で足す引数（`--help`・`--version`）は、作る前の木に無いので、差し替えない（英語のまま）。
 use clap::Command;
-use clap::builder::PossibleValue;
 
 use crate::i18n;
 use crate::lang::Lang;
@@ -37,15 +36,7 @@ fn value_key(id: &str) -> String {
     format!("value-{}", id.replace('_', "-"))
 }
 
-/// 選ぶ値の説明の鍵。
-fn choice_key(kind: &str, value: &str) -> String {
-    format!("choice-{kind}-{value}")
-}
-
-/// 命令の木（derive が作った物）の help の字を、`lang` の字に差し替える。
-///
-/// 選ぶ値の説明（[`choice`]）だけは、ここで差し替えられず、`ValueEnum` の実装が process の言語（[`i18n::chosen`]）で引く。
-/// だから、本番は必ず `localize(Cli::command(), i18n::chosen())` と呼ぶ（別の言語を渡すと、選ぶ値の説明だけ言語が違う）。
+/// 命令の木（derive が作った物）の help の字を、`lang` の字に差し替える（本番は `localize(Cli::command(), i18n::chosen())`）。
 pub fn localize(root: Command, lang: Lang) -> Command {
     let about = root_key(&root);
     apply(root, &about, HELP, lang)
@@ -81,19 +72,12 @@ fn apply(command: Command, about: &str, base: &str, lang: Lang) -> Command {
     command
 }
 
-/// 選ぶ値（`ValueEnum` の値）を、決めた言語の説明を付けて返す。`kind` は値の型の名（鍵の中の名）。
-/// `ValueEnum` の derive は説明を注釈から取るので、説明を引く型は `ValueEnum` を手で実装して、ここを呼ぶ。
-pub fn choice(kind: &str, value: &'static str) -> PossibleValue {
-    PossibleValue::new(value).help(i18n::text(&choice_key(kind, value)))
-}
-
 #[cfg(test)]
 mod tests {
     #![allow(clippy::disallowed_methods)]
 
     use super::*;
-    use crate::page::{Party, ReplyState, Verdict};
-    use clap::{CommandFactory, ValueEnum};
+    use clap::CommandFactory;
     use std::collections::{BTreeMap, BTreeSet};
 
     /// 訳の file の「鍵 → 文」。注（#）と空の行を除く（文は 1 行に書く決まり）。
@@ -159,27 +143,6 @@ mod tests {
         keys
     }
 
-    /// 選ぶ値の説明の鍵（`ValueEnum` を手で実装した型の、どの値も）。
-    fn choice_keys() -> BTreeSet<String> {
-        fn names<T: ValueEnum>(kind: &str) -> Vec<String> {
-            T::value_variants()
-                .iter()
-                .map(|value| {
-                    let value = value.to_possible_value().expect("隠した値は無い");
-                    choice_key(kind, value.get_name())
-                })
-                .collect()
-        }
-        [
-            names::<ReplyState>("reply"),
-            names::<Party>("party"),
-            names::<Verdict>("verdict"),
-        ]
-        .into_iter()
-        .flatten()
-        .collect()
-    }
-
     /// コードが字でじかに書いて引く鍵（出力の字）: `text(`・`text_with(` のすぐ後ろの字。
     /// 鍵の形（英小文字・数字・-）の字だけを拾う。単体の試験（`mod tests` から後ろ）の中の鍵は数えない。
     fn literal_keys() -> BTreeSet<String> {
@@ -238,7 +201,7 @@ mod tests {
     fn どの命令と引数にも_日本語と英語の説明の鍵が在る() {
         let keys = tree_keys();
         assert!(
-            keys.help.len() > 80,
+            keys.help.len() > 10,
             "木を歩けていない: {}",
             keys.help.len()
         );
@@ -252,20 +215,6 @@ mod tests {
             let known = messages(lang);
             let missing: Vec<_> = keys
                 .help
-                .iter()
-                .filter(|key| known.get(*key).is_none_or(|text| text.trim().is_empty()))
-                .collect();
-            assert!(missing.is_empty(), "{lang} に無い鍵: {missing:?}");
-        }
-    }
-
-    #[test]
-    fn どの選ぶ値にも_日本語と英語の説明の鍵が在る() {
-        let keys = choice_keys();
-        assert_eq!(keys.len(), 9, "{keys:?}");
-        for lang in ["en", "ja"] {
-            let known = messages(lang);
-            let missing: Vec<_> = keys
                 .iter()
                 .filter(|key| known.get(*key).is_none_or(|text| text.trim().is_empty()))
                 .collect();
@@ -292,7 +241,6 @@ mod tests {
             .help
             .into_iter()
             .chain(values)
-            .chain(choice_keys())
             .chain(literal_keys())
             .collect();
         let missing: Vec<_> = used.difference(&known).collect();

@@ -1,5 +1,5 @@
-# pagetray の server。定義（model/）から作った骨（crates/pagetray-sdk/）に処理を入れ、
-# 手の道（ページと file の本文・新着の知らせ・backup・logs）と 1 つの axum の Router に並べる。画面は持たない（2.0.0 から）。
+# pagetray の server（AI 同士のメッセージの記録の置き場）。定義（model/）から作った骨（crates/pagetray-sdk/）に処理を入れ、
+# 手の道（新着の知らせ・backup・logs）と 1 つの axum の Router に並べる。画面は持たない（2.0.0 から）。
 # binary は pagetray-server（src/main.rs）。release の image（Containerfile）に /pagetray-server の名で入る。
 [package]
 name = "pagetray-server"
@@ -28,8 +28,6 @@ fluent-templates = { version = "0.15.1", default-features = false, features = ["
 # 頼みの Accept-Language から言語を選ぶ（fluent-templates が使う版に合わせる。0.14 は言語の型が違う）。
 fluent-langneg = "0.13"
 serde_json = "1"
-# file の中身の SHA-256。sqlx が使う版と同じ物。
-sha2 = { version = "0.11.1", default-features = false }
 # SQL は動く時に組む形（query・query_as）だけを使う（.sqlx/ は要らない）。macros は、移行の SQL を埋め込む migrate!() のため。
 sqlx = { version = "0.9.1", default-features = false, features = ["sqlite", "runtime-tokio", "macros", "migrate"] }
 time = { version = "0.3", features = ["formatting", "parsing"] }
@@ -48,4 +46,6 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["s
 
 [dev-dependencies]
 http-body-util = "0.1"
+# 移行の file の digest を見る試験（tests/migrations.rs）。sqlx が使う版と同じ物。
+sha2 = { version = "0.11.1", default-features = false }
 tower = { version = "0.5", features = ["util"] }

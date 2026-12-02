@@ -10,7 +10,7 @@ use std::time::Duration;
 use axum::body::Body;
 use axum::http::{HeaderMap, Request, StatusCode, header};
 use common::castlist::{ACTOR_A, AS_OF, AS_OF_STORED, Fake, NAME_A, closed_url};
-use common::{App, HOST, error_type, get, json_request, keys, refused};
+use common::{App, HOST, error_type, get, json_request, keys, message_uri, refused};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -43,16 +43,6 @@ fn with(mut base: Value, change: Value) -> Value {
     base
 }
 
-/// 置く・書き足す道（引数の `query` は `&` でつないだ物。空でもよい）。
-fn message_uri(project: &str, id: &str, query: &str) -> String {
-    let uri = format!("/api/projects/{project}/messages/{id}");
-    if query.is_empty() {
-        uri
-    } else {
-        format!("{uri}?{query}")
-    }
-}
-
 /// 置く・書き足す（`PUT /api/projects/{project}/messages/{id}?{query}`。本文は JSON）。
 async fn put(
     app: &App,
@@ -61,12 +51,7 @@ async fn put(
     query: &str,
     body: Value,
 ) -> (StatusCode, HeaderMap, Value) {
-    app.send_json(json_request(
-        "PUT",
-        &message_uri(project, id, query),
-        Some(body),
-    ))
-    .await
+    app.put_message(project, id, query, body).await
 }
 
 /// 置き（201）、記録を返す。
@@ -756,14 +741,15 @@ async fn pages_continue_with_the_next_token() {
 async fn bad_list_arguments_are_refused() {
     let app = App::start().await;
     five(&app).await;
-    app.place("p", "A-1", "plan", "role=tpm", "<p>x</p>").await;
-    app.place("p", "A-1", "plan", "role=tpm", "<p>y</p>").await;
     let token = list(&app, "maxResults=1").await["nextToken"]
         .as_str()
         .unwrap()
         .to_owned();
-    let (_, _, pages) = app.json("/api/pages?maxResults=1").await;
-    let page_token = pages["nextToken"].as_str().unwrap().to_owned();
+    // 2.x のページの検索の印（種類・sort・置いた時刻・行の id を改行で繋いで 16 進にした物）。
+    let page_token: String = "pages\n-createdAt\n2026-11-24T00:00:00.000Z\n1"
+        .bytes()
+        .map(|b| format!("{b:02x}"))
+        .collect();
     for query in [
         format!("sort=sentAt&nextToken={token}"),
         format!("nextToken={page_token}"),
@@ -778,9 +764,6 @@ async fn bad_list_arguments_are_refused() {
             "{query}: {json}"
         );
     }
-    // メッセージの印は、ページの検索では使えない。
-    let (status, _, _) = app.json(&format!("/api/pages?nextToken={token}")).await;
-    assert_eq!(status, StatusCode::BAD_REQUEST);
     let long = format!("to={}", "a".repeat(201));
     for query in [
         "state=done",
@@ -1298,9 +1281,4 @@ async fn every_put_is_pushed_as_a_message_event() {
         assert_eq!(json, again);
         assert_eq!(json["deliveredAt"], "2026-11-24T00:00:05Z");
     }
-    // ページの知らせは前のまま（名の無い event）。
-    app.place("p", "A-1", "plan", "role=tpm", "<p>x</p>").await;
-    let (name, json) = next(&mut body).await;
-    assert_eq!(name, None);
-    assert_eq!(json["path"], "/p/A-1/plan-1.html");
 }

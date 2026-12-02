@@ -1,4 +1,4 @@
-//! 守りの層。生成した道と手の道（ページと file の本文）の前に、外から順に掛ける（[`crate::app_with`]。castlist の server と同じ作り）:
+//! 守りの層。生成した道と手の道（新着の知らせ・backup・logs）の前に、外から順に掛ける（[`crate::app_with`]。castlist の server と同じ作り）:
 //!
 //! 1. [`stamp`]: どの答えにも型の推し量りを止める header などを付ける（断った答えにも付く）。
 //! 2. 問い合わせごとの記録の 1 行（tower-http の TraceLayer。断った物も残る）。
@@ -20,10 +20,6 @@ use http_body_util::BodyExt;
 use crate::errors::reply;
 use crate::i18n::{text, text_with};
 
-/// 要求の `Host`（port も。守りの層が見て、受けた物）。置いたページの URL を組む。
-#[derive(Clone, Debug)]
-pub struct RequestHost(pub String);
-
 /// host（pagetray を動かす機械）の中からの要求だけを受ける。
 /// - `Host` が 127.0.0.1・localhost でなければ断る（外の site が名前を付け替えて届ける要求を防ぐ）。
 /// - `GET`・`HEAD` のほかの要求に `Origin` が付いていれば断る（browser の中のページからは書かせない。roster と `curl` は付けない）。
@@ -31,13 +27,10 @@ pub struct RequestHost(pub String);
 ///
 /// `HEAD` は `GET` にして通し、答えの本文を捨てる（状態と header は `GET` と同じ）。生成した骨の道は `GET` だけなので、ここで揃える。
 pub async fn guard(mut request: Request, next: Next) -> Response {
-    let full = request
+    let host = request
         .headers()
         .get(header::HOST)
         .and_then(|v| v.to_str().ok())
-        .map(str::to_owned);
-    let host = full
-        .as_deref()
         .map(|v| v.rsplit_once(':').map_or(v, |(name, _port)| name));
     if !matches!(host, Some("127.0.0.1" | "localhost")) {
         return reply(StatusCode::FORBIDDEN, "Forbidden", &text("guard-host"));
@@ -47,9 +40,6 @@ pub async fn guard(mut request: Request, next: Next) -> Response {
         && request.headers().contains_key(header::ORIGIN)
     {
         return reply(StatusCode::FORBIDDEN, "Forbidden", &text("guard-origin"));
-    }
-    if let Some(full) = full {
-        request.extensions_mut().insert(RequestHost(full));
     }
     let head = request.method() == Method::HEAD;
     if head {
@@ -137,7 +127,7 @@ fn too_slow(limit: Duration) -> String {
 }
 
 /// どの答えにも、型の推し量りを止める header と、referrer を送らせない header を付ける。
-/// CSP はここでは付けない（本文の道と file の中身の道が、`sandbox` の物を付ける）。
+/// CSP は付けない（HTML を返す道が無い。2.x では、ページの本文と file の中身の道が `sandbox` の物を付けていた）。
 pub async fn stamp(request: Request, next: Next) -> Response {
     let mut response = next.run(request).await;
     let headers = response.headers_mut();

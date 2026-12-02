@@ -97,9 +97,10 @@ mod tests {
     );
 
     /// 鍵へ移す前（pagetray 2.0.0）の、出力の日本語の字の写し: 鍵・見本の値・その値を入れた字。
-    /// 字は、移す前のコード（client.rs・file.rs・main.rs・output.rs・page.rs）から写した（訳の file からは写さない）。
+    /// 字は、移す前のコード（client.rs・main.rs）から写した（訳の file からは写さない）。3.0.0 で、`page`・`file` の命令の
+    /// 字を外し、`api` の path の例を `/api/messages` に替えた。
     /// 字を替える時は、ここも一緒に直す（roster と担当は、この日本語を読む）。
-    /// 改行をまたぐ出力（status・消す前の確かめ）は、行ごとの鍵に分けてある（行の並びは tests/output.rs が見る）。
+    /// 改行をまたぐ出力（status）は、行ごとの鍵に分けてある（行の並びは tests/output.rs が見る）。
     const JA_OUTPUT: &[Copied] = &[
         // client.rs
         (
@@ -162,11 +163,6 @@ mod tests {
             "置き場の答えが 10 秒届かない（途中で止まった）",
         ),
         (
-            "out-answer-cut",
-            &[("error", "E")],
-            "置き場の答えが途中で切れた: E",
-        ),
-        (
             "out-unknown-operation",
             &[("url", "http://127.0.0.1:8801"), ("version", "2.0.0")],
             "置き場（http://127.0.0.1:8801）が、この CLI（pagetray 2.0.0）の呼ぶ操作を知らない（置き場の版が古い）。置き場を上げて、版を合わせる",
@@ -227,8 +223,8 @@ mod tests {
         ),
         (
             "out-api-path",
-            &[("path", "api/pages")],
-            "path は / で始める（/api/pages など）: api/pages",
+            &[("path", "api/messages")],
+            "path は / で始める（/api/messages など）: api/messages",
         ),
         (
             "out-stdin-unreadable",
@@ -259,200 +255,6 @@ mod tests {
             "out-no-delete",
             &[],
             "PAGETRAY_NO_DELETE が付いているので、消さない（何も消していない）",
-        ),
-        (
-            "out-browser-failed",
-            &[
-                ("program", "open"),
-                ("status", "exit status: 1"),
-                ("url", "http://127.0.0.1:8801/p/AI-1/plan-1.html"),
-            ],
-            "open が開けなかった（exit status: 1）: http://127.0.0.1:8801/p/AI-1/plan-1.html",
-        ),
-        (
-            "out-browser-unrunnable",
-            &[
-                ("program", "open"),
-                ("error", "E"),
-                ("url", "http://127.0.0.1:8801/p/AI-1/plan-1.html"),
-            ],
-            "open を動かせない（E）。URL: http://127.0.0.1:8801/p/AI-1/plan-1.html",
-        ),
-        // output.rs
-        (
-            "out-json-unknown-field",
-            &[("field", "nope"), ("fields", "key,url")],
-            "--json に無い欄: nope（選べるのは key,url）",
-        ),
-        // page.rs と file.rs の両方
-        ("out-list-refused", &[], "置き場が一覧を返さなかった"),
-        (
-            "out-more",
-            &[("token", "abc")],
-            "続きがある（次の頁は、同じ命令に --next-token abc を付けて打つ）",
-        ),
-        (
-            "out-cannot-write-file",
-            &[("file", "a.html"), ("error", "E")],
-            "file に書けない（a.html）: E",
-        ),
-        (
-            "out-delete-confirm-hint",
-            &[],
-            "消すには、同じ命令に --yes を付ける",
-        ),
-        ("out-list-separator", &[], "・"),
-        // file.rs
-        ("out-file-list-empty", &[], "合う file は無い"),
-        (
-            "out-file-view-binary",
-            &[],
-            "画像と PDF の中身は端末に出さない。-o <file> で file に書くか、pipe でつなぐ",
-        ),
-        (
-            "out-file-view-refused",
-            &[("url", "http://127.0.0.1:8801/p/AI-1/files/a-1.png")],
-            "file を読めない: http://127.0.0.1:8801/p/AI-1/files/a-1.png",
-        ),
-        (
-            "out-file-put-name",
-            &[("name", "A.png")],
-            "--name は <語>.<拡張子>。語は英小文字・数字・- _ で 64 字まで（英小文字か数字で始まる）: A.png",
-        ),
-        (
-            "out-file-put-type",
-            &[("ext", "svg"), ("types", "png・jpg")],
-            ".svg は置けない（置けるのは png・jpg）",
-        ),
-        (
-            "out-file-put-empty",
-            &[("file", "a.png")],
-            "file が空: a.png",
-        ),
-        (
-            "out-file-put-too-large",
-            &[("size", "20000000"), ("mib", "16"), ("file", "a.png")],
-            "file が大きすぎる（20000000 bytes。1 つ 16 MiB まで）: a.png",
-        ),
-        (
-            "out-file-put-mismatch",
-            &[("ext", "png"), ("file", "a.png")],
-            "中身が .png の形でない: a.png",
-        ),
-        (
-            "out-file-put-exif",
-            &[("file", "a.jpg")],
-            "注意: この JPEG には EXIF があり、写した場所（位置情報）が入っているかもしれない。消すなら、exiftool -all= などで消してから置く: a.jpg",
-        ),
-        (
-            "out-file-put-secret",
-            &[("lines", "2・5"), ("file", "a.md")],
-            "秘密（token・鍵）の形の字が 2・5 行目にあるので、置かない（何も送っていない）。消してから置き直す。わざと置くなら --allow-secret を付ける: a.md",
-        ),
-        (
-            "out-file-put-secret-allowed",
-            &[("lines", "2・5"), ("file", "a.md")],
-            "注意: 秘密（token・鍵）の形の字が 2・5 行目にあるが、--allow-secret が付いているので置く: a.md",
-        ),
-        (
-            "out-file-put-unreviewed",
-            &[("file", "a.png")],
-            "画像と PDF は、置く前に人が中身を見る（何も送っていない）。その file を開いて（担当なら Read tool で）、token・鍵・個人の情報・ほかの人の画面・この Mac の path（home の folder の名など）が写っていないかを確かめ、--reviewed を付けて打ち直す: a.png",
-        ),
-        (
-            "out-file-put-refused",
-            &[],
-            "置き場が file を受け取らなかった",
-        ),
-        (
-            "out-file-put-no-extension",
-            &[("file", "note")],
-            "file の名に拡張子が無い。--name <語>.<拡張子> で名を付ける: note",
-        ),
-        (
-            "out-file-delete-usage",
-            &[],
-            "消す file の URL か、--project <名> [--key <KEY> [--name <語>.<拡張子>]] を書く",
-        ),
-        (
-            "out-file-delete-name",
-            &[("name", "A")],
-            "--name は <語>.<拡張子>: A",
-        ),
-        ("out-file-delete-none", &[], "置き場に、消す file は無い"),
-        (
-            "out-file-delete-confirm",
-            &[("n", "1234")],
-            "消す file（1234 個。戻せない。まだ消していない）:",
-        ),
-        (
-            "out-file-delete-done",
-            &[("n", "1234")],
-            "消した（1234 個）:",
-        ),
-        (
-            "out-file-delete-refused",
-            &[],
-            "置き場が file を消さなかった",
-        ),
-        (
-            "out-file-name-usage",
-            &[("file", "x")],
-            "file の URL か <project>/<key>/files/<語>-<番号>.<拡張子> を書く: x",
-        ),
-        // page.rs
-        ("out-page-list-empty", &[], "合うページは無い"),
-        (
-            "out-page-name-usage",
-            &[("page", "x")],
-            "ページの URL か <project>/<key>/<種類>-<番号> を書く: x",
-        ),
-        (
-            "out-page-reply-refused",
-            &[("url", "http://127.0.0.1:8801/p/AI-1/plan-1.html")],
-            "返事の状態を書けない: http://127.0.0.1:8801/p/AI-1/plan-1.html",
-        ),
-        (
-            "out-page-view-refused",
-            &[("url", "http://127.0.0.1:8801/p/AI-1/plan-1.html")],
-            "ページを読めない: http://127.0.0.1:8801/p/AI-1/plan-1.html",
-        ),
-        (
-            "out-page-put-refused",
-            &[],
-            "置き場がページを受け取らなかった",
-        ),
-        (
-            "out-page-delete-usage",
-            &[],
-            "消すページの URL か、--project <名> [--key <KEY> [--kind <種類>]] を書く",
-        ),
-        ("out-page-delete-none", &[], "置き場に、消すページは無い"),
-        (
-            "out-page-delete-confirm",
-            &[("n", "1234")],
-            "消すページ（1234 枚。戻せない。まだ消していない）:",
-        ),
-        (
-            "out-page-delete-done",
-            &[("n", "1234")],
-            "消した（1234 枚）:",
-        ),
-        (
-            "out-page-delete-refused",
-            &[],
-            "置き場がページを消さなかった",
-        ),
-        ("out-page-watch-refused", &[], "置き場が新着を流さなかった"),
-        (
-            "out-project-here-unknown",
-            &[("error", "E")],
-            "今いる folder がわからない: E",
-        ),
-        (
-            "out-project-name",
-            &[("name", "a b")],
-            "project の名は、英数字と . _ - で 255 字まで: a b",
         ),
     ];
 
@@ -511,6 +313,6 @@ mod tests {
     fn 無い鍵は_鍵の字を返す() {
         assert_eq!(text_in(Lang::Ja, "no-such-key", &[]), "no-such-key");
         assert_eq!(find_in(Lang::Ja, "no-such-key"), None);
-        assert_eq!(find_in(Lang::Ja, "value-kind").as_deref(), Some("種類"));
+        assert_eq!(find_in(Lang::Ja, "value-fields").as_deref(), Some("名=値"));
     }
 }

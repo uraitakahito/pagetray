@@ -6,12 +6,10 @@
 | `crates/server/src/main.rs` | 起こす binary。設定を読む・起こす・止める |
 | `crates/server/src/lib.rs`・`guard.rs` | 道筋（生成した骨と手の道を 1 つの Router に並べる）と、この Mac の中からの要求だけを受ける守りの層 |
 | `crates/server/src/db.rs` | 接続・移行・SQL。ほかの版の server の DB を断る所も |
-| `crates/server/src/pages.rs`・`files.rs`・`list.rs`・`search.rs`・`marks.rs`・`remove.rs`・`facets.rs` | ページと file を置く・探す・印を書く・消す・絞り込みの候補を数える・ページを見たレビューを探す・受ける file の種類を返す（生成した操作の handler）と、ページの本文・file の中身を返す道 |
-| `crates/server/src/messages.rs` | メッセージの記録を置く・書き足す・探す・絞り込みの候補を数える（生成した操作の handler） |
-| `crates/server/src/castlist.rs` | 置かれる時に、送り手を castlist に聞く（castlist の定義から作った client で。1 秒まで待つ）。聞く先の設定を読む |
+| `crates/server/src/messages.rs`・`checks.rs`・`record.rs`・`search.rs`・`facets.rs` | メッセージの記録を置く・書き足す・探す・絞り込みの候補を数える（生成した操作の handler）と、書く引数の検査・送り手を聞く所・答えの記録の形・探す SQL・数える SQL |
+| `crates/server/src/castlist.rs` | メッセージの記録を置く時に、送り手を castlist に聞く（castlist の定義から作った client で。1 秒まで待つ）。聞く先の設定を読む |
 | `crates/server/src/hand.rs` | 手の道の DB の写し（`GET /api/backup`）と記録（`GET /api/logs`） |
 | `crates/server/src/events.rs` | 新着の push（SSE） |
-| `crates/server/src/text.rs` | HTML から題と検索用の字を取り出す |
 | `crates/server/locales/`・`crates/cli/locales/` | 外に出す文（誤りの文・CLI の help と出力）の、日本語と英語の file。引くのは `crates/server/src/i18n.rs`・`crates/cli/src/i18n.rs`（下の「外に出す文」） |
 | `crates/server/migrations/` | 表を作る SQL（起きる時に、まだ当てていない物を当てる）。できる表は [DB の作り](db.md) |
 | `crates/cli/` | 人が打つ CLI（package と binary `pagetray`。[CLI](cli.md)）。`crates/pagetray-client/` で呼ぶ。release に付く。試験は、同じ commit の server を起こして打つ |
@@ -30,12 +28,12 @@ brew install rustup                              # keg-only。PATH に /opt/home
 cargo fmt --all --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
-PAGETRAY_DB=/tmp/pages.db PAGETRAY_LISTEN=127.0.0.1:18801 cargo run --bin pagetray-server   # 手元で起こす
+PAGETRAY_DB=/tmp/pages.db PAGETRAY_LISTEN=127.0.0.1:18806 cargo run --bin pagetray-server   # 手元で起こす
 ```
 
-GitHub Actions でも同じ順に流す（`.github/workflows/ci.yml`）。試験は、試験ごとに一時の DB を作る。workflow の `image` は、`Containerfile` を arm64 の runner で build し、[image に入る物](release.md#image-に入る物) を確かめ（`ci/check-image.sh`）、空の image の中で起きて API で置いて読めること・断る答えが restJson1 の形であること・止める合図で終わること・起こし直しても残ることを見る（`ci/smoke-image.sh <image>`）。終わりに、出した v1.0.0 の image（digest で固める）が書いた volume を、この image で開いて読めるかも見る。release の workflow も、同じ 2 つを push の前に流す。workflow の `cli` は、release に付ける CLI を macOS（arm64）の runner で、出す時と同じ script（`ci/build-cli.sh`）で作り、binary の形・つながる library・版・秘密の走査を確かめ（`ci/check-cli.sh`）、その binary を同じ commit のサーバーに向けて打つ。
+GitHub Actions でも同じ順に流す（`.github/workflows/ci.yml`）。試験は、試験ごとに一時の DB を作る。workflow の `image` は、`Containerfile` を arm64 の runner で build し、[image に入る物](release.md#image-に入る物) を確かめ（`ci/check-image.sh`）、空の image の中で起きて API でメッセージの記録を置いて読めること・2.x のページと file の道が 404 なこと・断る答えが restJson1 の形であること・止める合図で終わること・起こし直しても残ることを見る（`ci/smoke-image.sh <image>`）。終わりに、出した v1.0.0 の image（digest で固める）が書いた volume を、この image で開いて（移行 0002・0003 を当てて）読めるかも見る。release の workflow も、同じ 2 つを push の前に流す。workflow の `cli` は、release に付ける CLI を macOS（arm64）の runner で、出す時と同じ script（`ci/build-cli.sh`）で作り、binary の形・つながる library・版・秘密の走査を確かめ（`ci/check-cli.sh`）、その binary を同じ commit のサーバーに向けて打つ。
 
-API の形（URL・引数の名・JSON の欄）を変える時は、定義（`model/model/pagetray.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）は、CI の `ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の仕様](api.md) の「共通の決まり」の「版」）。変えたら、`roster page`（roster の `cli/src/commands/page.ts`）と、その偽の置き場（`cli/test/helpers.ts` の `FakeStore`）も合わせて直す。roster の CI が、この repo の決めた版に向けて、つなぎの試験を流す。
+API の形（URL・引数の名・JSON の欄）を変える時は、定義（`model/model/pagetray.smithy`）を直す。壊す変わり（前からある呼ぶ側が困る変わり）は、CI の `ci/gen.sh --diff` が落とす（下の「定義と生成」と、[API の仕様](api.md) の「共通の決まり」の「版」）。変えたら、メッセージの記録を置く roster の側と、その偽の置き場も合わせて直す。roster の CI が、この repo の決めた版に向けて、つなぎの試験を流す。
 
 - **SQL**: SQL は動く時に組む形（`query`・`query_as`）だけを使うので、build の時の検査の file（`.sqlx/`）は要らない。
 - **当てた移行の SQL は変えない**: 動いている DB が、当てた SQL の中身を覚えている。表を変える時は `crates/server/migrations/` に次の番号の file を足し、`crates/server/tests/migrations.rs` の `UNRELEASED` に名を足す（出したら `RELEASED` に移し、SHA-256 を書く）。出した file が 1 byte でも替わるか、どちらにも名指さない file があると、試験が落ちる。
@@ -65,12 +63,12 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 |---|---|---|
 | 文の file | `crates/server/locales/{en,ja}/main.ftl` | `crates/cli/locales/{en,ja}/main.ftl` |
 | 引く所 | `crates/server/src/i18n.rs` の `text("<key>")`・`text_with("<key>", &[("<name>", &value)])` | 出力の字は `crates/cli/src/i18n.rs` の `text`・`text_with`。help の字は、`crates/cli/src/help.rs` が命令の木から文の鍵を作って差し替える |
-| 文の鍵の名 | `<所>-<中身>`（`page-not-found`・`guard-host`。英小文字・数字・`-`）。どの操作にも共通の物（`internal`・`busy`）と使い方の行（`usage`）は、頭を付けない | help は `help-<命令の道>`・`help-<命令の道>-<引数>`（いちばん上の命令の説明は `help-pagetray`、その引数は `help-<引数>`: `help-url`・`help-lang`）、引数の値の名は `value-<引数>`、選ぶ値の説明は `choice-<値の型>-<値>`。出力は `out-<中身>` |
+| 文の鍵の名 | `<所>-<中身>`（`guard-host`・`token-broken`。英小文字・数字・`-`）。どの操作にも共通の物（`internal`・`busy`）と使い方の行（`usage`）は、頭を付けない | help は `help-<命令の道>`・`help-<命令の道>-<引数>`（いちばん上の命令の説明は `help-pagetray`、その引数は `help-<引数>`: `help-url`・`help-lang`）、引数の値の名は `value-<引数>`。出力は `out-<中身>` |
 | 言語が決まる時 | 頼みごと。`Accept-Language` から決めた言語が、その頼みを捌く間だけ届く（tokio の `task_local`） | 起こす時に 1 度（`crates/cli/src/lang.rs` の `decide`） |
 | 日本語の字の写し | `crates/server/tests/locales.rs` の `JA` | 出力は `crates/cli/src/i18n.rs` の `JA_OUTPUT`、help は `crates/cli/tests/fixtures/help/ja/` |
 
 - **文を足す**: 日本語と英語の 2 つの file に、同じ文の鍵と同じ値の名（`{ $name }`）で 1 行ずつ足し（文は 1 行に書く）、コードから `text(…)`・`text_with(…)` で引く。文の鍵は、`text(` のすぐ後ろに字でじかに書く（試験が、コードの文の鍵と file の文の鍵を突き合わせる。引かない文の鍵が file に残っても落ちる）。
-- **CLI の help の字を足す**: 命令・引数を足すと、文の鍵は命令の道と引数の id から機械で決まる（`page put` の `--kind` は `help-page-put-kind`。id の `_` は `-`）。コードに文の鍵は書かず、2 つの file にその名で足す（無いと、`crates/cli/src/help.rs` の試験が落ちる）。日本語の help の写し（`fixtures/help/ja/`）も足す。
+- **CLI の help の字を足す**: 命令・引数を足すと、文の鍵は命令の道と引数の id から機械で決まる（`backup` の `--output` は `help-backup-output`。id の `_` は `-`）。コードに文の鍵は書かず、2 つの file にその名で足す（無いと、`crates/cli/src/help.rs` の試験が落ちる）。日本語の help の写し（`fixtures/help/ja/`）も足す。
 - **サーバーは、答えを返す前に字にする**: 言語が届くのは頼みを捌く間だけなので、文を作る所でそのまま `text(…)` を呼び、答え（Response）に入れる。頼みの外（起こす binary の使い方の行）は、環境の言語を `i18n::from_env` で決めて `text_in` で引く。
 - **名詞を埋めて文を組まない**: 言語で語順が違うので、「{検索}の nextToken ではない」「castlist に聞けない（{訳}）」のような文は、種類ごとに文を分ける（サーバーの `token.rs`・`castlist.rs` の `Unreachable`）。欄の名・id・URL・時刻・数は、値として埋めてよい（数も字にして入れる。桁の区切りは付けない）。
 - **日本語の字を替える時は、写しと CHANGELOG を一緒に直す**: roster は、誤りの文と CLI の出力を担当にそのまま出し、「castlist に登録の無い送り手」の文は字の頭で見分けている。日本語の字を替える時は、上の表の「日本語の字の写し」と `CHANGELOG.md` を一緒に直す（写しと違うと、試験が落ちる）。

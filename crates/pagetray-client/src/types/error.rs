@@ -7,27 +7,15 @@ pub use crate::types::error::_unavailable::Unavailable;
 
 pub use crate::types::error::_validation_exception::ValidationError;
 
-pub use crate::types::error::_conflict::Conflict;
-
 pub use crate::types::error::_internal_error::InternalError;
-
-pub use crate::types::error::_not_found::NotFound;
-
-pub use crate::types::error::_unsupported_media_type::UnsupportedMediaType;
-
-mod _conflict;
 
 mod _forbidden;
 
 mod _internal_error;
 
-mod _not_found;
-
 mod _payload_too_large;
 
 mod _unavailable;
-
-mod _unsupported_media_type;
 
 mod _validation_exception;
 

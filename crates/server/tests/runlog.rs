@@ -156,10 +156,10 @@ fn 処理の中の_warn_の行は記録の_file_と_stdout_に出る() {
     // 聞く先には、だれも待ち受けていない。
     let url = closed_url();
     let mut server = Server::start_with(&db, &[("PAGETRAY_CASTLIST_URL", url.as_str())]);
-    let answer = server.post(
-        "/api/projects/p/keys/k/kinds/plan/pages?role=tpm&actorIssuer=tpm&actorRef=claude.session%3Aa",
-        "text/html",
-        b"<title>a</title>",
+    let answer = server.put(
+        "/api/projects/p/messages/m-1?actorIssuer=tpm&actorRef=claude.session%3Aa",
+        "application/json",
+        br#"{"heading":"request","from":"a","to":"b","text":"x","sentAt":"2026-11-24T00:00:00Z","state":"waiting"}"#,
     );
     assert_eq!(answer.status, 503, "{answer:?}");
     let log = read(&db, "server.log");

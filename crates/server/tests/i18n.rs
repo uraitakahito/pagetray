@@ -12,9 +12,7 @@ use std::time::Duration;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use common::castlist::{Fake, closed_url};
-use common::{
-    App, HOST, PNG, error_type, files_uri, get, json_request, pages_uri, put_file, put_page,
-};
+use common::{App, HOST, error_type, get, json_request, message, message_uri};
 use serde_json::Value;
 
 /// 要求に言語を付ける。
@@ -75,10 +73,18 @@ async fn 頼みの言語の並びを前から見て_初めに当たった言語�
     }
 }
 
-const PAGES: &str = "/api/projects/p/keys/k/kinds/plan/pages?role=tpm";
+/// メッセージの記録を置く要求（project・付随する id は引数）。
+fn put(project: &str, query: &str) -> Request<Body> {
+    json_request("PUT", &message_uri(project, "m-1", query), Some(message()))
+}
+
+/// 断られない、ふつうの置く要求。
+fn plain_put() -> Request<Body> {
+    put("p", "")
+}
 
 fn write_with_origin() -> Request<Body> {
-    let mut request = put_page(PAGES, "<p>x</p>");
+    let mut request = plain_put();
     request
         .headers_mut()
         .insert(header::ORIGIN, format!("http://{HOST}").parse().unwrap());
@@ -97,7 +103,7 @@ async fn origin_の付いた書く要求を断る文も_頼みの言語で返す
 
 /// 上限を超えると言う要求（`Content-Length` だけが大きい。読まずに断られる）。
 fn too_large() -> Request<Body> {
-    let mut request = put_page(PAGES, "<p>x</p>");
+    let mut request = plain_put();
     request.headers_mut().insert(
         header::CONTENT_LENGTH,
         (pagetray_server::MAX_BODY + 1).to_string().parse().unwrap(),
@@ -125,14 +131,14 @@ async fn 時間切れの文も_頼みの言語で返す() {
     })
     .await;
     let held = app.db.write().acquire().await.expect("書く接続");
-    let (status, kind, message) = refused(&app, put_page(PAGES, "<p>x</p>")).await;
+    let (status, kind, message) = refused(&app, plain_put()).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(kind, "Unavailable");
     assert_eq!(
         message,
         "Took too long (200 ms). Wait a moment and send again"
     );
-    let (_, _, message) = refused(&app, in_language(put_page(PAGES, "<p>x</p>"), "ja")).await;
+    let (_, _, message) = refused(&app, in_language(plain_put(), "ja")).await;
     assert_eq!(
         message,
         "時間がかかりすぎた（200 ms）。少し待ってから送り直す"
@@ -145,12 +151,11 @@ async fn 混んでいる時の文も_頼みの言語で返す() {
     // 書く接続を握ったまま、時間切れ（既定）より先に、書く接続の待ちが切れる。生成した handler の返す誤りの道。
     let app = App::start().await;
     let held = app.db.write().acquire().await.expect("書く接続");
-    let (status, kind, message) =
-        refused(&app, in_language(put_page(PAGES, "<p>x</p>"), "en")).await;
+    let (status, kind, message) = refused(&app, in_language(plain_put(), "en")).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(kind, "Unavailable");
     assert_eq!(message, "Busy. Wait a moment and send again");
-    let (_, _, message) = refused(&app, in_language(put_page(PAGES, "<p>x</p>"), "ja")).await;
+    let (_, _, message) = refused(&app, in_language(plain_put(), "ja")).await;
     assert_eq!(message, "混んでいる。少し待ってから送り直す");
     drop(held);
 }
@@ -188,99 +193,28 @@ fn token(parts: &[&str]) -> String {
 }
 
 #[tokio::test]
-async fn 無いページと消したページの文も_頼みの言語で返す() {
-    let app = App::start().await;
-    // 無いページ（404）。
-    let missing = "/p/k/plan-1.html";
-    let (status, kind, message) = refused(&app, get(missing)).await;
-    assert_eq!(status, StatusCode::NOT_FOUND);
-    assert_eq!(kind, "NotFound");
-    assert_eq!(message, "That page does not exist");
-    let (_, _, message) = refused(&app, in_language(get(missing), "ja")).await;
-    assert_eq!(message, "そのページは無い");
-    // 消したページ（410）。文の中の時刻は、訳さずに値として入る。
-    app.place("p", "k", "plan", "role=tpm", "<p>x</p>").await;
-    let (status, _, _) = app.remove("project=p&key=k&kind=plan&n=1").await;
-    assert_eq!(status, StatusCode::OK);
-    let (status, kind, ja) = refused(&app, in_language(get(missing), "ja")).await;
-    assert_eq!(status, StatusCode::GONE);
-    assert_eq!(kind, "Gone");
-    let at = ja
-        .strip_prefix("そのページは消した（")
-        .and_then(|rest| rest.strip_suffix('）'))
-        .unwrap_or_else(|| panic!("{ja}"));
-    let (status, kind, en) = refused(&app, get(missing)).await;
-    assert_eq!(status, StatusCode::GONE);
-    assert_eq!(kind, "Gone");
-    assert_eq!(en, format!("That page was deleted ({at})"));
-    // 印を書く操作（生成した層）の、無いページ。
-    let reply = || {
-        json_request(
-            "PUT",
-            "/api/projects/p/keys/k/kinds/plan/pages/9/reply",
-            Some(serde_json::json!({ "state": "waiting" })),
-        )
-    };
-    let (status, kind, message) = refused(&app, reply()).await;
-    assert_eq!(status, StatusCode::NOT_FOUND);
-    assert_eq!(kind, "NotFound");
-    assert_eq!(message, "That page does not exist");
-    let (_, _, message) = refused(&app, in_language(reply(), "ja")).await;
-    assert_eq!(message, "そのページは無い");
-}
-
-#[tokio::test]
-async fn 無い_file_と消した_file_の文も_頼みの言語で返す() {
-    let app = App::start().await;
-    let missing = "/p/k/files/shot-1.png";
-    let (status, kind, message) = refused(&app, get(missing)).await;
-    assert_eq!(status, StatusCode::NOT_FOUND);
-    assert_eq!(kind, "NotFound");
-    assert_eq!(message, "That file does not exist");
-    let (_, _, message) = refused(&app, in_language(get(missing), "ja")).await;
-    assert_eq!(message, "その file は無い");
-    app.place_file("p", "k", "name=shot.png&role=tpm", "image/png", PNG)
-        .await;
-    let (status, _, _) = app.remove_files("project=p&key=k&name=shot.png&n=1").await;
-    assert_eq!(status, StatusCode::OK);
-    let (status, kind, ja) = refused(&app, in_language(get(missing), "ja")).await;
-    assert_eq!(status, StatusCode::GONE);
-    assert_eq!(kind, "Gone");
-    let at = ja
-        .strip_prefix("その file は消した（")
-        .and_then(|rest| rest.strip_suffix('）'))
-        .unwrap_or_else(|| panic!("{ja}"));
-    let (_, _, en) = refused(&app, get(missing)).await;
-    assert_eq!(en, format!("That file was deleted ({at})"));
-}
-
-#[tokio::test]
 async fn 引数を断る文も_頼みの言語で返す() {
     let app = App::start().await;
+    let mut dotted = message();
+    dotted["key"] = serde_json::json!("..");
     for (request, en, ja) in [
-        // 番号だけの名指しで消す（DeletePages）。
+        // 置けない project。
         (
-            json_request("DELETE", "/api/pages?project=p&n=1", None),
-            "When giving n, also give key and kind",
-            "n を書くときは key と kind も書く",
-        ),
-        // 待ちの相手だけで絞る（ListPages）。
-        (
-            get("/api/pages?on=pm"),
-            "on must be given together with reply (it filters the reply state by who is waited on)",
-            "on は reply と一緒に書く（返事の状態を、待ちの相手で絞る）",
-        ),
-        // 置けない project（CreatePage）。
-        (
-            put_page(&pages_uri("api", "k", "plan", "role=tpm"), "<p>x</p>"),
+            put("api", ""),
             "project cannot be ., .. or api",
             "project に .・..・api は使えない",
         ),
-        // 役割の無い file（CreateFile）。
+        // 置けない key。
         (
-            put_file(&files_uri("p", "k", "name=a.png"), Some("image/png"), PNG),
-            "role is required (must start with a lowercase letter; up to 32 lowercase letters, digits or -)",
-            "role が要る（英小文字で始まり、英小文字・数字・- で 32 字まで）",
+            json_request("PUT", &message_uri("p", "m-1", ""), Some(dotted)),
+            "key cannot be . or ..",
+            "key に . と .. は使えない",
+        ),
+        // 付随する id の片方だけ。
+        (
+            put("p", "actorIssuer=tpm"),
+            "Give both actorIssuer and actorRef (the sender), or neither",
+            "actorIssuer と actorRef（送り手）は、両方書くか、両方書かない",
         ),
     ] {
         let (parts, body) = request.into_parts();
@@ -297,10 +231,10 @@ async fn 引数を断る文も_頼みの言語で返す() {
 }
 
 #[tokio::test]
-async fn 頁の印を断る文は_検索ごとの文を_頼みの言語で返す() {
+async fn 頁の印を断る文も_頼みの言語で返す() {
     let app = App::start().await;
     // 崩れた印（16 進だが、字に戻せない）。
-    let broken = "/api/pages?nextToken=ff";
+    let broken = "/api/messages?nextToken=ff";
     let (status, kind, message) = refused(&app, get(broken)).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(kind, "ValidationException");
@@ -313,21 +247,11 @@ async fn 頁の印を断る文は_検索ごとの文を_頼みの言語で返す
         message,
         "nextToken が読めない（前の答えの nextToken を、そのまま渡す）"
     );
-    // ほかの検索の印。検索ごとに文が違う（言語で語順が違うので、名を埋めて組まない）。
+    // ほかの検索の印（2.x のページの検索の物）。
     let at = "2026-11-24T00:00:00.000Z";
     let pages = token(&["pages", "-createdAt", at, "7"]);
-    let files = token(&["files", "-createdAt", at, "7"]);
+    let messages = token(&["messages", "-sentAt", at, "7"]);
     for (uri, en, ja) in [
-        (
-            format!("/api/pages?nextToken={files}"),
-            "Cannot read nextToken (it is not a nextToken of the page search)",
-            "nextToken が読めない（ページの検索の nextToken ではない）",
-        ),
-        (
-            format!("/api/files?nextToken={pages}"),
-            "Cannot read nextToken (it is not a nextToken of the file search)",
-            "nextToken が読めない（file の検索の nextToken ではない）",
-        ),
         (
             format!("/api/messages?nextToken={pages}"),
             "Cannot read nextToken (it is not a nextToken of the message search)",
@@ -335,7 +259,7 @@ async fn 頁の印を断る文は_検索ごとの文を_頼みの言語で返す
         ),
         // 並べ方の違う答えの印。
         (
-            format!("/api/pages?sort=createdAt&nextToken={pages}"),
+            format!("/api/messages?sort=sentAt&nextToken={messages}"),
             "Pass a nextToken from an answer with the same sort",
             "nextToken は、同じ sort の答えの物を渡す",
         ),
@@ -349,17 +273,9 @@ async fn 頁の印を断る文は_検索ごとの文を_頼みの言語で返す
     }
 }
 
-/// castlist の知らない送り手で、ページを置く要求。
+/// castlist の知らない送り手で、メッセージの記録を置く要求。
 fn from_nobody() -> Request<Body> {
-    put_page(
-        &pages_uri(
-            "p",
-            "k",
-            "plan",
-            "role=tpm&actorIssuer=tpm&actorRef=claude.session%3Anobody",
-        ),
-        "<p>x</p>",
-    )
+    put("p", "actorIssuer=tpm&actorRef=claude.session%3Anobody")
 }
 
 #[tokio::test]
@@ -424,49 +340,6 @@ async fn castlist_に聞けない時の文は_訳ごとの文を_頼みの言語
         message,
         "castlist に聞けない（答えが読めない）。少し待ってから送り直す"
     );
-}
-
-/// 受けない拡張子の file を置く要求。
-fn svg() -> Request<Body> {
-    put_file(
-        &files_uri("p", "k", "name=a.svg&role=tpm"),
-        Some("image/svg+xml"),
-        &b"<svg/>"[..],
-    )
-}
-
-#[tokio::test]
-async fn file_を断る文も_頼みの言語で返し_拡張子のつなぎの字も言語ごと() {
-    let app = App::start().await;
-    let (status, kind, message) = refused(&app, svg()).await;
-    assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
-    assert_eq!(kind, "UnsupportedMediaType");
-    assert_eq!(
-        message,
-        "That extension is not accepted (accepted: png, jpg, jpeg, gif, webp, pdf, txt, log, md, csv, json)"
-    );
-    let (status, _, message) = refused(&app, in_language(svg(), "ja")).await;
-    assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
-    assert_eq!(
-        message,
-        "その拡張子は受けない（受けるのは png・jpg・jpeg・gif・webp・pdf・txt・log・md・csv・json）"
-    );
-    // Content-Type が拡張子と合わない・中身が拡張子と合わない。
-    let png = |content_type, bytes: &'static [u8]| {
-        put_file(
-            &files_uri("p", "k", "name=a.png&role=tpm"),
-            Some(content_type),
-            bytes,
-        )
-    };
-    let (_, _, message) = refused(&app, png("image/jpeg", PNG)).await;
-    assert_eq!(message, "The Content-Type of .png is image/png");
-    let (_, _, message) = refused(&app, in_language(png("image/jpeg", PNG), "ja")).await;
-    assert_eq!(message, ".png の Content-Type は image/png");
-    let (_, _, message) = refused(&app, png("image/png", b"%PDF-1.7 ...")).await;
-    assert_eq!(message, "The content is not in .png format");
-    let (_, _, message) = refused(&app, in_language(png("image/png", b"%PDF-1.7 ..."), "ja")).await;
-    assert_eq!(message, "中身が .png の形でない");
 }
 
 /// 引数を付けて起こした `pagetray-server` の、使い方の行（stderr）と終了コード。環境変数は、名指した物だけを渡す。

@@ -19,18 +19,16 @@ logs-missing = There is no log directory
 internal = pagetray failed internally (see the log)
 busy = Busy. Wait a moment and send again
 
-## Put arguments (shared by pages, files and messages; src/pages.rs) and the project, key and number of a route (src/marks.rs, remove.rs, files.rs, messages.rs)
+## Write arguments and the project, key and id of a route (src/checks.rs, messages.rs)
 
 project-reserved = project cannot be ., .. or api
-project-dots = project cannot be . or ..
 key-dots = key cannot be . or ..
 id-dots = id cannot be . or ..
-n-positive = n must be a number 1 or greater
 actor-pair = Give both actorIssuer and actorRef (the sender), or neither
 time-milliseconds = { $name } must not be finer than milliseconds
 time-range = { $name } must be a time between year 0001 and year 9999
 
-## Senders (src/pages.rs, castlist.rs). One message per reason castlist cannot be asked, because word order differs between languages
+## Senders (src/checks.rs, castlist.rs). One message per reason castlist cannot be asked, because word order differs between languages
 
 # roster (another repository) recognises the Japanese text of this message by its beginning (UNREGISTERED in roster's
 # cli/src/commands/store.ts; roster always sends Accept-Language: ja). Do not change the Japanese text.
@@ -42,39 +40,9 @@ castlist-unreadable = Cannot ask castlist (cannot read the answer). Wait a momen
 castlist-shape = Cannot ask castlist (the answer has an unexpected shape). Wait a moment and send again
 castlist-missing = Cannot ask castlist (the answer lacks the sender that was asked for). Wait a moment and send again
 
-## Pages (src/pages.rs, list.rs, remove.rs)
-
-conflict-number = That number is already in use
-page-not-found = That page does not exist
-page-gone = That page was deleted ({ $at })
-pages-n-needs-key-kind = When giving n, also give key and kind
-pages-on-needs-reply = on must be given together with reply (it filters the reply state by who is waited on)
-
-## Files (src/files.rs). The accepted extensions ({ $taken }) are joined with list-separator
-
-file-not-found = That file does not exist
-file-gone = That file was deleted ({ $at })
-file-role-required = role is required (must start with a lowercase letter; up to 32 lowercase letters, digits or -)
-file-extension = That extension is not accepted (accepted: { $taken })
-list-separator = {", "}
-file-content-type = The Content-Type of .{ $ext } is { $mime }
-file-content = The content is not in .{ $ext } format
-files-n-needs-key-name = When giving n, also give key and name
-
-## Reply state and review marks (src/marks.rs)
-
-reply-state = state must be waiting or answered
-reply-on = on must be one of pm, review, tpm
-reply-not-waiting = That page is not waiting for a reply from the party named in on (nothing was changed)
-review-verdict-kind = A verdict can be written only on a page whose kind is review
-review-targets = targets takes up to 100 entries, each a path of a page stored here (/<project>/<key>/<kind>-<n>.html) or an https URL (up to 2048 characters)
-review-targets-full = Adding these would put more than 100 targets on one page (nothing was changed)
-
-## Page tokens (src/token.rs). One message per search, because word order differs between languages
+## Page tokens (src/token.rs)
 
 token-broken = Cannot read nextToken (pass the nextToken from the previous answer unchanged)
-token-other-pages = Cannot read nextToken (it is not a nextToken of the page search)
-token-other-files = Cannot read nextToken (it is not a nextToken of the file search)
 token-other-messages = Cannot read nextToken (it is not a nextToken of the message search)
 token-other-sort = Pass a nextToken from an answer with the same sort
 

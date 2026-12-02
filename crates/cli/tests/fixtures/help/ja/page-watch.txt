@@ -1,9 +1,0 @@
-ページが置かれるたびに 1 行出す（止めるまで待ち続ける）
-
-Usage: pagetray page watch [OPTIONS]
-
-Options:
-      --json         1 件を 1 行の JSON で出す
-      --url <URL>    置き場の URL [env: PAGETRAY_URL=http://127.0.0.1:8801] [default: http://127.0.0.1:8801]
-      --lang <LANG>  言語（無ければ、環境変数 PAGETRAY_LANG・LC_ALL・LC_MESSAGES・LANG から決める。どれも無ければ英語） [possible values: ja, en]
-  -h, --help         Print help

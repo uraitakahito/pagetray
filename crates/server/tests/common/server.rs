@@ -178,10 +178,10 @@ impl Server {
         ))
     }
 
-    /// 本文を付けた要求。
-    pub fn post(&self, path: &str, content_type: &str, body: &[u8]) -> Answer {
+    /// 本文を付けた `PUT`。
+    pub fn put(&self, path: &str, content_type: &str, body: &[u8]) -> Answer {
         let mut raw = format!(
-            "POST {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            "PUT {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
             body.len()
         )
         .into_bytes();

@@ -9,6 +9,9 @@ use std::time::Duration;
 use common::server::Server;
 use common::{remove_db, temp_db};
 
+/// メッセージの記録の、要る欄だけの本文。
+const MESSAGE: &str = r#"{"heading":"request","from":"a","to":"b","text":"x","sentAt":"2026-11-24T00:00:00Z","state":"waiting"}"#;
+
 #[test]
 fn healthz_は版を返す() {
     let server = Server::start();
@@ -52,7 +55,7 @@ fn host_が_127_0_0_1_と_localhost_でなければ_forbidden_で断る() {
 fn origin_の付いた書く要求を_forbidden_で断る() {
     let server = Server::start();
     let answer = server.send_text(
-        "POST /api/projects/p/keys/k/kinds/plan/pages?role=tpm HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://evil.example\r\nContent-Type: text/html\r\nContent-Length: 2\r\nConnection: close\r\n\r\nhi",
+        "PUT /api/projects/p/messages/m-1 HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://evil.example\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}",
     );
     assert_eq!(answer.status, 403, "{answer:?}");
     assert_eq!(
@@ -67,7 +70,7 @@ fn 上限を_1_byte_超える本文は_payload_too_large_で断る() {
     // 頭だけを送る（Content-Length で超えると言う要求は、本文を読まずに断る。16 MiB を送り切る前に答えて閉じるので、
     // 本文まで送ると書く側が切られる）。
     let answer = server.send_text(&format!(
-        "POST /api/projects/p/keys/k/kinds/plan/pages?role=tpm HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        "PUT /api/projects/p/messages/m-1 HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         pagetray_server::MAX_BODY + 1
     ));
     assert_eq!(answer.status, 413, "{}", answer.head);
@@ -78,32 +81,24 @@ fn 上限を_1_byte_超える本文は_payload_too_large_で断る() {
     assert!(answer.json()["message"].is_string(), "{answer:?}");
 }
 
-/// ListReviews は、見られたページの path を引数に 200 まで並べる。本物の長さの path（project が状態の folder の名で 30 字ほど。
-/// `/` を `%2F` にして、1 つ 70 字ほど）を 200 並べた 14 KB ほどの URL も、本物の接続で受ける（AI-32 の review-20 の提案）。
+/// 14 KB ほどの URL（ListMessages の q）も、本物の接続で受ける（2.x の ListReviews が、見られたページの path を 200 並べて
+/// 受けていた長さ。AI-32 の review-20 の提案）。
 #[test]
-fn 本物の長さの_path_を_200_並べた_listreviews_を受ける() {
+fn 長い_url_の_listmessages_を受ける() {
     let server = Server::start();
-    let query: Vec<String> = (1..=200)
-        .map(|n| {
-            format!(
-                "target=%2F-Users-someone-projects-example%2FEXAMPLE-{n:04}%2Fpm-answer-{n}.html"
-            )
-        })
-        .collect();
-    let path = format!("/api/reviews?{}", query.join("&"));
-    assert!(path.len() > 13_000, "{}", path.len());
+    let path = format!("/api/messages?q={}", "a".repeat(14_000));
     let answer = server.get(&path);
     assert_eq!(answer.status, 200, "{answer:?}");
-    assert_eq!(answer.body, br#"{"reviews":[]}"#);
+    assert_eq!(answer.body, br#"{"messages":[]}"#);
 }
 
 #[test]
-fn backup_は_置いたページの入った_sqlite_の_file_を返す() {
+fn backup_は_置いた記録の入った_sqlite_の_file_を返す() {
     let server = Server::start();
-    let placed = server.post(
-        "/api/projects/p/keys/k/kinds/plan/pages?role=tpm",
-        "text/html",
-        b"<title>a</title>",
+    let placed = server.put(
+        "/api/projects/p/messages/m-1",
+        "application/json",
+        MESSAGE.as_bytes(),
     );
     assert_eq!(placed.status, 201, "{placed:?}");
     let answer = server.get("/api/backup");
@@ -121,13 +116,10 @@ fn backup_は_置いたページの入った_sqlite_の_file_を返す() {
         "{}",
         answer.head
     );
-    // 中身は DB 全体（ページの本文が入る）。
+    // 中身は DB 全体（記録の id が入る）。
     assert!(
-        answer
-            .body
-            .windows(b"<title>a</title>".len())
-            .any(|w| w == b"<title>a</title>"),
-        "ページの本文が無い"
+        answer.body.windows(b"m-1".len()).any(|w| w == b"m-1"),
+        "記録が無い"
     );
 }
 
@@ -145,12 +137,12 @@ fn 止める合図で自分から終わる() {
 #[test]
 fn 合図の前に受け始めた置く要求は_合図の後に答え終わってから閉じる() {
     let mut server = Server::start();
-    let body = b"<title>a</title>";
+    let body = MESSAGE.as_bytes();
     let mut stream = server.connect();
     write!(
         stream,
-        "POST /api/projects/p/keys/k/kinds/plan/pages?role=tpm HTTP/1.1\r\nHost: 127.0.0.1\r\n\
-         Content-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        "PUT /api/projects/p/messages/m-1 HTTP/1.1\r\nHost: 127.0.0.1\r\n\
+         Content-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()
     )
     .unwrap();
@@ -178,8 +170,8 @@ fn 終わらない問い合わせがあっても_合図の後_上限で閉じて
     // 本文を送らずに待たせる。
     stream
         .write_all(
-            b"POST /api/projects/p/keys/k/kinds/plan/pages?role=tpm HTTP/1.1\r\nHost: 127.0.0.1\r\n\
-              Content-Type: text/html\r\nContent-Length: 10\r\nConnection: close\r\n\r\n",
+            b"PUT /api/projects/p/messages/m-1 HTTP/1.1\r\nHost: 127.0.0.1\r\n\
+              Content-Type: application/json\r\nContent-Length: 10\r\nConnection: close\r\n\r\n",
         )
         .unwrap();
     std::thread::sleep(Duration::from_millis(200));

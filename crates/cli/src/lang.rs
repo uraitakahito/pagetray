@@ -214,8 +214,8 @@ mod tests {
         assert_eq!(scan(&["--lang", "ja", "status"]), Some(Lang::Ja));
         assert_eq!(scan(&["--lang=en", "status"]), Some(Lang::En));
         // 命令の後ろに書いてもよい（どの命令にも付く引数）。
-        assert_eq!(scan(&["page", "--lang", "ja", "--help"]), Some(Lang::Ja));
-        assert_eq!(scan(&["page", "list", "--lang=ja"]), Some(Lang::Ja));
+        assert_eq!(scan(&["api", "--lang", "ja", "--help"]), Some(Lang::Ja));
+        assert_eq!(scan(&["backup", "--lang=ja"]), Some(Lang::Ja));
         assert_eq!(scan(&["status"]), None);
         assert_eq!(scan(&[]), None);
         // ja・en のほかの値と、値が無い時は決めない（clap が断る）。
@@ -227,45 +227,32 @@ mod tests {
     #[test]
     fn lang_でない_lang_を読まない() {
         // `--` から後ろは、位置の引数の値。
-        assert_eq!(scan(&["page", "delete", "--", "--lang", "ja"]), None);
+        assert_eq!(scan(&["api", "--", "--lang", "ja"]), None);
         // 値を取る引数のすぐ後ろの語は、その引数の値。
-        assert_eq!(scan(&["page", "list", "-p", "--lang", "ja"]), None);
-        assert_eq!(scan(&["page", "list", "--project", "--lang=ja"]), None);
         assert_eq!(scan(&["api", "/x", "-f", "--lang=ja"]), None);
+        assert_eq!(scan(&["api", "/x", "--field", "--lang", "ja"]), None);
+        assert_eq!(scan(&["api", "/x", "-X", "--lang", "ja"]), None);
         assert_eq!(scan(&["--url", "--lang", "status"]), None);
         // 値を書いた後ろの --lang は読む。
         assert_eq!(
-            scan(&["page", "list", "-p", "--lang", "--lang", "ja"]),
+            scan(&["api", "/x", "-f", "--lang", "--lang", "ja"]),
             Some(Lang::Ja)
         );
         assert_eq!(
-            scan(&["page", "list", "-p=x", "--lang", "ja"]),
+            scan(&["api", "/x", "-f=a=b", "--lang", "ja"]),
             Some(Lang::Ja)
         );
         assert_eq!(
-            scan(&["page", "list", "-L5", "--lang", "ja"]),
+            scan(&["api", "/x", "-XPUT", "--lang", "ja"]),
             Some(Lang::Ja)
         );
         assert_eq!(
-            scan(&["page", "list", "--project=x", "--lang", "ja"]),
+            scan(&["api", "/x", "--method=put", "--lang", "ja"]),
             Some(Lang::Ja)
         );
-        // 値を取らない引数と、`=` でしか値を書けない引数（--json）は、次の語を取らない。
-        assert_eq!(
-            scan(&["page", "list", "--oldest", "--lang", "ja"]),
-            Some(Lang::Ja)
-        );
-        assert_eq!(
-            scan(&["page", "list", "--json", "--lang", "ja"]),
-            Some(Lang::Ja)
-        );
-        // 短い引数を続けて書いた形（-w は値を取らず、-o は取る）。
-        assert_eq!(scan(&["page", "view", "-wo", "--lang", "x"]), None);
-        assert_eq!(
-            scan(&["page", "view", "-w", "x", "--lang", "ja"]),
-            Some(Lang::Ja)
-        );
-        // 下の命令の引数は、その命令へ降りてから当たる（-o は page view と backup の引数。いちばん上には無い）。
+        // 値を取らない引数は、次の語を取らない。
+        assert_eq!(scan(&["status", "--json", "--lang", "ja"]), Some(Lang::Ja));
+        // 下の命令の引数は、その命令へ降りてから当たる（-o は backup の引数。いちばん上には無い）。
         assert_eq!(scan(&["backup", "-o", "--lang", "ja"]), None);
     }
 
@@ -277,21 +264,14 @@ mod tests {
             &["--lang", "ja", "status"][..],
             &["status", "--lang=en"],
             &["status"],
-            &["page", "list", "-p", "--lang", "--lang", "ja"],
-            &["page", "list", "-p", "--lang"],
-            &["page", "list", "-p", "--lang=ja"],
-            &["page", "list", "--json", "--lang", "ja"],
-            &["page", "list", "--json=key", "-L", "5", "--lang", "en"],
-            &["page", "list", "-L5", "-q", "語", "--lang", "ja"],
-            &["page", "view", "--lang", "ja", "x"],
-            &["page", "view", "x", "--lang", "ja"],
-            &["page", "view", "-w", "x", "--lang", "ja"],
-            &["page", "list", "-L5", "-kAI-1", "--lang", "en"],
-            &["page", "delete", "--", "--lang", "ja"],
-            &["page", "delete", "a", "--lang", "ja", "--", "--lang", "en"],
-            &[
-                "file", "put", "x.png", "-p", "--lang", "-k", "AI-1", "--lang", "en",
-            ],
+            &["status", "--json", "--lang", "ja"],
+            &["api", "/x", "-f", "--lang", "--lang", "ja"],
+            &["api", "/x", "-f", "--lang"],
+            &["api", "/x", "-f", "--lang=ja"],
+            &["api", "--lang", "ja", "/x"],
+            &["api", "/x", "--lang", "ja"],
+            &["api", "/x", "-XPUT", "--input", "-", "--lang", "en"],
+            &["api", "--", "--lang"],
             &["api", "/x", "-f", "--lang=ja", "-f", "a=b"],
             &["api", "/x", "--lang", "en", "-X", "put"],
             &[

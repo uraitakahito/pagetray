@@ -144,10 +144,8 @@ const JA: &[Copied] = &[
     // ここから下は、handler の文（AI-48 の段 P2 で鍵へ移した）。castlist に聞けない訳は、訳ごとに 1 文に分けた
     // （移す前は「castlist に聞けない（{訳}）。少し待ってから送り直す」に訳を埋めていた）。
     ("project-reserved", &[], "project に .・..・api は使えない"),
-    ("project-dots", &[], "project に . と .. は使えない"),
     ("key-dots", &[], "key に . と .. は使えない"),
     ("id-dots", &[], "id に . と .. は使えない"),
-    ("n-positive", &[], "n は 1 以上の数"),
     (
         "actor-pair",
         &[],
@@ -200,87 +198,10 @@ const JA: &[Copied] = &[
         &[],
         "castlist に聞けない（答えに、聞いた送り手が無い）。少し待ってから送り直す",
     ),
-    ("conflict-number", &[], "その番号は、もう使われている"),
-    ("page-not-found", &[], "そのページは無い"),
-    (
-        "page-gone",
-        &[("at", "2026-11-24T00:00:00.000Z")],
-        "そのページは消した（2026-11-24T00:00:00.000Z）",
-    ),
-    (
-        "pages-n-needs-key-kind",
-        &[],
-        "n を書くときは key と kind も書く",
-    ),
-    (
-        "pages-on-needs-reply",
-        &[],
-        "on は reply と一緒に書く（返事の状態を、待ちの相手で絞る）",
-    ),
-    ("file-not-found", &[], "その file は無い"),
-    (
-        "file-gone",
-        &[("at", "2026-11-24T00:00:00.000Z")],
-        "その file は消した（2026-11-24T00:00:00.000Z）",
-    ),
-    (
-        "file-role-required",
-        &[],
-        "role が要る（英小文字で始まり、英小文字・数字・- で 32 字まで）",
-    ),
-    (
-        "file-extension",
-        &[("taken", "png・jpg")],
-        "その拡張子は受けない（受けるのは png・jpg）",
-    ),
-    ("list-separator", &[], "・"),
-    (
-        "file-content-type",
-        &[("ext", "png"), ("mime", "image/png")],
-        ".png の Content-Type は image/png",
-    ),
-    ("file-content", &[("ext", "png")], "中身が .png の形でない"),
-    (
-        "files-n-needs-key-name",
-        &[],
-        "n を書くときは key と name も書く",
-    ),
-    ("reply-state", &[], "state は waiting か answered"),
-    ("reply-on", &[], "on は pm・review・tpm のどれか"),
-    (
-        "reply-not-waiting",
-        &[],
-        "そのページは、on の相手の返事を待っていない（何も替えていない）",
-    ),
-    (
-        "review-verdict-kind",
-        &[],
-        "判定を書けるのは、kind が review のページだけ",
-    ),
-    (
-        "review-targets",
-        &[],
-        "targets は、置き場のページの path（/<project>/<key>/<kind>-<n>.html）か https の URL（2048 字まで）を、100 個まで",
-    ),
-    (
-        "review-targets-full",
-        &[],
-        "足すと、ページ 1 枚の見た物が 100 個を超える（何も替えていない）",
-    ),
     (
         "token-broken",
         &[],
         "nextToken が読めない（前の答えの nextToken を、そのまま渡す）",
-    ),
-    (
-        "token-other-pages",
-        &[],
-        "nextToken が読めない（ページの検索の nextToken ではない）",
-    ),
-    (
-        "token-other-files",
-        &[],
-        "nextToken が読めない（file の検索の nextToken ではない）",
     ),
     (
         "token-other-messages",

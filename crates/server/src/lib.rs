@@ -1,31 +1,25 @@
 //! pagetray の server。
 //!
 //! 定義（model/）から作った骨（crates/pagetray-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
-//! 手の道（Smithy の定義の外）のページの本文（[`pages::show`]）と file の中身（[`files::show`]）と新着の知らせ
-//! （[`events::stream`]）と backup・logs（[`hand`]）は、同じ Router に並べる。画面は無い（2.0.0 で外した。画面は callboard が持つ）。
+//! 手の道（Smithy の定義の外）の新着の知らせ（[`events::stream`]）と backup・logs（[`hand`]）は、同じ Router に並べる。
+//! 画面は無い（2.0.0 で外した。画面は callboard が持つ）。
 //! 起こす binary（src/main.rs）は、記録の file（[`runlog`]）を DB の隣の `logs/` に残す。
-//! 操作: 置く（[`pages`]）・探す（[`list`]。SQL は [`search`]）・返事とレビューの印（[`marks`]）・消す（[`remove`]）・
-//! file を置く・探す・消す（[`files`]）・メッセージの記録を置く・書き足す・探す（[`messages`]）。
-//! 形の決まりは docs/src/api.md。
+//! 操作: AI 同士のメッセージの記録を置く・書き足す・探す（[`messages`]。SQL は [`search`]・[`facets`]）。
+//! 2.x のページと file の操作は、3.0.0 で artifact-shelf に移した。形の決まりは docs/src/api.md。
 pub mod castlist;
+mod checks;
 pub mod db;
 mod errors;
 mod events;
 mod facets;
-mod files;
 mod generated;
 mod guard;
 mod hand;
 pub mod i18n;
-mod list;
-mod marks;
 mod messages;
-mod pages;
 mod record;
-mod remove;
 pub mod runlog;
 pub mod search;
-mod text;
 mod token;
 
 use std::sync::Arc;
@@ -48,7 +42,7 @@ use crate::generated::Generated;
 /// 1 つの問い合わせにかけてよい長さ。過ぎれば 503 `Unavailable` で返す（castlist と同じ）。
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 
-/// 本文の上限（ページも file も）。超えれば守りの層が 413 `PayloadTooLarge`（[`guard::limit`]）。
+/// 本文の上限。超えれば守りの層が 413 `PayloadTooLarge`（[`guard::limit`]）。
 pub const MAX_BODY: usize = 16 * 1024 * 1024;
 
 /// 守りの層の設定。
@@ -82,52 +76,10 @@ pub fn app(db: Arc<Db>) -> Router {
 
 /// 動かす Router。DB は、どの handler も同じ物を使う。
 pub fn app_with(db: Arc<Db>, config: Config) -> Router {
-    // 新着の知らせ。置く・返事・印・メッセージの記録の handler が送り、`GET /api/events` が流す。
+    // 新着の知らせ。メッセージの記録の handler が送り、`GET /api/events` が流す。
     let events = Events::new(config.closing.clone());
     let generated = Pagetray::builder(PagetrayConfig::builder().build())
         .get_health(get_health)
-        .create_page({
-            let db = db.clone();
-            let castlist = config.castlist.clone();
-            let events = events.clone();
-            move |input, host| {
-                pages::create_page(db.clone(), castlist.clone(), events.clone(), input, host)
-            }
-        })
-        .list_pages({
-            let db = db.clone();
-            move |input| list::list_pages(db.clone(), input)
-        })
-        .set_reply_state({
-            let db = db.clone();
-            let events = events.clone();
-            move |input| marks::set_reply_state(db.clone(), events.clone(), input)
-        })
-        .add_review_marks({
-            let db = db.clone();
-            let events = events.clone();
-            move |input| marks::add_review_marks(db.clone(), events.clone(), input)
-        })
-        .delete_pages({
-            let db = db.clone();
-            move |input| remove::delete_pages(db.clone(), input)
-        })
-        .create_file({
-            let db = db.clone();
-            let castlist = config.castlist.clone();
-            let events = events.clone();
-            move |input, host| {
-                files::create_file(db.clone(), castlist.clone(), events.clone(), input, host)
-            }
-        })
-        .list_files({
-            let db = db.clone();
-            move |input| files::list_files(db.clone(), input)
-        })
-        .delete_files({
-            let db = db.clone();
-            move |input| files::delete_files(db.clone(), input)
-        })
         .put_message({
             let db = db.clone();
             let castlist = config.castlist.clone();
@@ -142,25 +94,10 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
             let db = db.clone();
             move |input| messages::get_message_facets(db.clone(), input)
         })
-        .get_page_facets({
-            let db = db.clone();
-            move |input| list::get_page_facets(db.clone(), input)
-        })
-        .list_reviews({
-            let db = db.clone();
-            move |input| list::list_reviews(db.clone(), input)
-        })
-        .get_file_rules(files::get_file_rules)
         .build()
         .expect("どの操作にも handler がある");
     let generated = Generated::new(generated);
     Router::new()
-        // ページの本文（0.8.x の server と同じ URL）。`project` に `api` は置けないので、`/api/…` は本文の道に入れず、
-        // みな生成した層に渡す（名指した道が先に当たる）。
-        .route("/{project}/{key}/{file}", get(pages::show))
-        // file の中身（0.8.x の server と同じ URL）。段の数がページの本文と違うので、種類 files のページ（`files-1.html`）とぶつからない。
-        .route("/{project}/{key}/files/{file}", get(files::show))
-        .with_state(db.clone())
         // 新着の知らせ（SSE。名指した道が、生成した層の `/api/…` より先に当たる）。
         .route("/api/events", get(events::stream).with_state(events))
         // backup と logs。

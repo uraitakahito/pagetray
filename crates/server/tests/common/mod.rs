@@ -17,10 +17,7 @@ use serde_json::Value;
 use tower::ServiceExt;
 
 /// 試験の要求の Host。
-pub const HOST: &str = "127.0.0.1:8801";
-
-/// 1×1 の PNG（本物の形）。
-pub const PNG: &[u8] = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\rIDATx\x9cc\xf8\xcf\xc0\xf0\x1f\x00\x05\x00\x01\xff\x89\x99=\x1d\x00\x00\x00\x00IEND\xaeB`\x82";
+pub const HOST: &str = "127.0.0.1:8806";
 
 /// 一時の DB の path（試験ごとに別の、空の folder の中）。
 pub fn temp_db(tag: &str) -> PathBuf {
@@ -129,43 +126,6 @@ impl App {
         self.send(get(uri)).await
     }
 
-    /// ページを置く（`POST /api/projects/{project}/keys/{key}/kinds/{kind}/pages?{query}`。本文は HTML）。
-    /// 答えの本文は JSON に読む（読めなければ Null）。
-    pub async fn put(
-        &self,
-        project: &str,
-        key: &str,
-        kind: &str,
-        query: &str,
-        body: impl Into<Body>,
-    ) -> (StatusCode, HeaderMap, Value) {
-        let (status, headers, body) = self
-            .send(put_page(&pages_uri(project, key, kind, query), body))
-            .await;
-        (
-            status,
-            headers,
-            serde_json::from_slice(&body).unwrap_or(Value::Null),
-        )
-    }
-
-    /// ページを置き、201 を見て、番号（数の字）を返す。
-    pub async fn place(
-        &self,
-        project: &str,
-        key: &str,
-        kind: &str,
-        query: &str,
-        html: &str,
-    ) -> String {
-        let (status, _, json) = self.put(project, key, kind, query, html.to_owned()).await;
-        assert_eq!(status, StatusCode::CREATED, "{json}");
-        json["n"]
-            .as_str()
-            .unwrap_or_else(|| panic!("{json}"))
-            .to_owned()
-    }
-
     /// `GET` して、答えの本文を JSON に読む（読めなければ Null）。
     pub async fn json(&self, uri: &str) -> (StatusCode, HeaderMap, Value) {
         let (status, headers, body) = self.get(uri).await;
@@ -176,93 +136,27 @@ impl App {
         )
     }
 
-    /// 探す（`GET /api/pages?{query}`）。200 を見て、答えの 1 頁のページの path を返す。
-    pub async fn paths(&self, query: &str) -> Vec<String> {
-        let (status, _, json) = self.json(&format!("/api/pages?{query}")).await;
-        assert_eq!(status, StatusCode::OK, "{query}: {json}");
-        page_paths(&json)
-    }
-
-    /// 返事の状態を書く（`PUT …/pages/{n}/reply`。本文は JSON）。
-    pub async fn reply(&self, page: &str, body: Value) -> (StatusCode, HeaderMap, Value) {
+    /// メッセージの記録を置く・書き足す（`PUT /api/projects/{project}/messages/{id}?{query}`。本文は JSON）。
+    pub async fn put_message(
+        &self,
+        project: &str,
+        id: &str,
+        query: &str,
+        body: Value,
+    ) -> (StatusCode, HeaderMap, Value) {
         self.send_json(json_request(
             "PUT",
-            &format!("{}/reply", page_uri(page)),
+            &message_uri(project, id, query),
             Some(body),
         ))
         .await
     }
 
-    /// レビューの印を書く（`POST …/pages/{n}/review`。本文は JSON。`None` なら本文を付けない）。
-    pub async fn review(&self, page: &str, body: Option<Value>) -> (StatusCode, HeaderMap, Value) {
-        self.send_json(json_request(
-            "POST",
-            &format!("{}/review", page_uri(page)),
-            body,
-        ))
-        .await
-    }
-
-    /// 消す（`DELETE /api/pages?{query}`）。
-    pub async fn remove(&self, query: &str) -> (StatusCode, HeaderMap, Value) {
-        let request = Request::delete(format!("/api/pages?{query}"))
-            .header(header::HOST, HOST)
-            .body(Body::empty())
-            .unwrap();
-        self.send_json(request).await
-    }
-
-    /// file を置く（`POST /api/projects/{project}/keys/{key}/files?{query}`。本文は中身。`content_type` が `None` なら
-    /// `Content-Type` を付けない）。答えの本文は JSON に読む（読めなければ Null）。
-    pub async fn put_file(
-        &self,
-        project: &str,
-        key: &str,
-        query: &str,
-        content_type: Option<&str>,
-        body: impl Into<Body>,
-    ) -> (StatusCode, HeaderMap, Value) {
-        self.send_json(put_file(
-            &files_uri(project, key, query),
-            content_type,
-            body,
-        ))
-        .await
-    }
-
-    /// file を置き、201 を見て、番号（数の字）を返す。
-    pub async fn place_file(
-        &self,
-        project: &str,
-        key: &str,
-        query: &str,
-        content_type: &str,
-        body: &[u8],
-    ) -> String {
-        let (status, _, json) = self
-            .put_file(project, key, query, Some(content_type), body.to_vec())
-            .await;
-        assert_eq!(status, StatusCode::CREATED, "{query}: {json}");
-        json["n"]
-            .as_str()
-            .unwrap_or_else(|| panic!("{json}"))
-            .to_owned()
-    }
-
-    /// file を探す（`GET /api/files?{query}`）。200 を見て、答えの 1 頁の file の path を返す。
-    pub async fn file_paths(&self, query: &str) -> Vec<String> {
-        let (status, _, json) = self.json(&format!("/api/files?{query}")).await;
-        assert_eq!(status, StatusCode::OK, "{query}: {json}");
-        file_paths(&json)
-    }
-
-    /// file を消す（`DELETE /api/files?{query}`）。
-    pub async fn remove_files(&self, query: &str) -> (StatusCode, HeaderMap, Value) {
-        let request = Request::delete(format!("/api/files?{query}"))
-            .header(header::HOST, HOST)
-            .body(Body::empty())
-            .unwrap();
-        self.send_json(request).await
+    /// メッセージの記録を置き（201 を見る）、記録を返す。
+    pub async fn place_message(&self, project: &str, id: &str, query: &str) -> Value {
+        let (status, _, json) = self.put_message(project, id, query, message()).await;
+        assert_eq!(status, StatusCode::CREATED, "{json}");
+        json
     }
 
     /// 要求を 1 つ通し、答えの本文を JSON に読む（読めなければ Null）。
@@ -315,9 +209,9 @@ where
         .unwrap_or_else(|e| panic!("{sql}: {e}"))
 }
 
-/// ページを置く道（引数の `query` は `&` でつないだ物。空でもよい）。
-pub fn pages_uri(project: &str, key: &str, kind: &str, query: &str) -> String {
-    let uri = format!("/api/projects/{project}/keys/{key}/kinds/{kind}/pages");
+/// メッセージの記録を置く・書き足す道（引数の `query` は `&` でつないだ物。空でもよい）。
+pub fn message_uri(project: &str, id: &str, query: &str) -> String {
+    let uri = format!("/api/projects/{project}/messages/{id}");
     if query.is_empty() {
         uri
     } else {
@@ -325,38 +219,16 @@ pub fn pages_uri(project: &str, key: &str, kind: &str, query: &str) -> String {
     }
 }
 
-/// file を置く道（引数の `query` は `&` でつないだ物。空でもよい）。
-pub fn files_uri(project: &str, key: &str, query: &str) -> String {
-    let uri = format!("/api/projects/{project}/keys/{key}/files");
-    if query.is_empty() {
-        uri
-    } else {
-        format!("{uri}?{query}")
-    }
-}
-
-/// file を置く要求（`content_type` が `None` なら `Content-Type` を付けない）。
-pub fn put_file(uri: &str, content_type: Option<&str>, body: impl Into<Body>) -> Request<Body> {
-    let mut builder = Request::post(uri).header(header::HOST, HOST);
-    if let Some(t) = content_type {
-        builder = builder.header(header::CONTENT_TYPE, t);
-    }
-    builder.body(body.into()).unwrap()
-}
-
-/// 一覧の答えの、file の path の並び。
-pub fn file_paths(json: &Value) -> Vec<String> {
-    json["files"]
-        .as_array()
-        .unwrap_or_else(|| panic!("{json}"))
-        .iter()
-        .map(|f| {
-            f["path"]
-                .as_str()
-                .unwrap_or_else(|| panic!("{f}"))
-                .to_owned()
-        })
-        .collect()
+/// メッセージの記録の、要る欄だけの本文（まだ届いていない）。
+pub fn message() -> Value {
+    serde_json::json!({
+        "heading": "request",
+        "from": "t-1.swe.1",
+        "to": "tpm",
+        "text": "本文",
+        "sentAt": "2026-11-24T00:00:00Z",
+        "state": "waiting",
+    })
 }
 
 pub fn get(path: &str) -> Request<Body> {
@@ -364,20 +236,6 @@ pub fn get(path: &str) -> Request<Body> {
         .header(header::HOST, HOST)
         .body(Body::empty())
         .unwrap()
-}
-
-/// ページを置く要求（`Content-Type: text/html`）。
-pub fn put_page(uri: &str, body: impl Into<Body>) -> Request<Body> {
-    Request::post(uri)
-        .header(header::HOST, HOST)
-        .header(header::CONTENT_TYPE, "text/html")
-        .body(body.into())
-        .unwrap()
-}
-
-/// 題と本文の HTML。
-pub fn html(title: &str, body: &str) -> String {
-    format!("<!doctype html><html><head><title>{title}</title></head><body>{body}</body></html>")
 }
 
 /// 誤りの種類（header `X-Amzn-Errortype`）。
@@ -403,37 +261,6 @@ pub fn refused(headers: &HeaderMap, body: &[u8], kind: &str) -> String {
     let message = json["message"].as_str().unwrap_or_else(|| panic!("{text}"));
     assert!(!message.is_empty());
     message.to_owned()
-}
-
-/// 一覧の答えの、ページの path の並び。
-pub fn page_paths(json: &Value) -> Vec<String> {
-    json["pages"]
-        .as_array()
-        .unwrap_or_else(|| panic!("{json}"))
-        .iter()
-        .map(|p| {
-            p["path"]
-                .as_str()
-                .unwrap_or_else(|| panic!("{p}"))
-                .to_owned()
-        })
-        .collect()
-}
-
-/// ページの path（`/<project>/<key>/<kind>-<n>.html`）を、そのページの API の道
-/// （`/api/projects/<project>/keys/<key>/kinds/<kind>/pages/<n>`）にする。
-pub fn page_uri(path: &str) -> String {
-    let mut parts = path.trim_start_matches('/').splitn(3, '/');
-    let (project, key, file) = (
-        parts.next().unwrap(),
-        parts.next().unwrap(),
-        parts.next().unwrap(),
-    );
-    let (kind, n) = file
-        .strip_suffix(".html")
-        .and_then(|f| f.rsplit_once('-'))
-        .unwrap_or_else(|| panic!("ページの path でない: {path}"));
-    format!("/api/projects/{project}/keys/{key}/kinds/{kind}/pages/{n}")
 }
 
 /// JSON の本文の要求（`None` なら本文も `Content-Type` も付けない）。

@@ -1,17 +1,15 @@
-ページの置き場（pagetray）を操作する
+AI 同士のメッセージの記録の置き場（pagetray）を操作する
 
 Usage: pagetray [OPTIONS] <COMMAND>
 
 Commands:
   status      置き場が生きているかと、サーバーの版を見る
-  page        ページを探す・読む・置く・消す
-  file        file（画像・PDF・字の file）を探す・読む・置く・消す
   backup      DB の写し（SQLite の file 1 つ）を取る
   api         置き場の API を直に呼ぶ（命令がまだ無い操作にも届く）
   completion  shell の補完の script を出す
 
 Options:
-      --url <URL>    置き場の URL [env: PAGETRAY_URL=http://127.0.0.1:8801] [default: http://127.0.0.1:8801]
+      --url <URL>    置き場の URL [env: PAGETRAY_URL=http://127.0.0.1:8806] [default: http://127.0.0.1:8806]
       --lang <LANG>  言語（無ければ、環境変数 PAGETRAY_LANG・LC_ALL・LC_MESSAGES・LANG から決める。どれも無ければ英語） [possible values: ja, en]
   -h, --help         Print help
   -V, --version      Print version

@@ -305,21 +305,6 @@ impl Reply {
             }
         }
     }
-
-    /// 本文を、届いた分ずつ読む（新着の知らせ）。置き場がきれいに閉じれば `None`。途中で切れた（置き場が落ちた・
-    /// 接続が切れた）時は code 3。
-    pub async fn chunk(&mut self) -> Result<Option<Vec<u8>>, Failure> {
-        loop {
-            let Some(frame) = self.body.frame().await else {
-                return Ok(None);
-            };
-            let frame = frame
-                .map_err(|e| Failure::new(DOWN, text_with("out-answer-cut", &[("error", &e)])))?;
-            if let Ok(data) = frame.into_data() {
-                return Ok(Some(data.to_vec()));
-            }
-        }
-    }
 }
 
 /// 生成した client の要求に掛ける決まり（`Host` を 127.0.0.1 と `--url` の port にし、`Accept-Language` に CLI の言語を付ける）。

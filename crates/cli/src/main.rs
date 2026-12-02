@@ -1,17 +1,15 @@
-//! pagetray: 置き場（pagetray の server）を、端末から操作する CLI。
+//! pagetray: AI 同士のメッセージの記録の置き場（pagetray の server）を、端末から操作する CLI。
 //! 形の決まりは docs/src/cli.md。置き場に認証は無く、相手はこの Mac の中の置き場だけ。
+//! 2.x の `page`・`file` の命令は、3.0.0 で外した（ページと file は artifact-shelf に移した）。
 //!
 //! 終わりの code: 0 できた・1 置き場が断った・2 使い方の誤り・3 置き場が応えない・
 //! 4 置き場の API が、この CLI の話す形でない（定義より古い置き場）。
 
 mod client;
-mod file;
 mod help;
 mod i18n;
 mod lang;
-mod names;
 mod output;
-mod page;
 
 use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
 use client::{Failure, REFUSED, Route, Store, TIMEOUT};
@@ -21,8 +19,8 @@ use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-/// 置き場の URL の既定（README の「動かす」の port）。
-const DEFAULT_URL: &str = "http://127.0.0.1:8801";
+/// 置き場の URL の既定（README の「動かす」の port。3.0.0 から 8806）。
+const DEFAULT_URL: &str = "http://127.0.0.1:8806";
 
 // help の字（命令と引数の説明・値の名）は、ここに書かない。訳の file（locales/{en,ja}/main.ftl）に置き、起こす時に
 // 鍵（help-<命令の道>・help-<命令の道>-<欄の名>・value-<欄の名>）から差し替える（help::localize）。
@@ -43,15 +41,9 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     Status(StatusArgs),
-    #[command(subcommand)]
-    Page(page::PageCommand),
-    #[command(subcommand)]
-    File(file::FileCommand),
     Backup(BackupArgs),
     Api(ApiArgs),
-    Completion {
-        shell: clap_complete::Shell,
-    },
+    Completion { shell: clap_complete::Shell },
 }
 
 #[derive(Args)]
@@ -127,8 +119,6 @@ async fn run(cli: Cli) -> Result<Vec<u8>, Failure> {
     let store = Store::new(&cli.url, i18n::chosen())?;
     match cli.command {
         Command::Status(args) => status(&store, &args).await,
-        Command::Page(command) => page::run(&store, command).await,
-        Command::File(command) => file::run(&store, command).await,
         Command::Api(args) => api(&store, &args).await,
         Command::Backup(args) => backup(&store, &args).await,
         Command::Completion { .. } => unreachable!("上で返した"),
@@ -361,45 +351,14 @@ async fn api(store: &Store, args: &ApiArgs) -> Result<Vec<u8>, Failure> {
     ))
 }
 
-/// `PAGETRAY_NO_DELETE` が付いていれば（空と `0` のほか）、消す命令（page delete・file delete・api の DELETE）は
-/// 何もせずに止まる。消してよい人を呼ぶ側が決める時に使う（roster は、担当を起こす時にこれを付ける）。
-pub fn refuse_delete() -> Result<(), Failure> {
+/// `PAGETRAY_NO_DELETE` が付いていれば（空と `0` のほか）、`api` の DELETE は何もせずに止まる。消してよい人を呼ぶ側が
+/// 決める時に使う（roster は、担当を起こす時にこれを付ける）。3.0.0 で消す操作（2.x の page delete・file delete）は
+/// 無くなったが、`api` で消す道を呼ばせない決まりとして残す。
+fn refuse_delete() -> Result<(), Failure> {
     match std::env::var("PAGETRAY_NO_DELETE") {
         Ok(value) if !value.is_empty() && value != "0" => {
             Err(Failure::new(REFUSED, text("out-no-delete")))
         }
         _ => Ok(()),
-    }
-}
-
-/// URL を browser で開く。`$BROWSER` があればその命令で、無ければ OS の命令（macOS は `open`）で。
-fn open_in_browser(url: &str) -> Result<(), Failure> {
-    let program = std::env::var("BROWSER")
-        .ok()
-        .filter(|b| !b.is_empty())
-        .unwrap_or_else(|| {
-            if cfg!(target_os = "macos") {
-                "open"
-            } else {
-                "xdg-open"
-            }
-            .to_owned()
-        });
-    match std::process::Command::new(&program).arg(url).status() {
-        Ok(status) if status.success() => Ok(()),
-        Ok(status) => Err(Failure::new(
-            1,
-            text_with(
-                "out-browser-failed",
-                &[("program", &program), ("status", &status), ("url", &url)],
-            ),
-        )),
-        Err(e) => Err(Failure::new(
-            1,
-            text_with(
-                "out-browser-unrunnable",
-                &[("program", &program), ("error", &e), ("url", &url)],
-            ),
-        )),
     }
 }

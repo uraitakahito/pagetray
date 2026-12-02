@@ -1,11 +1,11 @@
 # pagetray
 
-ページ（HTML）の置き場のサーバー。置かれたページを DB（SQLite）に持ち、番号を付け、API で絞って探せるようにする。一覧の画面は、callboard（castlist と pagetray の画面を出すサーバー）が出す（2.0.0 から。pagetray は画面を持たない）。
-この Mac の中（`127.0.0.1`）だけで使う物で、`roster page` の命令（[roster](https://github.com/uraitakahito/roster)）が、ここの API を呼ぶ。
+AI 同士のメッセージの記録の置き場のサーバー。[roster](https://github.com/uraitakahito/roster) が NATS で配ったメッセージの「誰が誰に何を送り、いつ届いたか」の写しを DB（SQLite）に持ち、API で絞って探せるようにする。記録は callboard の `/messages` が見せる。pagetray はメッセージを配らない（写しを持つだけ）。
+この Mac の中（`127.0.0.1:8806`）だけで使う。ページ（HTML）と file の置き場は、3.0.0 で [artifact-shelf](https://github.com/uraitakahito/artifact-shelf) に移した。
 
 誤りの文は、頼みの `Accept-Language` の言語（日本語か英語）で返す（2.1.0 から。言語を付けない頼みには英語）。CLI の字は、`--lang` か環境変数 `PAGETRAY_LANG`（`ja`・`en`）で選ぶ（無ければ環境の言語、それも無ければ英語）。
 
-A local-only server that stores HTML pages in SQLite, numbers them, and makes them searchable through its API. The list screens are served by callboard (since 2.0.0).
+A local-only server that stores copies of the AI-to-AI message records (who sent what to whom, and when it arrived) that roster delivers over NATS, in SQLite, and makes them searchable through its API. callboard's `/messages` shows them. Pages and files moved to [artifact-shelf](https://github.com/uraitakahito/artifact-shelf) in 3.0.0.
 
 Error messages are returned in the language of the request's `Accept-Language` header (Japanese or English; English when no language is given, since 2.1.0). The CLI prints in the language chosen with `--lang` or the `PAGETRAY_LANG` environment variable (`ja` or `en`); without them it follows the locale, and falls back to English.
 
@@ -23,21 +23,20 @@ site は [`docs/`](docs/)（mdBook）から作り、release の tag（`v*`）を
 Apple Container（`container` CLI）で、release の image を動かす。`<version>` は [release](https://github.com/uraitakahito/pagetray/releases) の版。
 
 ```sh
-container volume create pagetray-data-v1    # 初めての時だけ
+container volume create pagetray-data-v2    # 初めての時だけ
 container run -d --name pagetray.box \
-  -p 127.0.0.1:8801:8080 \
-  -p 127.0.0.1:8800:8080 \
-  -v pagetray-data-v1:/data \
+  -p 127.0.0.1:8806:8080 \
+  -v pagetray-data-v2:/data \
   -m 200M -c 1 \
   ghcr.io/uraitakahito/pagetray:v<version>
-curl -s http://127.0.0.1:8801/healthz    # {"status":"ok","version":"<version>"}
+curl -s http://127.0.0.1:8806/healthz    # {"status":"ok","version":"<version>"}
 ```
 
-`-p` には必ず `127.0.0.1:` を書く（書かないと LAN に開く）。`8800` は前の置き場の port で、前に置いたページの URL を同じ path で開けるように、同じ container が待ち受ける。digest の確かめ・送り手を castlist に聞く設定・確かめる・DB の写しを取る・写しから戻す・止める・版を上げるは、site の「[動かす](https://uraitakahito.github.io/pagetray/run.html)」にある。
+`-p` には必ず `127.0.0.1:` を書く（書かないと LAN に開く）。2.x の `8801`・`8800` は、3.0.0 から artifact-shelf が使う。2.x から上げる時は、volume `pagetray-data-v1` の写しを `pagetray-data-v2` に入れる（site の「動かす」の「3.0.0 に上げる」）。digest の確かめ・送り手を castlist に聞く設定・確かめる・DB の写しを取る・写しから戻す・止める・版を上げるは、site の「[動かす](https://uraitakahito.github.io/pagetray/run.html)」にある。
 
 ## CLI
 
-`pagetray` は、置き場を端末から操作する命令（探す・読む・置く・消す・DB の写し）。release に macOS（arm64）用の binary が付いている。入れ方と命令の一覧は、site の「[CLI](https://uraitakahito.github.io/pagetray/cli.html)」にある。
+`pagetray` は、置き場を端末から操作する命令（状態を見る・DB の写し・API を直に呼ぶ。既定の URL は `http://127.0.0.1:8806`）。release に macOS（arm64）用の binary が付いている。入れ方と命令の一覧は、site の「[CLI](https://uraitakahito.github.io/pagetray/cli.html)」にある。
 
 ```sh
 gh release download v<version> -R uraitakahito/pagetray -p 'pagetray-v<version>-aarch64-apple-darwin.tar.gz*'
