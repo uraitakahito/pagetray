@@ -200,11 +200,20 @@ mod tests {
     #[test]
     fn どの命令と引数にも_日本語と英語の説明の鍵が在る() {
         let keys = tree_keys();
-        assert!(
-            keys.help.len() > 10,
-            "木を歩けていない: {}",
-            keys.help.len()
-        );
+        // 副命令の引数まで歩けたかを、名指した鍵で見る（数の下限だけでは、引数を歩かなくなっても通るため。AI-59 の review-4）。
+        for key in [
+            "help-backup-output",
+            "help-api-path",
+            "help-api-method",
+            "help-api-fields",
+            "help-api-input",
+        ] {
+            assert!(
+                keys.help.iter().any(|k| k == key),
+                "木を歩けていない（{key} が無い）: {:?}",
+                keys.help
+            );
+        }
         let unique: BTreeSet<&String> = keys.help.iter().collect();
         assert_eq!(
             unique.len(),

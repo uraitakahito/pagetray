@@ -15,7 +15,7 @@ API の版: 無い。**壊す変わり**: ページと file の 11 の操作を�
 - **port と volume を替える**: `127.0.0.1:8806` → 中の 8080 だけ（`8801`・`8800` は artifact-shelf が使う）。volume は `pagetray-data-v2`。上げる時は、2.x の写し（`GET /api/backup`）を `pagetray-data-v2` に入れて起こし、`pagetray-data-v1` は戻す時のために残す（[動かす](https://uraitakahito.github.io/pagetray/run.html) の「3.0.0 に上げる」）。image の中の port（8080）・`PAGETRAY_DB`（`/data/pages.db`）・`PAGETRAY_LISTEN` は替えていない。
 - **CLI（`pagetray`）**: `page`（`list`・`view`・`put`・`delete`・`reply`・`watch`）と `file`（`list`・`view`・`put`・`delete`）の命令を外した（打つと code 2）。残るのは `status`・`backup`・`api`・`completion`。既定の URL（`--url`・`PAGETRAY_URL`）を `http://127.0.0.1:8801` から `http://127.0.0.1:8806` にした。`PAGETRAY_PROJECT`・`PAGETRAY_ROLE`・`BROWSER` は読まなくなった。`PAGETRAY_NO_DELETE` は `api` の `DELETE` を止める物として残す。
 - **外に出す文**: ページと file の誤りの文（サーバーの `page-not-found`・`file-extension`・`reply-on` など 23 の文の鍵）と、CLI の `page`・`file` の help と出力の文を消した。残る日本語の文は 2.1.1 と 1 字も違わない（CLI の `api` の path の例だけ `/api/pages` から `/api/messages` に、help の説明の数か所をメッセージの記録の物に替えた）。
-- **上げる順**: artifact-shelf を起こしてページと file を移し、roster と callboard を、ページと file を artifact-shelf で、メッセージの記録を `8806` の pagetray で呼ぶ版にしてから、この版にする。
+- **上げる順**: 本の「動かす」の「3.0.0 に上げる」の手順で（2.x を止めて、その volume から artifact-shelf と `pagetray-data-v2` に写し、artifact-shelf を `8801`・`8800` で、この版を `8806` で起こす）。roster と callboard は、前もってメッセージの記録とページ・file の口を別に持てる版にしておき、起こした後に、メッセージの記録の口を `8806` に替える。
 
 ## 2.1.1
 

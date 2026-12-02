@@ -146,27 +146,26 @@ container run --rm -v pagetray-data-v2:/data docker.io/library/rust:1.100.0-alpi
 
 3.0.0 は、ページと file を [artifact-shelf](https://github.com/uraitakahito/artifact-shelf) に移し、pagetray にメッセージの記録だけを残す版。port は `8806` に、volume は `pagetray-data-v2` に替わる。移行 `0003_drop_artifacts.sql` がページと file の表を落とし、当てた後は 2.x の image で開けないので、2.x の volume `pagetray-data-v1` には触らず、その写しを新しい volume に入れて上げる（戻す道を残す）。
 
-1. 2.x が動いている間に、写しを取る（`8801` の 2.x。この写しには、ページと file とメッセージの記録がみな入る）:
+1. 戻すための控えに、2.x が動いている間に写しを取る（`8801` の 2.x。移すのには使わない。止めるまでに置かれた物が入らないため）:
 
    ```sh
    curl -fsS -o ~/pagetray-v2-switch.db http://127.0.0.1:8801/api/backup
    sqlite3 ~/pagetray-v2-switch.db 'select count(*) from messages'
    ```
 
-2. 2.x を止めて消す（`container stop pagetray.box`・`container delete pagetray.box`）。volume `pagetray-data-v1` は消さない。
-3. artifact-shelf を起こし、1 の写しからページと file を移す（artifact-shelf の docs。artifact-shelf は `8801` と `8800` を使う）。roster と callboard を、ページと file を artifact-shelf で、メッセージの記録を `8806` の pagetray で呼ぶ版にする。
-4. 新しい volume に写しを入れる（上の「写しから戻す」と同じ借りた image で）:
+2. 2.x を止めて消す（`container stop pagetray.box`・`container delete pagetray.box`）。volume `pagetray-data-v1` は消さない。ここから、ページは置けず、メッセージの記録の写しも入らない。
+3. 止めた後に、shell のある image を借りて、`pagetray-data-v1` を読むだけ（`:ro`）で付け、`pages.db`（と `-wal`・`-shm` があれば一緒に）を新しい volume に写す:
 
    ```sh
    container volume create pagetray-data-v2
-   container run --rm \
-     -v pagetray-data-v2:/data -v "$HOME:/in:ro" \
-     docker.io/library/rust:1.100.0-alpine \
-     sh -c 'cp /in/pagetray-v2-switch.db /data/pages.db'
+   container run --rm -v pagetray-data-v1:/old:ro -v pagetray-data-v2:/new \
+     docker.io/library/rust:1.100.0-alpine sh -c 'cp /old/pages.db* /new/'
    ```
 
-5. 3.0.0 を、上の「起こす」の `container run`（`-p 127.0.0.1:8806:8080`・`-v pagetray-data-v2:/data`）で起こし、「確かめる」をする。起きる時に移行 0002（まだなら）と 0003 を当てる。`curl -s 'http://127.0.0.1:8806/api/messages?maxResults=1'` が、1 で写した記録を返し、`curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8806/api/pages'` が `404`。
-6. 駄目なら、`container delete pagetray.box` の後、2.x の image を前の起こし方（`-p 127.0.0.1:8801:8080 -p 127.0.0.1:8800:8080 -v pagetray-data-v1:/data`）で起こす（artifact-shelf と port が重なるので、先に artifact-shelf を止める）。`pagetray-data-v1` は 1 の時のまま。
+4. ページと file は、artifact-shelf の docs の「pagetray の DB から移る」で、同じ `pagetray-data-v1` から artifact-shelf に移し、artifact-shelf を `8801`・`8800` で起こす。
+
+5. 3.0.0 を、上の「起こす」の `container run`（`-p 127.0.0.1:8806:8080`・`-v pagetray-data-v2:/data`）で起こし、「確かめる」をする。起きる時に移行 0002（まだなら）と 0003 を当てる。`curl -s 'http://127.0.0.1:8806/api/messages?maxResults=1'` が、止める前の記録を返し、`curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8806/api/pages'` が `404`。
+6. 駄目なら、`container delete pagetray.box` の後、2.x の image を前の起こし方（`-p 127.0.0.1:8801:8080 -p 127.0.0.1:8800:8080 -v pagetray-data-v1:/data`）で起こす（artifact-shelf と port が重なるので、先に artifact-shelf を止める）。`pagetray-data-v1` は 2 で止めた時のまま。
 7. 3.0.0 で落ち着いたら、`pagetray-data-v1` を消してよい（消すのは TPM 担当に相談してから）。
 
 - **file の大きさ**: 0003 はページと file の表を落とすが、移行の取引の中では `VACUUM` を流せないので、`pagetray-data-v2` の `pages.db` は、写した時の大きさのまま（空いた所は次に書く物が使う）。小さくしたければ、3.0.0 で起きた後に「DB の写しを取る」をし（`VACUUM INTO` で作るので小さい）、その写しで「写しから戻す」をする。
