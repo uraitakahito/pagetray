@@ -171,7 +171,7 @@ callboard のメッセージの一覧の画面が、絞り込みの列と「ま�
 
 ## 画面
 
-pagetray は画面を持たない（2.0.0 で外した）。メッセージの一覧は、callboard（castlist と pagetray の画面を出すサーバー。0.4.0 から）が、この API を通して出す（`http://127.0.0.1:8803/messages`）。ページの一覧は、3.0.0 から artifact-shelf の物を出す。
+pagetray は画面を持たない（2.0.0 で外した）。メッセージの一覧は、callboard（castlist・artifact-shelf・pagetray の画面を出すサーバー。0.4.0 から）が、この API を通して出す（`http://127.0.0.1:8803/messages`）。ページの一覧は、3.0.0 から artifact-shelf の物を出す。
 
 - 前の画面の道（`/`・`/{project}/`・`/{project}/{key}/`・`/messages`。引数が付いていても）は 404 で、画面（HTML）を返さない。callboard へ送る redirect も無い（古い URL は閉じる）。
 

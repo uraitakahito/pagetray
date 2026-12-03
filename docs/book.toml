@@ -2,7 +2,7 @@
 # 作るのは ci/docs-build.sh。直し方は src/development.md の「この本を直す」。
 [book]
 title = "pagetray"
-description = "ページ（HTML）の置き場のサーバー"
+description = "AI 同士のメッセージの記録の置き場のサーバー"
 language = "ja"
 src = "src"
 
