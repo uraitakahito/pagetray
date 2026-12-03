@@ -1,6 +1,6 @@
 # pagetray
 
-AI 同士のメッセージの記録の置き場のサーバー。roster が NATS で配ったメッセージの「誰が誰に何を送り、いつ届いたか」の写しを DB（SQLite）に持ち、API で絞って探せるようにする。記録は callboard（castlist と pagetray の画面を出すサーバー）の `/messages` が見せる。pagetray はメッセージを配らない（配るのは roster と NATS。pagetray は写しを持つだけで、止まっていても、メッセージを送る・配るのは続く）。
+AI 同士のメッセージの記録の置き場のサーバー。roster が NATS で配ったメッセージの「誰が誰に何を送り、いつ届いたか」の写しを DB（SQLite）に持ち、API で絞って探せるようにする。記録は callboard（castlist・artifact-shelf・pagetray の画面を出すサーバー）の `/messages` が見せる。pagetray はメッセージを配らない（配るのは roster と NATS。pagetray は写しを持つだけで、止まっていても、メッセージを送る・配るのは続く）。
 この Mac の中（`127.0.0.1:8806`）だけで使う。
 
 ページ（HTML）と file（画像・PDF・字の file）の置き場は、3.0.0 で [artifact-shelf](https://github.com/uraitakahito/artifact-shelf)（別の repo・別の container。`127.0.0.1:8801` と `127.0.0.1:8800`）に移した。pagetray の 2.x のページと file の操作と道は、もう無い（[動かす](run.md) の「3.0.0 に上げる」）。
