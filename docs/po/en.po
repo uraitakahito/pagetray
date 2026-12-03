@@ -4531,6 +4531,21 @@ msgstr ""
 
 #: src/development.md
 msgid ""
+"生成器とその依存の jar は、`model/smithy-lock.json`（`smithy lock` が書く一覧"
+"と sha1）のとおりに `ci/gen.sh` が取って確かめ、Smithy の CLI に classpath で"
+"渡す（Smithy の CLI に Maven で依存を解かせない）。`smithy-build.json` の "
+"Maven の物を替えたら、`ci/gen.sh --lock` で一覧を作り直し、一緒に commit す"
+"る。"
+msgstr ""
+"`ci/gen.sh` fetches the generator and its dependency jars as listed in "
+"`model/smithy-lock.json` (the list and sha1 digests written by `smithy "
+"lock`), checks them, and passes them to the Smithy CLI on the classpath (the "
+"Smithy CLI does not resolve dependencies with Maven). When you change the "
+"Maven artifacts in `smithy-build.json`, regenerate the list with `ci/gen.sh "
+"--lock` and commit it together."
+
+#: src/development.md
+msgid ""
 "CI の job `model` が `ci/gen.sh --check`（取った定義が digest と合い、作り直"
 "した物が入れてある物と同じか）と `ci/gen.sh --diff`（定義の入った最新の "
 "release（rc を除く）から壊す形に変わっていないか）を流す。"
