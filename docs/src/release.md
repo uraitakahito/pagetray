@@ -7,7 +7,11 @@ image と、release に付ける CLI の binary は public で、だれでも取
 3. workflow の `check` が、tag と版が合うか・image の中身の一覧・設定・秘密の走査（下の「image に入る物」）・動くかを見る。`check-cli` が、CLI の binary の形・つながる library・版・秘密の走査（下の「release に付ける CLI に入る物」）・動くかを見る。**1 つでも落ちれば、`push` は動かず、image も CLI も出ない。**
 4. `push` が、確かめたその image（作り直さない）を `ghcr.io/uraitakahito/pagetray:v<version>` に置き、release に digest と中身の一覧を書き、確かめたその CLI の tar と checksum を付ける。同じ tag がもうあれば置かない。
 5. release の中身の一覧が「`pagetray-server`・空の `data`・`licenses`（file 5 つ。下の「image に入る物」）だけ」であることと、付いた file が `pagetray-v<version>-aarch64-apple-darwin.tar.gz` とその `.sha256` の 2 つだけであることを見る（この時、image も CLI ももう public。違っていたら、すぐ下の「機微な物が出てしまった時」をする）。
-6. roster の `.pagetray-version` を上げる PR を出す（つなぎの試験が、その image に向けて通る）。
+6. `push` が通ると、release の workflow の job `docs` が docs の workflow（`.github/workflows/docs.yml`）を呼び、tag の commit の本を GitHub Pages（https://uraitakahito.github.io/pagetray/）に出す。release の run で、job `docs / deploy` が skipped でなく通ったことを見る（deploy の if が偽になると、job は skipped で run は緑になる）。`check`・`check-cli`・`push` が落ちれば本は出ず、公開した本は前の版のまま。tag の push だけでは、本は出ない。
+   - 落ちたのが `docs` だけなら、`gh run rerun <release の run の id> --failed` で落ちた job だけを流し直す。
+   - `push` が image を置いた後で落ちた時は、run を流し直さない（「同じ tag がもうある」で必ず落ちる）。本は `gh workflow run docs.yml --ref v<version>` で出す（GitHub Pages の環境は、tag `v*` からの公開だけを許す）。
+   - tag を続けて打つ時は、前の release の run が終わってから打つ（本は run の終わりに出るので、先に打った版の run が後で終わると、古い版の本が残る）。
+7. roster の `.pagetray-version` を上げる PR を出す（つなぎの試験が、その image に向けて通る）。
 
 - 出した tag は打ち直さない（digest が変わり、書き留めた値と合わなくなる）。直す時は、次の版を出す。
 - **rc**: tag に `-rc.` の付く物（`v<版>-rc.<n>`。`Cargo.toml` の版も `CHANGELOG.md` の節も `<版>-rc.<n>`）は、GitHub の pre-release にする。作り方と確かめは、ほかの tag と同じ。

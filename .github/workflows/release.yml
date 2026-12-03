@@ -5,7 +5,8 @@ name: release
 #   - check: 書き込みの権限を持たない。image の build・中身の一覧・設定・秘密の走査・動くかを見て、image を file にして渡す
 #   - check-cli: 書き込みの権限を持たない。CLI（macOS・arm64）の build・形・library・版・秘密の走査・動くかを見て、tar にして渡す
 #   - push: check と check-cli が通った時だけ動く。渡された file（確かめたその image と tar）を、作り直さずに置く
-# とする。確かめが 1 つでも落ちれば、push は動かず、何も外に出ない。image も CLI も手で出さない（docs/src/release.md の「release を出す」）。
+#   - docs: push が通った時だけ、docs の workflow（docs.yml）を呼び、本を GitHub Pages に出す
+# とする。確かめが 1 つでも落ちれば、push は動かず、何も外に出ない（本も、出ていない版の物は出さない）。image も CLI も手で出さない（docs/src/release.md の「release を出す」）。
 #
 # image は server（crates/server）の Containerfile で作り、API の形で動くかを見る。release に付ける CLI は crates/cli（binary pagetray）。
 # tag に「-rc.」の付く物（v<版>-rc.<n>）は、GitHub の pre-release にする。
@@ -201,3 +202,12 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag "${prerelease[@]}" \
             "cli/pagetray-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz" \
             "cli/pagetray-$GITHUB_REF_NAME-aarch64-apple-darwin.tar.gz.sha256"
+  docs:
+    # 本は、image と CLI を置き release を作れた時だけ出す。push が落ちれば呼ばない（t-kt48）。
+    # 呼ばれる側の job deploy が pages・id-token を使うので、ここで渡す（呼ばれる側は、ここで渡した物より広くはなれない）。
+    needs: push
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/docs.yml

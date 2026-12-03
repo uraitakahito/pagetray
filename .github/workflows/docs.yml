@@ -2,18 +2,20 @@ name: docs
 
 # docs/ の本（mdBook）を作り、GitHub Pages（https://uraitakahito.github.io/pagetray/）に出す。
 #   - PR・main への push: 作れるか・英語の訳が原文と合っているか・browser で検索と言葉の切り替えと図が動くかを見るだけ（job docs）。出さない。
-#   - release の tag（v*）の push・手動の起動: 作った物を Pages に出す（job deploy）。
+#   - release の workflow（release.yml）が image と CLI を置いた後に呼ぶ（workflow_call）・手動の起動: 作った物を Pages に出す（job deploy）。
+#     tag の push では、ここは動かない。release の check・check-cli・push が落ちれば呼ばれず、出ていない版の本は出ない（t-kt48）。
+#     呼ばれた時の github.ref は呼んだ workflow の物（refs/tags/v…）なので、下の if は tag の時に出す、のまま当たる。
 #     だから公開の本は、release した版の物になる。github-pages の環境は、v* の tag からの deploy だけを許す
-#     （出し直す時は gh workflow run docs.yml --ref v<版>）。
+#     （出し直す時は gh workflow run docs.yml --ref v<版>。docs/src/release.md の「release を出す」）。
 # path で絞らない: job docs は main を守る ruleset の必須の check にする物で、絞ると、
 # docs を触らない PR で結果が出ず、merge できなくなる。
-# image を出す release.yml とは別に動く。こちらが落ちても image は出る。
+# release.yml の push の後に動くので、こちらが落ちても image と CLI は出る（本だけを出し直す）。
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -109,7 +111,7 @@ jobs:
           path: docs/book
 
   deploy:
-    # 出すのは、release の tag か手動の起動の時だけ。
+    # 出すのは、release の workflow から呼ばれた時（ref は release の tag）か手動の起動の時だけ。
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     needs: docs
     runs-on: ubuntu-latest

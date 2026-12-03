@@ -78,7 +78,7 @@ API は Smithy の定義から作る。server は定義から作った骨（`cra
 
 ## この本を直す
 
-この本は [mdBook](https://rust-lang.github.io/mdBook/) で作り、release の tag（`v*`）を打った時に、workflow（`.github/workflows/docs.yml`）が GitHub Pages に出す。PR と main への push では、build できるか・英語の訳が原文と合っているか・作った本が browser で動くか（下の「本の試験」）を見る（job の名は `docs`）。
+この本は [mdBook](https://rust-lang.github.io/mdBook/) で作り、release の tag（`v*`）を打った時に、release の workflow が image と CLI を置けた後で、workflow（`.github/workflows/docs.yml`）が GitHub Pages に出す（[release を出す](release.md) の 6）。PR と main への push では、build できるか・英語の訳が原文と合っているか・作った本が browser で動くか（下の「本の試験」）を見る（job の名は `docs`）。
 
 | ファイル | 中身 |
 |---|---|
