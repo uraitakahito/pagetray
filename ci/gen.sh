@@ -6,9 +6,15 @@
 #   ci/gen.sh --check   castlist から取った定義が下の digest と合うか、作り直した物と入れてある物が同じかを見る（CI が流す）。違えば exit 1。
 #                       castlist には取りに行かない（入れてある物を digest で見る）
 #   ci/gen.sh --diff    定義を、定義の入った最新の release の tag（v*。版の後ろに - の付く物（rc など）は除く）と比べ、壊す変わり（DANGER 以上）があれば exit 1（CI が流す）。
+#                       わざと壊す時は、同じ PR で Cargo.toml の版の大きい数（0.x の間は 2 つ目の数）を上げる。上げていれば比べずに通す
+#                       （版を上げてから、その版の tag を出すまでは、どの PR も比べない。版は release の直前の PR で上げる）
 #                       定義の入った tag がまだ無ければ、比べずに通す。pre-release の間は、まだ誰も使っていない形なので比べない
-#                       smithy diff は、service から操作を外すことを壊す変わりに数えない（3.0.0 で 11 の操作を外した時も通った）。
-#                       操作を外すのは呼び手には壊す変わりなので、通っても版の大きい数を上げる（AI-59 の review-4）
+#                       service から操作を外すことも壊す変わりとして止める（RemovedOperationBinding）。3.0.0 で 11 の操作を外した時に通ったのは、
+#                       古い定義を空として読んでいたため（AI-70 で直した。ci/test-gen-diff.sh が見る）
+#                       castlist から取った定義（model/castlist/）も比べるので、CASTLIST_TAG を上げると castlist の定義の変わりも出る。
+#                       ai.common の変わりは pagetray の API にも出るので止まるのが正しいが、ai.castlist だけの変わりは pagetray の API の変わりではない
+#                       （v1.0.0 から v2.3.1 には ai.castlist#ActorRow の項目の並べ替え（DANGER の ChangedMemberOrder）が 1 つある。2026-12-04 に確かめた）。
+#                       ai.castlist だけの変わりで止まったら、版の大きい数を上げて通さず、ai.castlist の事を除いて比べる手を足す課題を TPM 担当に頼む
 #   ci/gen.sh --lock    生成器とその依存の jar の一覧（model/smithy-lock.json。smithy lock が書く）を作り直す。
 #                       model/smithy-build.json の Maven の依存を変えたら流し、一緒に commit する（Maven Central に聞く）
 # 要る物: curl・unzip・jq・shasum か（sha256sum と sha1sum）・rustfmt（rustup。rust-toolchain.toml の版）。Smithy の CLI は JRE を同梱しているので、Java は要らない。
@@ -219,7 +225,26 @@ if $diff_mode; then
     echo "定義の入った release の tag がまだ無いので、比べない"
     exit 0
   fi
-  smithy_cp diff --mode git --old "$base" --severity DANGER || ng "定義が $base から壊す形に変わった（上の DANGER・ERROR）"
+  # わざと入れる壊す変わりは、版（Cargo.toml の初めの version）の大きい数を、比べる tag から上げて通す（比べない）。
+  # 大きい数は、1.0.0 からは 1 つ目の数、0.x の間は 2 つ目の数（semver）。版を上げずに壊すと、下で落ちる。
+  now_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$root/Cargo.toml" | head -1)
+  [ -n "$now_version" ] || ng "Cargo.toml に \`version = \"…\"\` の行が無い"
+  IFS=. read -r old_major old_minor _ <<<"${base#v}"
+  IFS=. read -r new_major new_minor _ <<<"$now_version"
+  if { [ "$old_major" = 0 ] && { [ "$new_major" -gt 0 ] || [ "$new_minor" -gt "$old_minor" ]; }; } ||
+    { [ "$old_major" != 0 ] && [ "$new_major" -gt "$old_major" ]; }; then
+    echo "版の大きい数を上げた（${base#v} → ${now_version}）ので、壊す変わりを許し、$base と比べない"
+    exit 0
+  fi
+  # 古い定義は tag の model/ を一時の folder に取り出し、--mode project で比べる。--mode git は tag を repo の根に取り出し、
+  # 設定（smithy-build.json）をそこで探すため、model/ の下に置いた設定が見つからず、古い定義を空として読んでいた
+  # （何でも「足した」に見え、壊す変わりを 1 つも止めなかった。AI-70）。取り出した model/ の設定の sources で古い定義を読む。
+  old="$work/old"
+  mkdir -p "$old"
+  git -C "$root" archive "$base" model | tar -x -C "$old" || ng "$base の model/ を取り出せない"
+  # 設定が無いと、Smithy は古い定義を空として読み、何でも通す（この欠陥に黙って戻る）ので、先に断る。
+  [ -f "$old/model/smithy-build.json" ] || ng "$base の model/ に smithy-build.json が無い（古い定義を読めない）"
+  smithy_cp diff --mode project --old "$old/model" --severity DANGER || ng "定義が $base から壊す形に変わった（上の DANGER・ERROR）"
   echo "定義は $base から壊す形に変わっていない"
   exit 0
 fi
