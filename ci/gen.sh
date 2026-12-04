@@ -7,8 +7,8 @@
 #                       castlist には取りに行かない（入れてある物を digest で見る）
 #   ci/gen.sh --diff    定義を、定義の入った最新の release の tag（v*。版の後ろに - の付く物（rc など）は除く）と比べ、壊す変わり（DANGER 以上）があれば exit 1（CI が流す）。
 #                       定義の入った tag がまだ無ければ、比べずに通す。pre-release の間は、まだ誰も使っていない形なので比べない
-#                       smithy diff は、service から操作を外すことを壊す変わりに数えない（3.0.0 で 11 の操作を外した時も通った）。
-#                       操作を外すのは呼び手には壊す変わりなので、通っても版の大きい数を上げる（AI-59 の review-4）
+#                       service から操作を外すことも壊す変わりとして止める（RemovedOperationBinding）。3.0.0 で 11 の操作を外した時に通ったのは、
+#                       古い定義を空として読んでいたため（AI-70 で直した。ci/test-gen-diff.sh が見る）
 #   ci/gen.sh --lock    生成器とその依存の jar の一覧（model/smithy-lock.json。smithy lock が書く）を作り直す。
 #                       model/smithy-build.json の Maven の依存を変えたら流し、一緒に commit する（Maven Central に聞く）
 # 要る物: curl・unzip・jq・shasum か（sha256sum と sha1sum）・rustfmt（rustup。rust-toolchain.toml の版）。Smithy の CLI は JRE を同梱しているので、Java は要らない。
@@ -219,7 +219,13 @@ if $diff_mode; then
     echo "定義の入った release の tag がまだ無いので、比べない"
     exit 0
   fi
-  smithy_cp diff --mode git --old "$base" --severity DANGER || ng "定義が $base から壊す形に変わった（上の DANGER・ERROR）"
+  # 古い定義は tag の model/ を一時の folder に取り出し、--mode project で比べる。--mode git は tag を repo の根に取り出し、
+  # 設定（smithy-build.json）をそこで探すため、model/ の下に置いた設定が見つからず、古い定義を空として読んでいた
+  # （何でも「足した」に見え、壊す変わりを 1 つも止めなかった。AI-70）。取り出した model/ の設定の sources で古い定義を読む。
+  old="$work/old"
+  mkdir -p "$old"
+  git -C "$root" archive "$base" model | tar -x -C "$old" || ng "$base の model/ を取り出せない"
+  smithy_cp diff --mode project --old "$old/model" --severity DANGER || ng "定義が $base から壊す形に変わった（上の DANGER・ERROR）"
   echo "定義は $base から壊す形に変わっていない"
   exit 0
 fi
