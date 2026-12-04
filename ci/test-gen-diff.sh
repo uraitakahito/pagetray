@@ -2,6 +2,7 @@
 # ci/gen.sh --diff の試験: 定義を壊す形に変えると exit 1 になり、変えなければ通るか、を見る（AI-70）。
 # 壊す変わりは 3 つ: 必須の項目を足す・項目の型を替える・操作を外す。それぞれ smithy diff の事の名（AddedRequiredMember など）が出るかも見る。
 # 壊しても、版の大きい数を上げていれば通すか（わざと入れる壊す変わり）、小さい数だけなら止めるかも見る。
+# castlist から取った定義（model/castlist/）は、ai.castlist の項目の並べ替え（ChangedMemberOrder）だけを通し、ほかは止めるかも見る（t-9j3q）。
 # repo を一時の folder に clone し、今の ci/gen.sh・model/・Cargo.toml を写して commit し、今の版の release の tag を打ってから
 # （比べる相手を今の定義にする。本物の tag の定義が今と違っても試験は揺れない）、定義を書き替えて流す。
 # repo の中の物は変えない。Smithy の CLI と jar は ci/gen.sh の cache を使う（CI では job model の cache）。
@@ -14,6 +15,13 @@ model=model/model/pagetray.smithy
 add_required='s/(\noperation GetHealth \{\n    input := \{)\}/$1\n        \@required\n        addedForTest: String\n    }/'
 change_type='s/(\n        status): String\n/$1: Integer\n/'
 remove_operation='s/(\n    operations: \[\n        GetHealth\n)        \w+\n/$1/'
+# castlist から取った定義の書き替え。model/castlist/ は gen.sh が digest で見るので、今の側でなく tag の側を書き替える
+# （並べ替えと型の替えは、どちらの側を書き替えても同じ事が出る）。ai.castlist の並べ替えは model/model/diff-suppressions.smithy で外す。
+castlist_model=model/castlist/castlist.smithy
+common_model=model/castlist/common.smithy
+castlist_reorder='s/(\nstructure ActorRow \{\n)(    \@required\n    id: ActorId\n)\n(    \@required\n    name: String\n)/$1$3\n$2/'
+castlist_change_type='s/(\nstructure ActorRow \{\n(?:.*\n)*?    url): String\n/$1: Integer\n/'
+common_reorder='s/(\nstructure ActorSummary \{\n)(    \@required\n    id: ActorId\n)\n((?:    \/\/\/.*\n)*    \@required\n    name: String\n)/$1$3\n$2/'
 
 ng() {
   echo "NG: $*" >&2
@@ -21,6 +29,7 @@ ng() {
 }
 
 # 試すたびに、今の repo の写しを作り直し、今の定義に今の版の tag を打つ（版の後ろの - からは除く。gen.sh は - の付く tag を選ばない）。
+# 書き替えと file（$1・$2）を渡すと、tag の側の定義だけを書き替え、tag を打った後に今の物へ戻す。
 fresh() {
   local version
   rm -rf "$work/repo"
@@ -29,16 +38,19 @@ fresh() {
   (cd "$root" && tar -c --exclude model/build ci/gen.sh model Cargo.toml) | tar -x -C "$work/repo"
   version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$work/repo/Cargo.toml" | head -1)
   [ -n "$version" ] || ng "Cargo.toml に version の行が無い"
+  [ -z "${1:-}" ] || edit "$1" "$2"
   git -C "$work/repo" add ci/gen.sh model Cargo.toml
   git -C "$work/repo" -c user.name=test -c user.email=test@example.invalid commit --quiet --no-verify --allow-empty -m "今の定義"
   git -C "$work/repo" tag -f "v${version%%-*}" >/dev/null
+  [ -z "${1:-}" ] || cp "$root/$2" "$work/repo/$2"
 }
 
-# 定義を perl の置き換え（1 つ）で書き替える。当たらなければ試験の誤り。
+# 定義の file（$2。既定は $model）を perl の置き換え（1 つ）で書き替える。当たらなければ試験の誤り。
 edit() {
-  cp "$work/repo/$model" "$work/before"
-  perl -0pi -e "$1" "$work/repo/$model"
-  ! cmp -s "$work/before" "$work/repo/$model" || ng "試験の書き替えが定義に当たらない: $1"
+  local file="$work/repo/${2:-$model}"
+  cp "$file" "$work/before"
+  perl -0pi -e "$1" "$file"
+  ! cmp -s "$work/before" "$file" || ng "試験の書き替えが定義に当たらない: $1"
 }
 
 # 版の大きい数を上げる（1.0.0 からは 1 つ目の数、0.x の間は 2 つ目の数）。
@@ -62,10 +74,15 @@ bump_patch() {
 }
 
 # 名: 書き替え（空なら書き替えない）: 版を上げるか（major・patch か空）: 待つ終わりのコード: 出るはずの字
+# : tag の側を書き替える file（空なら今の側の $model を書き替える）
 run_case() {
-  local name=$1 subst=$2 bump=$3 want=$4 expect=$5 code
-  fresh
-  [ -z "$subst" ] || edit "$subst"
+  local name=$1 subst=$2 bump=$3 want=$4 expect=$5 tag_file=${6:-} code
+  if [ -n "$tag_file" ]; then
+    fresh "$subst" "$tag_file"
+  else
+    fresh
+    [ -z "$subst" ] || edit "$subst"
+  fi
   case "$bump" in
     major) bump_major ;;
     patch) bump_patch ;;
@@ -87,4 +104,8 @@ run_case "項目の型を替える" "$change_type" "" 1 ChangedMemberTarget
 run_case "操作を外す" "$remove_operation" "" 1 RemovedOperationBinding
 run_case "操作を外し、版の大きい数を上げる" "$remove_operation" major 0 "版の大きい数を上げた"
 run_case "操作を外し、版の小さい数だけを上げる" "$remove_operation" patch 1 RemovedOperationBinding
+run_case "ai.castlist の項目を並べ替える" "$castlist_reorder" "" 0 "壊す形に変わっていない" "$castlist_model"
+run_case "ai.castlist の項目の型を替える" "$castlist_change_type" "" 1 ChangedMemberTarget "$castlist_model"
+run_case "ai.common の項目を並べ替える" "$common_reorder" "" 1 ChangedMemberOrder "$common_model"
 echo "ci/gen.sh --diff は、壊す変わり 3 つを止め、変えない定義と版の大きい数を上げた壊す変わりを通し、小さい数だけを上げた壊す変わりを止めた"
+echo "castlist から取った定義は、ai.castlist の項目の並べ替えだけを通し、ai.castlist の型の替えと ai.common の並べ替えを止めた"

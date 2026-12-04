@@ -12,9 +12,11 @@
 #                       service から操作を外すことも壊す変わりとして止める（RemovedOperationBinding）。3.0.0 で 11 の操作を外した時に通ったのは、
 #                       古い定義を空として読んでいたため（AI-70 で直した。ci/test-gen-diff.sh が見る）
 #                       castlist から取った定義（model/castlist/）も比べるので、CASTLIST_TAG を上げると castlist の定義の変わりも出る。
-#                       ai.common の変わりは pagetray の API にも出るので止まるのが正しいが、ai.castlist だけの変わりは pagetray の API の変わりではない
-#                       （v1.0.0 から v2.3.1 には ai.castlist#ActorRow の項目の並べ替え（DANGER の ChangedMemberOrder）が 1 つある。2026-12-04 に確かめた）。
-#                       ai.castlist だけの変わりで止まったら、版の大きい数を上げて通さず、ai.castlist の事を除いて比べる手を足す課題を TPM 担当に頼む
+#                       ai.common の変わりは pagetray の API にも出るので止まるのが正しいが、ai.castlist だけの変わりは pagetray の API の変わりではない。
+#                       ai.castlist の項目の並べ替え（DANGER の ChangedMemberOrder。restJson1 の JSON には効かない。v1.0.0 から v2.3.1 に
+#                       ai.castlist#ActorRow の物が 1 つある）は、model/model/diff-suppressions.smithy の suppressions で外す（t-9j3q）。
+#                       その file は消さない（tag に入った後に消すと RemovedMetadata の DANGER で落ちる。やめる時は空の配列にする）。
+#                       ai.castlist のほかの壊す変わりで止まったら、版の大きい数を上げて通さず、外すかを TPM 担当に聞く
 #   ci/gen.sh --lock    生成器とその依存の jar の一覧（model/smithy-lock.json。smithy lock が書く）を作り直す。
 #                       model/smithy-build.json の Maven の依存を変えたら流し、一緒に commit する（Maven Central に聞く）
 # 要る物: curl・unzip・jq・shasum か（sha256sum と sha1sum）・rustfmt（rustup。rust-toolchain.toml の版）。Smithy の CLI は JRE を同梱しているので、Java は要らない。
