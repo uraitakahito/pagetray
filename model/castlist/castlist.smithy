@@ -40,6 +40,9 @@ service Castlist {
         PutSetting
         ListSettings
         GetGraph
+        GetTimeline
+        PutUsage
+        ListUsage
     ]
 
     // 操作の前の守りの層（server の生成した骨の外）が返す誤り。どの操作の答えにもなり得る。
@@ -185,7 +188,7 @@ operation RegisterActor {
         @required
         namePrefix: NamePrefix
 
-        /// 札（project など）。新しく作った時だけ書く。
+        /// ラベル（project など）。新しく作った時だけ書く。
         labels: Labels
 
         /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
@@ -234,7 +237,7 @@ string NamePrefix
 @pattern("^[^\\x00-\\x1F\\x7F-\\x9F]*$")
 string Text
 
-/// 札（鍵は名の形）。
+/// ラベル（鍵は名の形）。
 map Labels {
     key: Name
     value: Text
@@ -264,8 +267,8 @@ structure RequestedSettings {
     effort: Name
 }
 
-/// 1 つのアクターの全部（札・付随する id・出来事・model と effort・線・今の状態）。1 つの読む transaction の中で、揃った写しを読む。
-/// 札は map（JSON の鍵の順は決まらない。並べる時は client の側で）、ほかの並びは受けた順（seq）。`currentBindings` は種類ごとの最新を種類の順に、`currentSettings` は最新の 1 つ（無ければ無い）。
+/// 1 つのアクターの全部（ラベル・付随する id・出来事・model と effort・線・今の状態）。1 つの読む transaction の中で、揃った写しを読む。
+/// ラベルは map（JSON の鍵の順は決まらない。並べる時は client の側で）、ほかの並びは受けた順（seq）。`currentBindings` は種類ごとの最新を種類の順に、`currentSettings` は最新の 1 つ（無ければ無い）。
 @readonly
 @http(method: "GET", uri: "/api/actors/{actorId}")
 @httpRequestTests([
@@ -385,7 +388,7 @@ operation GetActor {
         @required
         clockSkew: Boolean
 
-        /// 札（登録の時に書いた物）。
+        /// ラベル（登録の時に書いた物）。
         @required
         labels: Labels
 
@@ -682,13 +685,21 @@ structure ActorRow {
     @required
     inferred: Boolean
 
+    /// 稼働を替える出来事（6 種）の最新の種類（GetActor の `state.presence` と同じ）。1 つも無ければ無い。
+    /// 1.1.0 で足した欄（前の版の答えには無い）。
+    presence: EventType
+
+    /// 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（ListActors の絞りの `skewed` と同じ意味。線は見ない）。
+    /// `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
+    skewed: Boolean
+
     /// 最新の model（受けた順で）。
     model: Name
 
     /// 最新の effort（受けた順で）。
     effort: Name
 
-    /// プロフィールの頁の path（`/actors/{id}`）。
+    /// プロフィールの画面の path（`/actors/{id}`）。画面は callboard が、この path で出す（castlist は 2.0.0 から画面を持たない）。
     @required
     url: String
 }
@@ -813,7 +824,7 @@ string LineageDirection
 @range(min: 1, max: 20)
 integer LineageDepth
 
-/// あるアクターの model と effort の行の全部（受けた順）。頁は分けない（1 つのアクターの行は少ない。今の server と同じ）。
+/// あるアクターの model と effort の行の全部（受けた順）。頁は分けない（1 つのアクターの行は少ない）。
 @readonly
 @http(method: "GET", uri: "/api/actors/{actorId}/settings")
 @httpRequestTests([
@@ -1357,6 +1368,157 @@ operation GetGraph {
     ]
 }
 
+/// タイムラインを描く元の値。点と線は GetGraph と同じ組（同じ引数・同じ絞り・同じ順）で、その点のアクターの出来事
+/// （帯と印に要る欄だけ。受けた順）と、model と effort の行の全部（受けた順）を足す。1 つの読む transaction の中で読むので、
+/// 4 つの並びは揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。頁は分けない（並べる計算は、組の全部を 1 度に要る）。
+/// 重い読みの接続（2 本）だけを使う。1.1.0 で足した操作。
+@readonly
+@http(method: "GET", uri: "/api/timeline")
+@httpRequestTests([
+    {
+        id: "GetTimelineRequest"
+        documentation: "引数は GetGraph と同じ（ラベルと、登録を受けた時刻の窓）"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/timeline"
+        queryParams: ["label=tpm.key%3At-23zs", "from=2026-11-24T00%3A00%3A00Z", "to=2026-11-25T00%3A00%3A00Z"]
+        params: { label: "tpm.key:t-23zs", from: 1795478400, to: 1795564800 }
+    }
+    {
+        id: "GetTimelineRequestWithoutParams"
+        documentation: "引数はどれも無くてよい（全部のアクター）"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/timeline"
+        params: {}
+    }
+])
+@httpResponseTests([
+    {
+        id: "GetTimelineResponse"
+        documentation: "点と線は GetGraph と同じ形。出来事は帯と印に要る欄だけ、model と effort は GetActor の行と同じ形"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"asOf":"2026-11-24T00:00:05Z","nodes":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"state":{"presence":"closed","present":false,"inferred":true,"enteredAt":"2026-11-24T00:00:02Z","exitedAt":"2026-11-24T00:00:04Z"},"currentSettings":{"actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}}],"edges":[],"events":[{"actorId":"019abcde-0000-7000-8000-000000000001","type":"entered","receivedAt":"2026-11-24T00:00:02Z","inferred":false},{"actorId":"019abcde-0000-7000-8000-000000000001","type":"closed","receivedAt":"2026-11-24T00:00:04Z","inferred":true,"reason":"workspace_gone"}],"settings":[{"actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
+        bodyMediaType: "application/json"
+        params: {
+            asOf: 1795478405
+            nodes: [
+                {
+                    id: "019abcde-0000-7000-8000-000000000001"
+                    name: "se.1"
+                    kind: "ai"
+                    issuer: "tpm"
+                    sentAt: 1795478400
+                    receivedAt: 1795478401
+                    clockSkew: false
+                    state: { presence: "closed", present: false, inferred: true, enteredAt: 1795478402, exitedAt: 1795478404 }
+                    currentSettings: {
+                        actorId: "019abcde-0000-7000-8000-000000000001"
+                        model: "claude-opus-5-5"
+                        effort: "high"
+                        source: "requested"
+                        sentAt: 1795478400
+                        receivedAt: 1795478401
+                        clockSkew: false
+                    }
+                }
+            ]
+            edges: []
+            events: [
+                { actorId: "019abcde-0000-7000-8000-000000000001", type: "entered", receivedAt: 1795478402, inferred: false }
+                {
+                    actorId: "019abcde-0000-7000-8000-000000000001"
+                    type: "closed"
+                    receivedAt: 1795478404
+                    inferred: true
+                    reason: "workspace_gone"
+                }
+            ]
+            settings: [
+                {
+                    actorId: "019abcde-0000-7000-8000-000000000001"
+                    model: "claude-opus-5-5"
+                    effort: "high"
+                    source: "requested"
+                    sentAt: 1795478400
+                    receivedAt: 1795478401
+                    clockSkew: false
+                }
+            ]
+        }
+    }
+])
+operation GetTimeline {
+    input := {
+        /// このラベル（`鍵:値`）を持つアクター。
+        @httpQuery("label")
+        label: LabelFilter
+
+        /// 登録を受けた時刻の窓の始め（含む）。
+        @httpQuery("from")
+        from: DateTime
+
+        /// 登録を受けた時刻の窓の終わり（含む）。
+        @httpQuery("to")
+        to: DateTime
+    }
+
+    output := {
+        /// 読み始める前の castlist の時刻。
+        @required
+        asOf: DateTime
+
+        /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。GetGraph の `nodes` と同じ。
+        @required
+        nodes: GraphNodes
+
+        /// 組に触れる線の全部（受けた順）。GetGraph の `edges` と同じ。
+        @required
+        edges: Links
+
+        /// 点のアクターの出来事の全部（受けた順）。
+        @required
+        events: TimelineEvents
+
+        /// 点のアクターの model と effort の行の全部（受けた順）。
+        @required
+        settings: Settings
+    }
+
+    errors: [
+        ValidationException
+        Unavailable
+        InternalError
+    ]
+}
+
+/// タイムラインの出来事 1 つ（帯と印に要る欄だけ。`detail` の全部は GetActor・ListEvents で読む）。
+structure TimelineEvent {
+    @required
+    actorId: ActorId
+
+    @required
+    type: EventType
+
+    /// 出来事を受けた castlist の時刻。
+    @required
+    receivedAt: DateTime
+
+    /// 推しの幕引きか（`closed` で、`detail.inferred` が JSON の true）。
+    @required
+    inferred: Boolean
+
+    /// `detail.reason`（字の時だけ）。
+    reason: String
+}
+
+list TimelineEvents {
+    member: TimelineEvent
+}
+
 /// 図の点 1 つ: 登録の欄と、今の状態と、最新の model と effort。
 structure GraphNode {
     @required
@@ -1464,7 +1626,7 @@ operation ResolveActors {
     ]
 }
 
-/// 出来事を足す。id は送り手が決める。同じ id で同じ本文（写しは docs/src/next.md の「データ」）なら、足さずに前の行を 200 で返し、
+/// 出来事を足す。id は送り手が決める。同じ id で同じ本文（写しは docs/src/api.md の「データ」）なら、足さずに前の行を 200 で返し、
 /// 本文が違えば 409（前の行はそのまま）。同じ id かは `by` を引くより先に見る。新しく足せば 201。
 /// `by` は出し手の中の鍵の付随する id で引き、引けなければ 400。`detail` は JSON の物（無ければ `{}`）で、ほかの形は 400。
 @idempotent
@@ -1781,7 +1943,586 @@ operation PutSetting {
     ]
 }
 
-/// 送り手が付ける id（出来事・線・model と effort）: 空白の無い ASCII の印字できる字で 128 字まで。
+/// アクターのトークンの使用量を 1 行足す（2.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。
+/// 同じ id かは、`by` を引くより先に見る。
+/// - 1 行は、アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の API リクエストのまとめ。
+///   同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる（送り手が、増えた分を新しい id の行で送る）。
+///   PutSetting の「最新と同じなら足さない」は無い（同じかは、id と本文だけで決める）。
+/// - 読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・`buckets` の段ごとの数）を足し、
+///   `peakTotalInputTokens` は大きい方を取る。
+/// - 名（3.0.0 から）: 前の名 `turns`・`maxContext`・段の `turns` を外し、`apiRequestCount`・`peakTotalInputTokens`・段の
+///   `apiRequestCount` が要る欄になった（2.5.0 は 2 つを並べた）。本文の写し（同じ本文かを見る物）は、前の名の鍵で組む
+///   （2.5.0 までに受けた行の送り直しも、同じ写しになる）。
+/// - `fromAt`・`toAt` は区間の初めの API リクエストと終わりの API リクエストの時刻。`fromAt` は `toAt` より後でなく、2 つは同じ UTC の時（年月日と時が同じ）の内（違えば 400）。
+///   ミリ秒まで残す（それより下は切る）。
+/// - `buckets` は、total input tokens の段ごとの数。同じ `bucket` は 1 度だけで、`apiRequestCount` の和は行の `apiRequestCount` と、`costMicroUsd` の和は行の
+///   `costMicroUsd` と合う（違えば 400）。並びは問わない（答えは `bucket` の順）。
+/// - 額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・
+///   `cacheWrite1hCostMicroUsd`）は、5 つみな付けるか、みな付けない（一部だけなら 400）。付ければ、和は行の
+///   `costMicroUsd` と合う（違えば 400）。付けない行は、答えにも欄ごと無い。読む側は、在る行の内訳だけを足す。
+/// - 知らない model の名は、初めて来た時に一覧に足す。
+@idempotent
+@http(method: "PUT", uri: "/api/usage/{usageId}")
+@httpRequestTests([
+    {
+        id: "PutUsageRequest"
+        documentation: "id は道に、本文は camelCase。by は鍵の付随する id。agent は subagent の API リクエストだけ"
+        protocol: restJson1
+        method: "PUT"
+        uri: "/api/usage/u-1"
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"issuer":"tpm","by":"claude.session:s-1","model":"claude-opus-5-5","agent":"Explore","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"peakTotalInputTokens":61000,"buckets":[{"bucket":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z"}"""
+        bodyMediaType: "application/json"
+        params: {
+            usageId: "u-1"
+            issuer: "tpm"
+            by: "claude.session:s-1"
+            model: "claude-opus-5-5"
+            agent: "Explore"
+            speed: "standard"
+            serviceTier: "standard"
+            fromAt: 1795514700
+            toAt: 1795517700
+            apiRequestCount: 3
+            inputTokens: 30
+            outputTokens: 1200
+            cacheReadTokens: 90000
+            cacheWrite5mTokens: 0
+            cacheWrite1hTokens: 4000
+            webSearchRequests: 2
+            webFetchRequests: 5
+            costMicroUsd: 250000
+            inputCostMicroUsd: 150
+            outputCostMicroUsd: 30000
+            cacheReadCostMicroUsd: 45000
+            cacheWrite5mCostMicroUsd: 0
+            cacheWrite1hCostMicroUsd: 174850
+            peakTotalInputTokens: 61000
+            buckets: [
+                { bucket: 1, apiRequestCount: 1, costMicroUsd: 50000 }
+                { bucket: 2, apiRequestCount: 2, costMicroUsd: 200000 }
+            ]
+            sentAt: 1795518000
+        }
+    }
+])
+@httpResponseTests([
+    {
+        id: "PutUsageCreated"
+        documentation: "新しく足せば 201 で、足した行を返す（main の API リクエストなら agent が無い）"
+        protocol: restJson1
+        code: 201
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"peakTotalInputTokens":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
+        bodyMediaType: "application/json"
+        params: {
+            id: "u-1"
+            actorId: "019abcde-0000-7000-8000-000000000001"
+            model: "claude-opus-5-5"
+            speed: "standard"
+            serviceTier: "standard"
+            fromAt: 1795514700
+            toAt: 1795517700
+            apiRequestCount: 3
+            inputTokens: 30
+            outputTokens: 1200
+            cacheReadTokens: 90000
+            cacheWrite5mTokens: 0
+            cacheWrite1hTokens: 4000
+            webSearchRequests: 2
+            webFetchRequests: 5
+            costMicroUsd: 250000
+            inputCostMicroUsd: 150
+            outputCostMicroUsd: 30000
+            cacheReadCostMicroUsd: 45000
+            cacheWrite5mCostMicroUsd: 0
+            cacheWrite1hCostMicroUsd: 174850
+            peakTotalInputTokens: 61000
+            totalInputTokens: 94030
+            buckets: [
+                { bucket: 1, apiRequestCount: 1, costMicroUsd: 50000 }
+                { bucket: 2, apiRequestCount: 2, costMicroUsd: 200000 }
+            ]
+            sentAt: 1795518000
+            receivedAt: 1795518001
+            clockSkew: false
+            status: 201
+        }
+    }
+    {
+        id: "PutUsageSame"
+        documentation: "同じ id で同じ本文なら 200 で、前の行を返す"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"id":"u-2","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","agent":"Explore","speed":"fast","serviceTier":"priority","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:05:00Z","apiRequestCount":1,"inputTokens":0,"outputTokens":0,"cacheReadTokens":9000000000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":0,"webSearchRequests":0,"webFetchRequests":6000000000,"costMicroUsd":0,"peakTotalInputTokens":1000000,"totalInputTokens":9000000000,"buckets":[{"bucket":40,"apiRequestCount":1,"costMicroUsd":0}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
+        bodyMediaType: "application/json"
+        params: {
+            id: "u-2"
+            actorId: "019abcde-0000-7000-8000-000000000001"
+            model: "claude-opus-5-5"
+            agent: "Explore"
+            speed: "fast"
+            serviceTier: "priority"
+            fromAt: 1795514700
+            toAt: 1795514700
+            apiRequestCount: 1
+            inputTokens: 0
+            outputTokens: 0
+            cacheReadTokens: 9000000000
+            cacheWrite5mTokens: 0
+            cacheWrite1hTokens: 0
+            webSearchRequests: 0
+            webFetchRequests: 6000000000
+            costMicroUsd: 0
+            peakTotalInputTokens: 1000000
+            totalInputTokens: 9000000000
+            buckets: [
+                { bucket: 40, apiRequestCount: 1, costMicroUsd: 0 }
+            ]
+            sentAt: 1795518000
+            receivedAt: 1795518001
+            clockSkew: false
+            status: 200
+        }
+    }
+])
+operation PutUsage {
+    input := {
+        /// 送り手の決める id。
+        @required
+        @httpLabel
+        usageId: SenderId
+
+        /// 出し手。`by` は出し手の中で引く。
+        @required
+        issuer: Name
+
+        /// トークンを使ったアクター（鍵の付随する id）。
+        @required
+        by: ActorRef
+
+        @required
+        model: Name
+
+        /// subagent の agent type。main の API リクエストなら付けない。
+        agent: Text
+
+        /// 速さの種類の名（例 `standard`）。
+        @required
+        speed: Text
+
+        /// service tier の名（例 `standard`）。
+        @required
+        serviceTier: Text
+
+        /// 区間の初めの API リクエストの時刻。
+        @required
+        fromAt: DateTime
+
+        /// 区間の終わりの API リクエストの時刻。`fromAt` と同じ UTC の時の内。
+        @required
+        toAt: DateTime
+
+        /// API リクエストの数（3.0.0 から。前の名は `turns`）。
+        @required
+        apiRequestCount: ApiRequestCount
+
+        @required
+        inputTokens: Amount
+
+        @required
+        outputTokens: Amount
+
+        @required
+        cacheReadTokens: Amount
+
+        /// 5 分の cache に書いたトークンの数。
+        @required
+        cacheWrite5mTokens: Amount
+
+        /// 1 時間の cache に書いたトークンの数。
+        @required
+        cacheWrite1hTokens: Amount
+
+        /// web の検索の回数。
+        @required
+        webSearchRequests: Amount
+
+        /// web の取得の回数。
+        @required
+        webFetchRequests: Amount
+
+        /// 額（100 万分の 1 ドル）。
+        @required
+        costMicroUsd: Amount
+
+        /// `inputTokens` の額（100 万分の 1 ドル）。額の内訳の 5 つ（`inputCostMicroUsd`・`outputCostMicroUsd`・
+        /// `cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、みな付けるか、みな付けない。
+        inputCostMicroUsd: Amount
+
+        /// `outputTokens` の額。
+        outputCostMicroUsd: Amount
+
+        /// `cacheReadTokens` の額。
+        cacheReadCostMicroUsd: Amount
+
+        /// `cacheWrite5mTokens` の額。
+        cacheWrite5mCostMicroUsd: Amount
+
+        /// `cacheWrite1hTokens` の額。
+        cacheWrite1hCostMicroUsd: Amount
+
+        /// 区間で最大の total input tokens（3.0.0 から。前の名は `maxContext`）。
+        @required
+        peakTotalInputTokens: Amount
+
+        /// total input tokens の段ごとの数。
+        @required
+        buckets: UsageBuckets
+
+        /// 送り手の時刻。
+        @required
+        sentAt: DateTime
+    }
+
+    output := with [UsageFields] {
+        /// 新しく足せば 201、同じ id で同じ本文なら 200。
+        @required
+        @httpResponseCode
+        status: Integer
+
+        /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋
+        /// cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・
+        /// `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。
+        /// 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。
+        /// 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+        totalInputTokens: Amount
+    }
+
+    errors: [
+        ValidationException
+        Conflict
+        Unavailable
+        InternalError
+    ]
+}
+
+/// トークンの使用量の行を、アクターをまたいで読む（2.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。
+/// - `from`・`to` は、区間の終わりの時刻（`toAt`）の窓（`from <= toAt < to`。始めは含み、終わりは含まない）。どちらも要る。
+///   `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。
+/// - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つアクターの行。`actorId` は、そのアクターの行。
+/// - `actors` は、この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+/// - 同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・
+///   `buckets` の段ごとの数）を足し、`peakTotalInputTokens` は大きい方を取る。
+/// - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+@readonly
+@paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "usage")
+@http(method: "GET", uri: "/api/usage")
+@httpRequestTests([
+    {
+        id: "ListUsageRequest"
+        documentation: "引数の名は camelCase。label は重ねられる"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/usage"
+        queryParams: [
+            "from=2026-11-24T00%3A00%3A00Z"
+            "to=2026-11-25T00%3A00%3A00Z"
+            "label=project%3Acastlist"
+            "label=tpm.role%3Aauditor"
+            "actorId=019abcde-0000-7000-8000-000000000001"
+            "maxResults=10"
+            "nextToken=abc"
+        ]
+        params: {
+            from: 1795478400
+            to: 1795564800
+            label: ["project:castlist", "tpm.role:auditor"]
+            actorId: "019abcde-0000-7000-8000-000000000001"
+            maxResults: 10
+            nextToken: "abc"
+        }
+    }
+])
+@httpResponseTests([
+    {
+        id: "ListUsageResponse"
+        documentation: "行は PutUsage の答えと同じ形。actors は、頁に出てきたアクターを 1 度ずつ"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"asOf":"2026-11-24T12:00:00Z","usage":[{"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"peakTotalInputTokens":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}],"actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"nextToken":"abc"}"""
+        bodyMediaType: "application/json"
+        params: {
+            asOf: 1795521600
+            usage: [
+                {
+                    id: "u-1"
+                    actorId: "019abcde-0000-7000-8000-000000000001"
+                    model: "claude-opus-5-5"
+                    speed: "standard"
+                    serviceTier: "standard"
+                    fromAt: 1795514700
+                    toAt: 1795517700
+                    apiRequestCount: 3
+                    inputTokens: 30
+                    outputTokens: 1200
+                    cacheReadTokens: 90000
+                    cacheWrite5mTokens: 0
+                    cacheWrite1hTokens: 4000
+                    webSearchRequests: 2
+                    webFetchRequests: 5
+                    costMicroUsd: 250000
+                    peakTotalInputTokens: 61000
+                    totalInputTokens: 94030
+                    buckets: [
+                        { bucket: 1, apiRequestCount: 1, costMicroUsd: 50000 }
+                        { bucket: 2, apiRequestCount: 2, costMicroUsd: 200000 }
+                    ]
+                    sentAt: 1795518000
+                    receivedAt: 1795518001
+                    clockSkew: false
+                }
+            ]
+            actors: [
+                {
+                    id: "019abcde-0000-7000-8000-000000000001"
+                    name: "se.1"
+                    labels: { project: "castlist" }
+                }
+            ]
+            nextToken: "abc"
+        }
+    }
+    {
+        id: "ListUsageResponseEmpty"
+        documentation: "行が無ければ、どちらの並びも空で、nextToken が無い"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"asOf":"2026-11-24T12:00:00Z","usage":[],"actors":[]}"""
+        bodyMediaType: "application/json"
+        params: { asOf: 1795521600, usage: [], actors: [] }
+    }
+])
+operation ListUsage {
+    input := {
+        /// 区間の終わりの時刻（`toAt`）の窓の始め（含む）。
+        @required
+        @httpQuery("from")
+        from: DateTime
+
+        /// 区間の終わりの時刻（`toAt`）の窓の終わり（含まない）。`from` から 31 日まで。
+        @required
+        @httpQuery("to")
+        to: DateTime
+
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+        @httpQuery("label")
+        label: LabelFilters
+
+        /// そのアクターの行。
+        @httpQuery("actorId")
+        actorId: ActorId
+
+        /// 1 頁の数（既定 100）。
+        @httpQuery("maxResults")
+        maxResults: MaxResults
+
+        /// 前の答えの `nextToken`。
+        @httpQuery("nextToken")
+        nextToken: NextToken
+    }
+
+    output := {
+        /// 読み始める前の castlist の時刻。
+        @required
+        asOf: DateTime
+
+        /// 受けた順。
+        @required
+        usage: UsageRows
+
+        /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+        @required
+        actors: UsageActors
+
+        /// 次の頁の印。終わりなら無い。
+        nextToken: NextToken
+    }
+
+    errors: [
+        ValidationException
+        Unavailable
+        InternalError
+    ]
+}
+
+/// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+@range(min: 0)
+long Amount
+
+/// API リクエストの数（1 以上。2.5.0 から）。
+@range(min: 1)
+long ApiRequestCount
+
+/// total input tokens の段の番号: n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上。
+@range(min: 0, max: 40)
+integer UsageBucketIndex
+
+/// total input tokens の段 1 つの、API リクエストの数と額。
+structure UsageBucket {
+    @required
+    bucket: UsageBucketIndex
+
+    /// その段の API リクエストの数（3.0.0 から。前の名は `turns`）。
+    @required
+    apiRequestCount: Amount
+
+    /// その段の額（100 万分の 1 ドル）。
+    @required
+    costMicroUsd: Amount
+}
+
+/// 段の並び（同じ段は 1 度だけ。段は 41 個）。
+@length(min: 1, max: 41)
+list UsageBuckets {
+    member: UsageBucket
+}
+
+/// トークンの使用量の 1 行（欄は UsageFields）。
+structure Usage with [UsageFields] {
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋
+    /// cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・
+    /// `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。
+    /// 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。
+    /// 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    totalInputTokens: Amount
+}
+
+/// トークンの使用量の欄（PutUsage の答えと、ListUsage の行で同じ形。2.4.0 で足した totalInputTokens は、2 つの終わりに別に置く）。
+@mixin
+structure UsageFields {
+    /// 送り手の id。
+    @required
+    id: SenderId
+
+    @required
+    actorId: ActorId
+
+    @required
+    model: Name
+
+    /// subagent の agent type。main の API リクエストなら無い。
+    agent: Text
+
+    @required
+    speed: Text
+
+    @required
+    serviceTier: Text
+
+    /// 区間の初めの API リクエストの時刻（ミリ秒まで）。
+    @required
+    fromAt: DateTime
+
+    /// 区間の終わりの API リクエストの時刻（ミリ秒まで）。
+    @required
+    toAt: DateTime
+
+    /// API リクエストの数（3.0.0 から。前の名は `turns`）。
+    @required
+    apiRequestCount: ApiRequestCount
+
+    @required
+    inputTokens: Amount
+
+    @required
+    outputTokens: Amount
+
+    @required
+    cacheReadTokens: Amount
+
+    @required
+    cacheWrite5mTokens: Amount
+
+    @required
+    cacheWrite1hTokens: Amount
+
+    /// web の検索の回数。
+    @required
+    webSearchRequests: Amount
+
+    /// web の取得の回数。
+    @required
+    webFetchRequests: Amount
+
+    /// 額（100 万分の 1 ドル）。
+    @required
+    costMicroUsd: Amount
+
+    /// `inputTokens` の額（100 万分の 1 ドル）。額の内訳の 5 つは、送られた行にだけ在り、在れば和が `costMicroUsd` と合う。
+    inputCostMicroUsd: Amount
+
+    /// `outputTokens` の額。
+    outputCostMicroUsd: Amount
+
+    /// `cacheReadTokens` の額。
+    cacheReadCostMicroUsd: Amount
+
+    /// `cacheWrite5mTokens` の額。
+    cacheWrite5mCostMicroUsd: Amount
+
+    /// `cacheWrite1hTokens` の額。
+    cacheWrite1hCostMicroUsd: Amount
+
+    /// 区間で最大の total input tokens（3.0.0 から。前の名は `maxContext`）。同じ時の行をまとめる時は、大きい方を取る。
+    @required
+    peakTotalInputTokens: Amount
+
+    /// total input tokens の段ごとの数（`bucket` の順）。
+    @required
+    buckets: UsageBuckets
+
+    @required
+    sentAt: DateTime
+
+    @required
+    receivedAt: DateTime
+
+    @required
+    clockSkew: Boolean
+}
+
+list UsageRows {
+    member: Usage
+}
+
+/// トークンの使用量の行に出てきたアクター（id・名・ラベル）。
+structure UsageActor {
+    @required
+    id: ActorId
+
+    /// `<接頭辞>.<番号>`。
+    @required
+    name: String
+
+    /// ラベル（JSON の鍵の順は決まらない）。
+    @required
+    labels: Labels
+}
+
+list UsageActors {
+    member: UsageActor
+}
+
+/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
 @pattern("^[\\x21-\\x7E]{1,128}$")
 string SenderId
 

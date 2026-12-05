@@ -15,6 +15,9 @@ pub mod get_health;
 /// Types for the `GetLineage` operation.
 pub mod get_lineage;
 
+/// Types for the `GetTimeline` operation.
+pub mod get_timeline;
+
 /// Types for the `ListActorSettings` operation.
 pub mod list_actor_settings;
 
@@ -27,6 +30,9 @@ pub mod list_events;
 /// Types for the `ListSettings` operation.
 pub mod list_settings;
 
+/// Types for the `ListUsage` operation.
+pub mod list_usage;
+
 /// Types for the `PutEvent` operation.
 pub mod put_event;
 
@@ -35,6 +41,9 @@ pub mod put_link;
 
 /// Types for the `PutSetting` operation.
 pub mod put_setting;
+
+/// Types for the `PutUsage` operation.
+pub mod put_usage;
 
 /// Types for the `RegisterActor` operation.
 pub mod register_actor;
