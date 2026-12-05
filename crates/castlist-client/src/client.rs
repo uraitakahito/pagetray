@@ -143,6 +143,8 @@ mod get_health;
 
 mod get_lineage;
 
+mod get_timeline;
+
 mod list_actor_settings;
 
 mod list_actors;
@@ -151,11 +153,15 @@ mod list_events;
 
 mod list_settings;
 
+mod list_usage;
+
 mod put_event;
 
 mod put_link;
 
 mod put_setting;
+
+mod put_usage;
 
 mod register_actor;
 
