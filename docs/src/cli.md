@@ -78,7 +78,7 @@ PAGETRAY_LANG=ja pagetray status
 - **サーバーへの頼みにも言語を付ける**: 決めた言語を、どの頼みにも `Accept-Language` で付ける（`api` の命令も）。置き場の誤りの文（[API の仕様](api.md) の「共通の決まり」の「誤りの文の言語」）が、CLI の言語と揃う。2.0.0 までの CLI は言語を付けないので、2.1.0 からの置き場に向けると、置き場の誤りの文だけが英語になる。
 - **言語で変わらない物**: 終わりの code・`--json` の欄の名・置き場から受けた値。clap が自分で出す字（`Usage:`・`Options:`・`Print help`・引数の誤りの文）は、英語のまま。
 - **補完の script**（`completion`）に入る説明は、script を作った時の言語の help の字。
-- `roster` は、担当の席に `PAGETRAY_LANG=ja` を渡す。
+- `roster` は、担当に `PAGETRAY_LANG=ja` を渡す。
 
 ## 呼び方
 
