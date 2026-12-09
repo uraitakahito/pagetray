@@ -7,7 +7,7 @@
 //! 決め方: 引数の `--lang <ja|en>` → 環境変数 `PAGETRAY_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG` の順に見て、初めの空でない値で決める
 //! （POSIX の決まり: 空でない `LC_ALL` は、後ろをみな上書きする）。`ja_JP.UTF-8`・`ja-JP` は `ja`。`C`・`POSIX`（`C.UTF-8` も）は
 //! 「訳さない」の意味なので英語。どれも無い・`ja`・`en` のどちらでもなければ、既定の英語。GNU の `LANGUAGE` は見ない。
-//! roster は、担当の席に `PAGETRAY_LANG=ja` を渡す（担当は日本語で読む）。
+//! roster は、担当に `PAGETRAY_LANG=ja` を渡す（担当は日本語で読む）。
 //!
 //! `--lang` は、clap で読む前に手で見る（[`from_args`]）。help を作る前に言語が要り、`--help` が付くと clap は読んだ物を返さずに
 //! help を出して終わるため。`--lang` の値の誤り（`ja`・`en` のほか）は、後から clap が断る。
