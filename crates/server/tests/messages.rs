@@ -15,9 +15,9 @@ use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-const AS_A: &str = "actorIssuer=tpm&actorRef=claude.session%3Aa";
-const AS_PM: &str = "actorIssuer=tpm&actorRef=tpm.person%3Apm";
-const NOBODY: &str = "actorIssuer=tpm&actorRef=claude.session%3Anobody";
+const AS_A: &str = "sessionIssuer=tpm&sessionRef=claude.session%3Aa";
+const AS_PM: &str = "sessionIssuer=tpm&sessionRef=tpm.person%3Apm";
+const NOBODY: &str = "sessionIssuer=tpm&sessionRef=claude.session%3Anobody";
 
 /// 要る欄だけの本文（まだ届いていない）。
 fn waiting() -> Value {
@@ -396,7 +396,7 @@ async fn a_delivery_that_arrives_before_the_send_keeps_its_state_and_gets_the_se
     assert_eq!(second["via"], "prompt");
     assert_eq!(second["deliveries"], 2);
     assert_eq!(second["sender"]["ref"], "claude.session:a");
-    assert_eq!(second["sender"]["actor"]["id"], ACTOR_A);
+    assert_eq!(second["sender"]["session"]["id"], ACTOR_A);
     assert_eq!(fake.requests().len(), 1);
     assert_eq!(app.count("senders").await, 1);
     // まだ届いていない数は、順が入れ替わっても増えない。
@@ -1008,6 +1008,7 @@ async fn a_message_from_a_known_sender_keeps_the_first_answer() {
     let sender = json!({
         "issuer": "tpm",
         "ref": "claude.session:a",
+        "session": { "id": ACTOR_A, "name": NAME_A, "kind": "ai" },
         "actor": { "id": ACTOR_A, "name": NAME_A, "kind": "ai" },
         "resolvedAt": AS_OF,
     });
@@ -1057,7 +1058,7 @@ async fn a_message_from_a_known_sender_keeps_the_first_answer() {
     assert_eq!(app.count("senders").await, 2);
 }
 
-/// castlist に登録の無い送り手は 400（`fieldList` の path は `/actorRef`）、聞けなければ 503。どちらも何も残さず、
+/// castlist に登録の無い送り手は 400（`fieldList` の path は `/sessionRef`）、聞けなければ 503。どちらも何も残さず、
 /// 書き足しなら何も替えない。
 #[tokio::test]
 async fn an_unknown_or_unreachable_sender_stores_nothing() {
@@ -1073,7 +1074,7 @@ async fn an_unknown_or_unreachable_sender_stores_nothing() {
             .starts_with("castlist に登録の無い送り手"),
         "{json}"
     );
-    assert_eq!(json["fieldList"][0]["path"], "/actorRef", "{json}");
+    assert_eq!(json["fieldList"][0]["path"], "/sessionRef", "{json}");
     nothing_stored(&app).await;
     // 送った側の書き足しでも、知らない送り手は断る（何も替わらない）。
     place(&app, "p", "m-1", waiting()).await;
@@ -1156,25 +1157,25 @@ async fn actor_params_must_come_together_and_in_shape() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
     for actor in [
-        "actorIssuer=tpm",
-        "actorRef=claude.session%3Aa",
-        "actorIssuer=TPM&actorRef=claude.session%3Aa",
-        "actorIssuer=tpm&actorRef=claude.session",
-        "actorIssuer=tpm&actorRef=",
+        "sessionIssuer=tpm",
+        "sessionRef=claude.session%3Aa",
+        "sessionIssuer=TPM&sessionRef=claude.session%3Aa",
+        "sessionIssuer=tpm&sessionRef=claude.session",
+        "sessionIssuer=tpm&sessionRef=",
     ] {
         let (status, headers, json) = put(&app, "p", "m-1", actor, waiting()).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{actor}: {json}");
         assert_eq!(error_type(&headers), "ValidationException", "{actor}");
     }
-    let (_, _, json) = put(&app, "p", "m-1", "actorIssuer=tpm", waiting()).await;
+    let (_, _, json) = put(&app, "p", "m-1", "sessionIssuer=tpm", waiting()).await;
     assert!(
         json["message"].as_str().unwrap_or("").contains("両方"),
         "{json}"
     );
     // 渡した側の書き込み（castlist に聞かない）でも、組と形は見る。
     for actor in [
-        "actorIssuer=tpm",
-        "actorIssuer=TPM&actorRef=claude.session%3Aa",
+        "sessionIssuer=tpm",
+        "sessionIssuer=TPM&sessionRef=claude.session%3Aa",
     ] {
         let (status, _, json) = put(
             &app,

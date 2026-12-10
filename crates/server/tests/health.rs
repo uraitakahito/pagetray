@@ -13,7 +13,7 @@ async fn health_says_ok_with_the_version() {
     let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(
         json,
-        serde_json::json!({ "status": "ok", "version": env!("CARGO_PKG_VERSION") })
+        serde_json::json!({ "status": "ok", "version": env!("CARGO_PKG_VERSION"), "legacySenderQueries": 0 })
     );
 }
 

@@ -94,6 +94,8 @@ where
         let pairs = ::form_urlencoded::parse(query_string.as_bytes());
         let mut actor_issuer_seen = false;
         let mut actor_ref_seen = false;
+        let mut session_issuer_seen = false;
+        let mut session_ref_seen = false;
         for (k, v) in pairs {
             if !actor_issuer_seen && k == "actorIssuer" {
                 input = input.set_actor_issuer(
@@ -106,6 +108,18 @@ where
                     crate::protocol_serde::shape_put_message_input::de_actor_ref(&v)?,
                 );
                 actor_ref_seen = true;
+            }
+            if !session_issuer_seen && k == "sessionIssuer" {
+                input = input.set_session_issuer(
+                    crate::protocol_serde::shape_put_message_input::de_session_issuer(&v)?,
+                );
+                session_issuer_seen = true;
+            }
+            if !session_ref_seen && k == "sessionRef" {
+                input = input.set_session_ref(
+                    crate::protocol_serde::shape_put_message_input::de_session_ref(&v)?,
+                );
+                session_ref_seen = true;
             }
         }
         input.build()?

@@ -20,5 +20,11 @@ pub fn ser_sender(
             .key("resolvedAt")
             .date_time(var_3, ::aws_smithy_types::date_time::Format::DateTime)?;
     }
+    if let Some(var_4) = &input.session {
+        #[allow(unused_mut)]
+        let mut object_5 = object.key("session").start_object();
+        crate::protocol_serde::shape_actor_summary::ser_actor_summary(&mut object_5, var_4)?;
+        object_5.finish();
+    }
     Ok(())
 }

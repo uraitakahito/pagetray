@@ -4,6 +4,7 @@ use crate::castlist::Castlist;
 use crate::db::NewSender;
 use crate::errors::PutFailure;
 use crate::i18n::{text, text_with};
+use crate::legacy::{self, Legacy, SenderQuery};
 
 /// URL の 1 段になる字（project・key・メッセージの id）。形（英数字と `.` `_` `-`）は定義が見るので、ここでは `.` と `..` だけを
 /// 断る。
@@ -11,33 +12,38 @@ pub(crate) fn is_dot(s: &str) -> bool {
     s == "." || s == ".."
 }
 
-/// project・key と付随する id の組の、定義の形では言えない決まりを見る。合えば送り手の付随する id（出した物と参照）、
-/// 合わなければ、その訳。付随する id の形（`Issuer`・`ActorRef`）は、定義が見てある。
+/// project・key と付随する id の組の、定義の形では言えない決まりを見る。合えば送り手の付随する id（出した物・参照・
+/// 要求が使った名）、合わなければ、その訳。付随する id の形（`Issuer`・`ActorRef`）は、定義が見てある。新旧の名は
+/// [`legacy::pair`]。
 pub(crate) fn check(
+    operation: &str,
+    legacy: &Legacy,
     project: &str,
     key: Option<&str>,
+    session: (Option<&String>, Option<&String>),
     actor: (Option<&String>, Option<&String>),
-) -> Result<Option<(String, String)>, String> {
+) -> Result<Option<SenderQuery>, String> {
     if is_dot(project) || project == "api" {
         return Err(text("project-reserved"));
     }
     if key.is_some_and(is_dot) {
         return Err(text("key-dots"));
     }
-    match actor {
-        (None, None) => Ok(None),
-        (Some(issuer), Some(actor_ref)) => Ok(Some((issuer.clone(), actor_ref.clone()))),
-        _ => Err(text("actor-pair")),
-    }
+    legacy::pair(operation, legacy, session, actor)
 }
 
 /// 付随する id があれば、足す送り手の行を作る。castlist があれば聞いて答えを入れ（無ければ付随する id だけ）、
 /// castlist に登録の無い送り手は 400、聞けなければ 503。書く取引を始める前に呼ぶ（待つ間、書く接続を握らない）。
 pub(crate) async fn ask(
     castlist: Option<&Castlist>,
-    actor: Option<(String, String)>,
+    query: Option<SenderQuery>,
 ) -> Result<Option<NewSender>, PutFailure> {
-    let Some((issuer, actor_ref)) = actor else {
+    let Some(SenderQuery {
+        issuer,
+        r#ref: actor_ref,
+        name,
+    }) = query
+    else {
         return Ok(None);
     };
     let answer = match castlist {
@@ -46,10 +52,10 @@ pub(crate) async fn ask(
             Ok(Some(answer)) => Some(answer),
             Ok(None) => {
                 // roster が、この文の日本語の字の頭で見分けている（locales/ja/main.ftl の注）。
-                return Err(PutFailure::UnknownSender(text_with(
-                    "sender-unregistered",
-                    &[("ref", &actor_ref)],
-                )));
+                return Err(PutFailure::UnknownSender(
+                    text_with("sender-unregistered", &[("ref", &actor_ref)]),
+                    name,
+                ));
             }
             Err(why) => {
                 // 記録には決まった字（頼みの言語で揺れない）、答えには頼みの言語の文。

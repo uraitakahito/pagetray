@@ -212,9 +212,9 @@ async fn 引数を断る文も_頼みの言語で返す() {
         ),
         // 付随する id の片方だけ。
         (
-            put("p", "actorIssuer=tpm"),
-            "Give both actorIssuer and actorRef (the sender), or neither",
-            "actorIssuer と actorRef（送り手）は、両方書くか、両方書かない",
+            put("p", "sessionIssuer=tpm"),
+            "Give both sessionIssuer and sessionRef (the sender), or neither (the same for the old names actorIssuer and actorRef)",
+            "sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない（古い名 actorIssuer と actorRef も同じ）",
         ),
     ] {
         let (parts, body) = request.into_parts();
@@ -275,7 +275,7 @@ async fn 頁の印を断る文も_頼みの言語で返す() {
 
 /// castlist の知らない送り手で、メッセージの記録を置く要求。
 fn from_nobody() -> Request<Body> {
-    put("p", "actorIssuer=tpm&actorRef=claude.session%3Anobody")
+    put("p", "sessionIssuer=tpm&sessionRef=claude.session%3Anobody")
 }
 
 #[tokio::test]

@@ -48,7 +48,7 @@ pagetray backup -o ~/pagetray-$(date +%Y%m%d-%H%M).db
 - `--input` があれば `POST`（無ければ `GET`）。メッセージの記録を置くのは `PUT` なので、`-X PUT` を付ける。
 - 本文の種類は `--content-type`（既定 `application/json`）。header にできない値（改行など）は code 2。
 - 断られれば、本文を出して code 1（`置き場が 400 ValidationException を返した` など）。知らない道（404 `UnknownOperationException`）も、打ち間違いが多いので code 4 にせず、ほかの断りと同じく code 1（code 4 にするのは、生成した操作と、CLI が自分で組む手の道だけ。下の「終わりの code」）。
-- 送り手は、命令からは書かない。`api` で `actorIssuer`・`actorRef` を書くと、castlist に登録の無い送り手なら 400 `ValidationException`（`fieldList` に `/actorRef`）で code 1。
+- 送り手は、命令からは書かない。`api` で `sessionIssuer`・`sessionRef` を書くと、castlist に登録の無い送り手なら 400 `ValidationException`（`fieldList` に `/sessionRef`。古い名 `actorIssuer`・`actorRef` で書いたら `/actorRef`）で code 1。出力の送り手は `session` と、古い名 `actor` の両方（4.0.0 で `actor` を落とす）。
 - **`PAGETRAY_NO_DELETE`**: この環境変数が付いていると（空と `0` のほか）、`api` の `DELETE` は、何もせずに code 1 で止まる。置き場は、だれが消してよいかを見ない。消してよい人を呼ぶ側が決める時に、これを使う（`roster` は、担当を起こす時に付ける）。3.0.0 の置き場に消す操作は無いが、消す道を呼ばせない決まりとして残す。
 
 ## 設定

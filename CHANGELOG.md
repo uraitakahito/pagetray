@@ -2,6 +2,17 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 3.1.0
+
+API の版: 無い（3.0.0 に、引数と答えの欄を足し、古い名に `@deprecated` を付けた。前からある引数・欄は替えず、今までの呼び手はそのまま動く。定義の release の tag との `smithy diff`（`ci/gen.sh --diff`）は、壊す変わり無しで通る）。
+
+- **送り手の名を「アクター」から「セッション」に替える（新旧を並べる）**: castlist 4.1.0 の名に合わせた（t-2gjz。artifact-shelf 1.1.0 と同じ決まり）。古い名は 4.0.0 で断る（[API](docs/src/api.md) の「送り手の古い名」）。
+  - `PutMessage` の引数 `sessionIssuer`・`sessionRef` を足した。古い名 `actorIssuer`・`actorRef` も受ける。両方書いて値が違う・組が名をまたぐ（`sessionIssuer` と `actorRef` など）は 400 `ValidationException`。castlist に登録の無い送り手の 400 の `fieldList` は、要求が使った名（`/sessionRef` か `/actorRef`）。
+  - 答えの `sender.session` を足した。古い名 `sender.actor` にも同じ物を載せる。一覧（`ListMessages`）の行と、新着の知らせ（SSE）の送り手も同じ。
+  - 古い名で来た要求は、`logs/server.log` に `legacy-sender-query` の warn の行（`operation=PutMessage issuer=…`。ref の値は書かない）を書き、`/healthz` の新しい欄 `legacySenderQueries`（起きてからの数）を 1 足す。
+  - DB の列の名（`actor_*`）は替えない（4.0.0 で替える）。
+- docs・用語集・英語の訳の「アクター」を「セッション」にした。
+
 ## 3.0.0
 
 API の版: 無い。**壊す変わり**: ページと file の 11 の操作を定義（`model/model/pagetray.smithy`）から外した（`ci/gen.sh --diff` の smithy diff は、service から操作を外すことを壊す変わりとして数えず、v2.1.1 と比べて「壊す形に変わっていない」で通る。壊す変わりなのは、呼ぶ側から見て道が無くなるから）。メッセージの記録の 3 つの操作（`PutMessage`・`ListMessages`・`GetMessageFacets`）と `GetHealth` の道・型・欄は、2.1.1 と同じ。

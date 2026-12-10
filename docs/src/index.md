@@ -38,7 +38,7 @@ flowchart LR
 | `GET /api/events` | 置かれるたび・書き足されるたびに 1 件を push（SSE。`event: message-record`） |
 | `GET /api/backup` | DB の写し |
 | `GET /api/logs` | 残した記録 |
-| `GET /healthz` | 生きているかと、サーバーの版（`{"status":"ok","version":"<version>"}`） |
+| `GET /healthz` | 生きているかと、サーバーの版（`{"status":"ok","version":"<version>","legacySenderQueries":<数>}`。数は、送り手の古い名で来た要求の数） |
 
 - **この Mac の中からだけ**: `Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は断る（例外は無い。[API の仕様](api.md) の「守りの層」）。
 - **誤りの文の言語**: 誤りの `message` は、頼みの `Accept-Language` の言語（`ja` か `en`）で返す（2.1.0 から）。言語を付けない頼みには、英語。CLI（`pagetray`）の help と出力は、`--lang` か環境変数 `PAGETRAY_LANG` の言語で出て、無ければ環境の言語、それも無ければ英語（[CLI](cli.md) の「言語」）。

@@ -35,6 +35,9 @@ pub(crate) fn get_health_output_output_correct_errors(
     if builder.version.is_none() {
         builder.version = Some(Default::default())
     }
+    if builder.legacy_sender_queries.is_none() {
+        builder.legacy_sender_queries = Some(Default::default())
+    }
     builder
 }
 

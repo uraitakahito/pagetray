@@ -7,9 +7,11 @@ pub struct PutMessageInput {
     pub project: ::std::option::Option<::std::string::String>,
     /// メッセージの id（呼ぶ側が付ける。project の中で 1 つ）。`.`・`..` は置けない（server が 400）。
     pub id: ::std::option::Option<::std::string::String>,
-    /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+    /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionIssuer を使う", since = "3.1.0")]
     pub actor_issuer: ::std::option::Option<::std::string::String>,
-    /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+    /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionRef を使う", since = "3.1.0")]
     pub actor_ref: ::std::option::Option<::std::string::String>,
     /// Key（課題の名）。`.`・`..` は置けない（server が 400）。
     pub key: ::std::option::Option<::std::string::String>,
@@ -33,6 +35,10 @@ pub struct PutMessageInput {
     pub deliveries: ::std::option::Option<i32>,
     /// 返事の先のメッセージの id。
     pub reply_to: ::std::option::Option<::std::string::String>,
+    /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+    pub session_issuer: ::std::option::Option<::std::string::String>,
+    /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+    pub session_ref: ::std::option::Option<::std::string::String>,
 }
 impl PutMessageInput {
     /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -43,11 +49,13 @@ impl PutMessageInput {
     pub fn id(&self) -> ::std::option::Option<&str> {
         self.id.as_deref()
     }
-    /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+    /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionIssuer を使う", since = "3.1.0")]
     pub fn actor_issuer(&self) -> ::std::option::Option<&str> {
         self.actor_issuer.as_deref()
     }
-    /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+    /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionRef を使う", since = "3.1.0")]
     pub fn actor_ref(&self) -> ::std::option::Option<&str> {
         self.actor_ref.as_deref()
     }
@@ -95,6 +103,14 @@ impl PutMessageInput {
     pub fn reply_to(&self) -> ::std::option::Option<&str> {
         self.reply_to.as_deref()
     }
+    /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+    pub fn session_issuer(&self) -> ::std::option::Option<&str> {
+        self.session_issuer.as_deref()
+    }
+    /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+    pub fn session_ref(&self) -> ::std::option::Option<&str> {
+        self.session_ref.as_deref()
+    }
 }
 impl PutMessageInput {
     /// Creates a new builder-style object to manufacture [`PutMessageInput`](crate::operation::put_message::PutMessageInput).
@@ -124,6 +140,8 @@ pub struct PutMessageInputBuilder {
     pub(crate) via: ::std::option::Option<::std::string::String>,
     pub(crate) deliveries: ::std::option::Option<i32>,
     pub(crate) reply_to: ::std::option::Option<::std::string::String>,
+    pub(crate) session_issuer: ::std::option::Option<::std::string::String>,
+    pub(crate) session_ref: ::std::option::Option<::std::string::String>,
 }
 impl PutMessageInputBuilder {
     /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -156,31 +174,37 @@ impl PutMessageInputBuilder {
     pub fn get_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.id
     }
-    /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+    /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionIssuer を使う", since = "3.1.0")]
     pub fn actor_issuer(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.actor_issuer = ::std::option::Option::Some(input.into());
         self
     }
-    /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+    /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionIssuer を使う", since = "3.1.0")]
     pub fn set_actor_issuer(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.actor_issuer = input;
         self
     }
-    /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+    /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionIssuer を使う", since = "3.1.0")]
     pub fn get_actor_issuer(&self) -> &::std::option::Option<::std::string::String> {
         &self.actor_issuer
     }
-    /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+    /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionRef を使う", since = "3.1.0")]
     pub fn actor_ref(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.actor_ref = ::std::option::Option::Some(input.into());
         self
     }
-    /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+    /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionRef を使う", since = "3.1.0")]
     pub fn set_actor_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.actor_ref = input;
         self
     }
-    /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+    /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionRef を使う", since = "3.1.0")]
     pub fn get_actor_ref(&self) -> &::std::option::Option<::std::string::String> {
         &self.actor_ref
     }
@@ -350,6 +374,40 @@ impl PutMessageInputBuilder {
     pub fn get_reply_to(&self) -> &::std::option::Option<::std::string::String> {
         &self.reply_to
     }
+    /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+    pub fn session_issuer(
+        mut self,
+        input: impl ::std::convert::Into<::std::string::String>,
+    ) -> Self {
+        self.session_issuer = ::std::option::Option::Some(input.into());
+        self
+    }
+    /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+    pub fn set_session_issuer(
+        mut self,
+        input: ::std::option::Option<::std::string::String>,
+    ) -> Self {
+        self.session_issuer = input;
+        self
+    }
+    /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+    pub fn get_session_issuer(&self) -> &::std::option::Option<::std::string::String> {
+        &self.session_issuer
+    }
+    /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+    pub fn session_ref(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
+        self.session_ref = ::std::option::Option::Some(input.into());
+        self
+    }
+    /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+    pub fn set_session_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+        self.session_ref = input;
+        self
+    }
+    /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+    pub fn get_session_ref(&self) -> &::std::option::Option<::std::string::String> {
+        &self.session_ref
+    }
     /// Consumes the builder and constructs a [`PutMessageInput`](crate::operation::put_message::PutMessageInput).
     pub fn build(
         self,
@@ -373,6 +431,8 @@ impl PutMessageInputBuilder {
             via: self.via,
             deliveries: self.deliveries,
             reply_to: self.reply_to,
+            session_issuer: self.session_issuer,
+            session_ref: self.session_ref,
         })
     }
 }

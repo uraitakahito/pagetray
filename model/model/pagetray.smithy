@@ -58,9 +58,9 @@ service Pagetray {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"status":"ok","version":"1.0.0"}"""
+            {"status":"ok","version":"1.0.0","legacySenderQueries":0}"""
         bodyMediaType: "application/json"
-        params: { status: "ok", version: "1.0.0" }
+        params: { status: "ok", version: "1.0.0", legacySenderQueries: 0 }
     }
 ])
 operation GetHealth {
@@ -74,6 +74,10 @@ operation GetHealth {
         /// pagetray の版。
         @required
         version: String
+
+        /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+        @required
+        legacySenderQueries: Long = 0
     }
 }
 
@@ -87,7 +91,7 @@ operation GetHealth {
 /// - `key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo` は、初めに置いた値を保つ（違う値が来ても変えず、
 ///   誤りにもしない）。形は、書き足す時も見る。
 /// - 送り手として残すのは、「送った側」の書き込み（`state` が `waiting` か `carried`）の物だけ。その書き込みに付随する id
-///   （`actorIssuer`・`actorRef`）があれば、castlist に聞き（書く前に。1 秒・送り直さない）、登録の無い送り手は 400、聞けなければ 503
+///   （`sessionIssuer`・`sessionRef`。古い名 `actorIssuer`・`actorRef` も 4.0.0 まで受ける）があれば、castlist に聞き（書く前に。1 秒・送り直さない）、登録の無い送り手は 400、聞けなければ 503
 ///   （どちらも何も替えない）。記録の送り手がまだ空なら入れ、もう入っていれば替えない。ほかの `state` の書き込みは、
 ///   付随する id が付いていても castlist に聞かず、送り手として残さない（組と形は見る。片方だけは 400）。
 /// - 時刻（`sentAt`・`deliveredAt`）は UTC・ミリ秒まで（細かい時刻は 400）。
@@ -121,8 +125,32 @@ operation GetHealth {
         }
     }
     {
-        id: "PagetrayPutMessageSenderRequest"
+        id: "PagetrayPutMessageSessionRequest"
         documentation: "送り手の付随する id は引数。本文は要る欄だけでもよい"
+        protocol: restJson1
+        method: "PUT"
+        uri: "/api/projects/ai/messages/m-1"
+        queryParams: ["sessionIssuer=tpm", "sessionRef=claude.session%3As-1"]
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"heading":"request","from":"t-1.swe.1","to":"tpm","text":"本文","sentAt":"2026-11-24T00:00:00Z","state":"waiting"}"""
+        bodyMediaType: "application/json"
+        params: {
+            project: "ai"
+            id: "m-1"
+            sessionIssuer: "tpm"
+            sessionRef: "claude.session:s-1"
+            heading: "request"
+            from: "t-1.swe.1"
+            to: "tpm"
+            text: "本文"
+            sentAt: 1795478400
+            state: "waiting"
+        }
+    }
+    {
+        id: "PagetrayPutMessageSenderRequest"
+        documentation: "古い名（actorIssuer・actorRef。4.0.0 で断る）も受ける"
         protocol: restJson1
         method: "PUT"
         uri: "/api/projects/ai/messages/m-1"
@@ -211,11 +239,13 @@ operation PutMessage {
         @httpLabel
         id: MessageId
 
-        /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+        /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        @deprecated(message: "sessionIssuer を使う", since: "3.1.0")
         @httpQuery("actorIssuer")
         actorIssuer: Issuer
 
-        /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+        /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        @deprecated(message: "sessionRef を使う", since: "3.1.0")
         @httpQuery("actorRef")
         actorRef: ActorRef
 
@@ -257,6 +287,14 @@ operation PutMessage {
 
         /// 返事の先のメッセージの id。
         replyTo: MessageId
+
+        /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+        @httpQuery("sessionIssuer")
+        sessionIssuer: Issuer
+
+        /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+        @httpQuery("sessionRef")
+        sessionRef: ActorRef
     }
 
     output := with [MessageFields] {
@@ -509,11 +547,15 @@ structure Sender {
     @required
     ref: ActorRef
 
-    /// castlist が答えたアクター。castlist の無い pagetray が置いた物には無い。
+    /// 古い名（`session` と同じ物。4.0.0 で落とす）。
+    @deprecated(message: "session を使う", since: "3.1.0")
     actor: ActorSummary
 
-    /// castlist が答えた時刻（答えの `asOf`）。`actor` と一緒にだけある。
+    /// castlist が答えた時刻（答えの `asOf`）。`session` と一緒にだけある。
     resolvedAt: DateTime
+
+    /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
+    session: ActorSummary
 }
 
 /// メッセージの記録の欄。

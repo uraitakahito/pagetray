@@ -157,7 +157,7 @@ fn 処理の中の_warn_の行は記録の_file_と_stdout_に出る() {
     let url = closed_url();
     let mut server = Server::start_with(&db, &[("PAGETRAY_CASTLIST_URL", url.as_str())]);
     let answer = server.put(
-        "/api/projects/p/messages/m-1?actorIssuer=tpm&actorRef=claude.session%3Aa",
+        "/api/projects/p/messages/m-1?sessionIssuer=tpm&sessionRef=claude.session%3Aa",
         "application/json",
         br#"{"heading":"request","from":"a","to":"b","text":"x","sentAt":"2026-11-24T00:00:00Z","state":"waiting"}"#,
     );

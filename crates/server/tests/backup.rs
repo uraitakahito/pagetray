@@ -49,8 +49,12 @@ async fn open_copy(bytes: &[u8]) -> (SqlitePool, std::path::PathBuf) {
 #[tokio::test]
 async fn backup_is_a_whole_sqlite_file_with_the_messages_and_their_senders() {
     let app = App::start().await;
-    app.place_message("p", "m-1", "actorIssuer=tpm&actorRef=claude.session%3Aa")
-        .await;
+    app.place_message(
+        "p",
+        "m-1",
+        "sessionIssuer=tpm&sessionRef=claude.session%3Aa",
+    )
+    .await;
     app.place_message("p", "m-2", "").await;
 
     let (status, headers, bytes) = app.send(get("/api/backup")).await;

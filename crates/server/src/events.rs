@@ -100,14 +100,13 @@ fn sender_json(sender: &Sender) -> Result<Value, String> {
         ("issuer", json!(sender.issuer)),
         ("ref", json!(sender.r#ref)),
     ]);
-    put(
-        &mut object,
-        "actor",
-        sender
-            .actor
-            .as_ref()
-            .map(|a| json!({ "id": a.id, "name": a.name, "kind": a.kind })),
-    );
+    let session = sender
+        .session
+        .as_ref()
+        .map(|a| json!({ "id": a.id, "name": a.name, "kind": a.kind }));
+    // 古い名 `actor` にも同じ物を載せる（4.0.0 で落とす）。
+    put(&mut object, "actor", session.clone());
+    put(&mut object, "session", session);
     put(
         &mut object,
         "resolvedAt",
