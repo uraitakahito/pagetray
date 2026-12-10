@@ -71,8 +71,23 @@ jobs:
       - name: 本を作る（日本語・英語・検索の索引）
         run: ci/docs-build.sh
       - name: 英語の訳（docs/po/en.po）が原文と合っているか
+        # gettext は runner の image に無いので apt で入れる。update が W: も出さず 0 で終わったのに、
+        # install が「Package 'gettext' has no installation candidate」で落ち、流し直すと通ったことがある（台帳 #1282）。
+        # 元は分からない（名は知っていて入れられる版が無い索引。選ばれた mirror の索引が揃っていなかった、などが考えられる）。
+        # だから install の成否で、索引の取り直しから 3 度まで打ち直す。update に --error-on=any は付けない
+        # （ubuntu の外の source（packages.microsoft.com）の落ちでも段が落ちる。この落ち方では update は落ちを報じていない）。
+        # update は -qq にせず、打ち直す前に手がかり（gettext の候補・索引の file）を出して、次に落ちた時の訳を log に残す。
         run: |
-          command -v msgcmp >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq gettext; }
+          if ! command -v msgcmp >/dev/null; then
+            for i in 1 2 3; do
+              sudo apt-get update -q && sudo apt-get install -y -qq gettext && break
+              apt-cache policy gettext || true
+              ls -l /var/lib/apt/lists/ || true
+              [ "$i" -lt 3 ] || exit 1
+              echo "::warning::gettext を入れられなかった（${i} 度目）。索引を取り直す"
+              sleep $((i * 15))
+            done
+          fi
           ci/docs-po.sh --check
       # 作った本を、本物の browser（Chromium）で見る: 検索の枠・言葉の切り替え・図（e2e/docs-tests）。
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
