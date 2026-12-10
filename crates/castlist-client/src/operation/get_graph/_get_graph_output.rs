@@ -5,7 +5,7 @@
 pub struct GetGraphOutput {
     /// 読み始める前の castlist の時刻。
     pub as_of: ::aws_smithy_types::DateTime,
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。
     pub nodes: ::std::vec::Vec<crate::types::GraphNode>,
     /// 組に触れる線の全部（受けた順）。
     pub edges: ::std::vec::Vec<crate::types::Link>,
@@ -15,7 +15,7 @@ impl GetGraphOutput {
     pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
         &self.as_of
     }
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。
     pub fn nodes(&self) -> &[crate::types::GraphNode] {
         use std::ops::Deref;
         self.nodes.deref()
@@ -63,14 +63,14 @@ impl GetGraphOutputBuilder {
     ///
     /// To override the contents of this collection use [`set_nodes`](Self::set_nodes).
     ///
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。
     pub fn nodes(mut self, input: crate::types::GraphNode) -> Self {
         let mut v = self.nodes.unwrap_or_default();
         v.push(input);
         self.nodes = ::std::option::Option::Some(v);
         self
     }
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。
     pub fn set_nodes(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<crate::types::GraphNode>>,
@@ -78,7 +78,7 @@ impl GetGraphOutputBuilder {
         self.nodes = input;
         self
     }
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。
     pub fn get_nodes(&self) -> &::std::option::Option<::std::vec::Vec<crate::types::GraphNode>> {
         &self.nodes
     }

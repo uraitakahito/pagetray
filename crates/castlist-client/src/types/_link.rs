@@ -4,13 +4,13 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct Link {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub from: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub to: ::std::string::String,
     /// 時刻（RFC 3339）。
     pub sent_at: ::aws_smithy_types::DateTime,
@@ -20,7 +20,7 @@ pub struct Link {
     pub clock_skew: bool,
 }
 impl Link {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -30,12 +30,12 @@ impl Link {
         use std::ops::Deref;
         self.r#type.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn from(&self) -> &str {
         use std::ops::Deref;
         self.from.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn to(&self) -> &str {
         use std::ops::Deref;
         self.to.deref()
@@ -75,18 +75,18 @@ pub struct LinkBuilder {
     pub(crate) clock_skew: ::std::option::Option<bool>,
 }
 impl LinkBuilder {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     /// This field is required.
     pub fn id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.id = ::std::option::Option::Some(input.into());
         self
     }
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn set_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.id = input;
         self
     }
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn get_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.id
     }
@@ -105,33 +105,33 @@ impl LinkBuilder {
     pub fn get_type(&self) -> &::std::option::Option<::std::string::String> {
         &self.r#type
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     /// This field is required.
     pub fn from(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.from = ::std::option::Option::Some(input.into());
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn set_from(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.from = input;
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn get_from(&self) -> &::std::option::Option<::std::string::String> {
         &self.from
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     /// This field is required.
     pub fn to(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.to = ::std::option::Option::Some(input.into());
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn set_to(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.to = input;
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn get_to(&self) -> &::std::option::Option<::std::string::String> {
         &self.to
     }

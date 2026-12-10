@@ -22,7 +22,8 @@ impl crate::operation::get_actor::builders::GetActorInputBuilder {
 }
 /// Fluent builder constructing a request to `GetActor`.
 ///
-/// 1 つのアクターの全部（ラベル・付随する id・出来事・model と effort・線・今の状態）。1 つの読む transaction の中で、揃った写しを読む。 ラベルは map（JSON の鍵の順は決まらない。並べる時は client の側で）、ほかの並びは受けた順（seq）。`currentBindings` は種類ごとの最新を種類の順に、`currentSettings` は最新の 1 つ（無ければ無い）。
+/// 1 つのセッションの全部（ラベル・付随する id・出来事・model と effort・線・今の状態）。1 つの読む transaction の中で、揃った写しを読む。 ラベルは map（JSON の鍵の順は決まらない。並べる時は client の側で）、ほかの並びは受けた順（seq）。`currentBindings` は種類ごとの最新を種類の順に、`currentSettings` は最新の 1 つ（無ければ無い）。
+#[deprecated(note = "GetSession を使う。5.0.0 で消す", since = "4.1.0")]
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct GetActorFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -114,17 +115,17 @@ impl GetActorFluentBuilder {
         self.config_override = config_override;
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.actor_id(input.into());
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_actor_id(input);
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_actor_id()
     }

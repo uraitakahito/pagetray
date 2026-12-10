@@ -429,6 +429,9 @@ mod put_event_test {
             .set_actor_id(::std::option::Option::Some(
                 "019abcde-0000-7000-8000-000000000001".to_owned(),
             ))
+            .set_session_id(::std::option::Option::Some(
+                "019abcde-0000-7000-8000-000000000001".to_owned(),
+            ))
             .set_type(::std::option::Option::Some("closed".to_owned()))
             .set_detail(::std::option::Option::Some({
                 let json_bytes = br#"{
@@ -453,7 +456,7 @@ mod put_event_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(201)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"e-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"closed\",\"detail\":{\"inferred\":true,\"reason\":\"workspace_gone\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"e-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"closed\",\"detail\":{\"inferred\":true,\"reason\":\"workspace_gone\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;
@@ -521,6 +524,11 @@ mod put_event_test {
             expected_output.status,
             "Unexpected value for `status`"
         );
+        ::pretty_assertions::assert_eq!(
+            parsed.session_id,
+            expected_output.session_id,
+            "Unexpected value for `session_id`"
+        );
     }
 
     /// 同じ id で同じ本文なら 200 で、前の行を返す
@@ -531,6 +539,9 @@ mod put_event_test {
         let expected_output = crate::operation::put_event::PutEventOutput::builder()
             .set_id(::std::option::Option::Some("e-2".to_owned()))
             .set_actor_id(::std::option::Option::Some(
+                "019abcde-0000-7000-8000-000000000001".to_owned(),
+            ))
+            .set_session_id(::std::option::Option::Some(
                 "019abcde-0000-7000-8000-000000000001".to_owned(),
             ))
             .set_type(::std::option::Option::Some("entered".to_owned()))
@@ -554,7 +565,7 @@ mod put_event_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"e-2\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"entered\",\"detail\":{},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"e-2\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"entered\",\"detail\":{},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;
@@ -621,6 +632,11 @@ mod put_event_test {
             parsed.status,
             expected_output.status,
             "Unexpected value for `status`"
+        );
+        ::pretty_assertions::assert_eq!(
+            parsed.session_id,
+            expected_output.session_id,
+            "Unexpected value for `session_id`"
         );
     }
 }

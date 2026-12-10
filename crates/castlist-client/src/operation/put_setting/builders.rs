@@ -22,7 +22,7 @@ impl crate::operation::put_setting::builders::PutSettingInputBuilder {
 }
 /// Fluent builder constructing a request to `PutSetting`.
 ///
-/// model と effort を足す。id は送り手が決める。同じ id の扱いは PutEvent と同じ（同じ本文は 200・違えば 409・`by` を引くより先に見る）。 新しい id でも、そのアクターの最新（受けた順で。`source` は比べない）と model と effort が同じなら、足さずに最新の行を 200 で返す （その時の id は残らない。なので同じ id を後で送り直すと、その時の最新と比べ直し、間に別の設定が入っていれば新しい行として足す）。 知らない model と effort の名は、初めて来た時に一覧に足す。
+/// model と effort を足す。id は送り手が決める。同じ id の扱いは PutEvent と同じ（同じ本文は 200・違えば 409・`by` を引くより先に見る）。 新しい id でも、そのセッションの最新（受けた順で。`source` は比べない）と model と effort が同じなら、足さずに最新の行を 200 で返す （その時の id は残らない。なので同じ id を後で送り直すと、その時の最新と比べ直し、間に別の設定が入っていれば新しい行として足す）。 知らない model と effort の名は、初めて来た時に一覧に足す。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct PutSettingFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -142,17 +142,17 @@ impl PutSettingFluentBuilder {
     pub fn get_issuer(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_issuer()
     }
-    /// model と effort のアクター（鍵の付随する id）。
+    /// model と effort のセッション（鍵の付随する id）。
     pub fn by(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.by(input.into());
         self
     }
-    /// model と effort のアクター（鍵の付随する id）。
+    /// model と effort のセッション（鍵の付随する id）。
     pub fn set_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_by(input);
         self
     }
-    /// model と effort のアクター（鍵の付随する id）。
+    /// model と effort のセッション（鍵の付随する id）。
     pub fn get_by(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_by()
     }

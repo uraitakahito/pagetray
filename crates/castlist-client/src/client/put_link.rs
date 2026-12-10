@@ -6,14 +6,14 @@ impl super::Client {
     ///   - [`link_id(impl Into<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::link_id) / [`set_link_id(Option<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::set_link_id):<br>required: **true**<br>送り手の決める id。<br>
     ///   - [`issuer(impl Into<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::issuer) / [`set_issuer(Option<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::set_issuer):<br>required: **true**<br>出し手。`from` と `to` は出し手の中で引く。<br>
     ///   - [`r#type(impl Into<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::type) / [`set_type(Option<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::set_type):<br>required: **true**<br>線の種類: 起こした（`launched`）・後を継いだ（`continued`）。<br>
-    ///   - [`from(impl Into<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::from) / [`set_from(Option<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::set_from):<br>required: **true**<br>起こした・前のアクター（鍵の付随する id）。<br>
-    ///   - [`to(impl Into<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::to) / [`set_to(Option<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::set_to):<br>required: **true**<br>起こされた・後を継いだアクター（鍵の付随する id）。<br>
+    ///   - [`from(impl Into<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::from) / [`set_from(Option<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::set_from):<br>required: **true**<br>起こした・前のセッション（鍵の付随する id）。<br>
+    ///   - [`to(impl Into<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::to) / [`set_to(Option<String>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::set_to):<br>required: **true**<br>起こされた・後を継いだセッション（鍵の付随する id）。<br>
     ///   - [`sent_at(DateTime)`](crate::operation::put_link::builders::PutLinkFluentBuilder::sent_at) / [`set_sent_at(Option<DateTime>)`](crate::operation::put_link::builders::PutLinkFluentBuilder::set_sent_at):<br>required: **true**<br>送り手の時刻。<br>
     /// - On success, responds with [`PutLinkOutput`](crate::operation::put_link::PutLinkOutput) with field(s):
-    ///   - [`id(String)`](crate::operation::put_link::PutLinkOutput::id): 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    ///   - [`id(String)`](crate::operation::put_link::PutLinkOutput::id): 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     ///   - [`r#type(String)`](crate::operation::put_link::PutLinkOutput::type): 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
-    ///   - [`from(String)`](crate::operation::put_link::PutLinkOutput::from): アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    ///   - [`to(String)`](crate::operation::put_link::PutLinkOutput::to): アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    ///   - [`from(String)`](crate::operation::put_link::PutLinkOutput::from): セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    ///   - [`to(String)`](crate::operation::put_link::PutLinkOutput::to): セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     ///   - [`sent_at(DateTime)`](crate::operation::put_link::PutLinkOutput::sent_at): 時刻（RFC 3339）。
     ///   - [`received_at(DateTime)`](crate::operation::put_link::PutLinkOutput::received_at): 時刻（RFC 3339）。
     ///   - [`clock_skew(bool)`](crate::operation::put_link::PutLinkOutput::clock_skew): (undocumented)

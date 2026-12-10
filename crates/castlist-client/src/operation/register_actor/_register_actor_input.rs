@@ -5,7 +5,7 @@
 pub struct RegisterActorInput {
     /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
     pub issuer: ::std::option::Option<::std::string::String>,
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::option::Option<::std::string::String>,
     /// 名の接頭辞（名は `&lt;接頭辞&gt;.&lt;番号&gt;`）。
     pub name_prefix: ::std::option::Option<::std::string::String>,
@@ -13,7 +13,7 @@ pub struct RegisterActorInput {
     pub labels: ::std::option::Option<
         ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     >,
-    /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
     pub bindings: ::std::option::Option<::std::vec::Vec<crate::types::Binding>>,
     /// 送り手の時刻。
     pub sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -25,7 +25,7 @@ impl RegisterActorInput {
     pub fn issuer(&self) -> ::std::option::Option<&str> {
         self.issuer.as_deref()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(&self) -> ::std::option::Option<&str> {
         self.kind.as_deref()
     }
@@ -41,7 +41,7 @@ impl RegisterActorInput {
     > {
         self.labels.as_ref()
     }
-    /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
     ///
     /// If no value was sent for this field, a default will be set. If you want to determine if no value was sent, use `.bindings.is_none()`.
     pub fn bindings(&self) -> &[crate::types::Binding] {
@@ -95,18 +95,18 @@ impl RegisterActorInputBuilder {
     pub fn get_issuer(&self) -> &::std::option::Option<::std::string::String> {
         &self.issuer
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     /// This field is required.
     pub fn kind(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.kind = ::std::option::Option::Some(input.into());
         self
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn set_kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.kind = input;
         self
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn get_kind(&self) -> &::std::option::Option<::std::string::String> {
         &self.kind
     }
@@ -162,14 +162,14 @@ impl RegisterActorInputBuilder {
     ///
     /// To override the contents of this collection use [`set_bindings`](Self::set_bindings).
     ///
-    /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
     pub fn bindings(mut self, input: crate::types::Binding) -> Self {
         let mut v = self.bindings.unwrap_or_default();
         v.push(input);
         self.bindings = ::std::option::Option::Some(v);
         self
     }
-    /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
     pub fn set_bindings(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<crate::types::Binding>>,
@@ -177,7 +177,7 @@ impl RegisterActorInputBuilder {
         self.bindings = input;
         self
     }
-    /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
     pub fn get_bindings(&self) -> &::std::option::Option<::std::vec::Vec<crate::types::Binding>> {
         &self.bindings
     }

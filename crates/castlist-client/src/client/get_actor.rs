@@ -3,11 +3,11 @@ impl super::Client {
     /// Constructs a fluent builder for the [`GetActor`](crate::operation::get_actor::builders::GetActorFluentBuilder) operation.
     ///
     /// - The fluent builder is configurable:
-    ///   - [`actor_id(impl Into<String>)`](crate::operation::get_actor::builders::GetActorFluentBuilder::actor_id) / [`set_actor_id(Option<String>)`](crate::operation::get_actor::builders::GetActorFluentBuilder::set_actor_id):<br>required: **true**<br>アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。<br>
+    ///   - [`actor_id(impl Into<String>)`](crate::operation::get_actor::builders::GetActorFluentBuilder::actor_id) / [`set_actor_id(Option<String>)`](crate::operation::get_actor::builders::GetActorFluentBuilder::set_actor_id):<br>required: **true**<br>セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。<br>
     /// - On success, responds with [`GetActorOutput`](crate::operation::get_actor::GetActorOutput) with field(s):
-    ///   - [`id(String)`](crate::operation::get_actor::GetActorOutput::id): アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    ///   - [`id(String)`](crate::operation::get_actor::GetActorOutput::id): セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     ///   - [`name(String)`](crate::operation::get_actor::GetActorOutput::name): `&lt;接頭辞&gt;.&lt;番号&gt;`。
-    ///   - [`kind(String)`](crate::operation::get_actor::GetActorOutput::kind): アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    ///   - [`kind(String)`](crate::operation::get_actor::GetActorOutput::kind): セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     ///   - [`issuer(String)`](crate::operation::get_actor::GetActorOutput::issuer): 出し手。
     ///   - [`sent_at(DateTime)`](crate::operation::get_actor::GetActorOutput::sent_at): 登録の送り手の時刻。
     ///   - [`received_at(DateTime)`](crate::operation::get_actor::GetActorOutput::received_at): 登録を受けた castlist の時刻。
@@ -18,11 +18,12 @@ impl super::Client {
     ///   - [`events(Vec::<Event>)`](crate::operation::get_actor::GetActorOutput::events): 出来事の全部（受けた順）。
     ///   - [`settings(Vec::<Setting>)`](crate::operation::get_actor::GetActorOutput::settings): model と effort の全部（受けた順）。
     ///   - [`current_settings(Option<Setting>)`](crate::operation::get_actor::GetActorOutput::current_settings): model と effort の最新（受けた順で）。1 つも無ければ無い。
-    ///   - [`links_in(Vec::<Link>)`](crate::operation::get_actor::GetActorOutput::links_in): このアクターへの線（受けた順）。
-    ///   - [`links_out(Vec::<Link>)`](crate::operation::get_actor::GetActorOutput::links_out): このアクターからの線（受けた順）。
+    ///   - [`links_in(Vec::<Link>)`](crate::operation::get_actor::GetActorOutput::links_in): このセッションへの線（受けた順）。
+    ///   - [`links_out(Vec::<Link>)`](crate::operation::get_actor::GetActorOutput::links_out): このセッションからの線（受けた順）。
     ///   - [`state(ActorState)`](crate::operation::get_actor::GetActorOutput::state): 今の状態。
     ///   - [`as_of(DateTime)`](crate::operation::get_actor::GetActorOutput::as_of): 読み始める前の castlist の時刻。
     /// - On failure, responds with [`SdkError<GetActorError>`](crate::operation::get_actor::GetActorError)
+    #[deprecated(note = "GetSession を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn get_actor(&self) -> crate::operation::get_actor::builders::GetActorFluentBuilder {
         crate::operation::get_actor::builders::GetActorFluentBuilder::new(self.handle.clone())
     }

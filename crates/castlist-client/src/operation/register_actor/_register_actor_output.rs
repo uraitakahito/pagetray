@@ -3,7 +3,7 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct RegisterActorOutput {
-    /// アクターを指す時の短い形。
+    /// セッションを指す時の短い形。
     pub actor: crate::types::ActorSummary,
     /// 新しく作ったか。
     pub created: bool,
@@ -11,7 +11,7 @@ pub struct RegisterActorOutput {
     pub status: i32,
 }
 impl RegisterActorOutput {
-    /// アクターを指す時の短い形。
+    /// セッションを指す時の短い形。
     pub fn actor(&self) -> &crate::types::ActorSummary {
         &self.actor
     }
@@ -42,18 +42,18 @@ pub struct RegisterActorOutputBuilder {
     pub(crate) status: ::std::option::Option<i32>,
 }
 impl RegisterActorOutputBuilder {
-    /// アクターを指す時の短い形。
+    /// セッションを指す時の短い形。
     /// This field is required.
     pub fn actor(mut self, input: crate::types::ActorSummary) -> Self {
         self.actor = ::std::option::Option::Some(input);
         self
     }
-    /// アクターを指す時の短い形。
+    /// セッションを指す時の短い形。
     pub fn set_actor(mut self, input: ::std::option::Option<crate::types::ActorSummary>) -> Self {
         self.actor = input;
         self
     }
-    /// アクターを指す時の短い形。
+    /// セッションを指す時の短い形。
     pub fn get_actor(&self) -> &::std::option::Option<crate::types::ActorSummary> {
         &self.actor
     }

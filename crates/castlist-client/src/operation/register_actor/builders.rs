@@ -22,9 +22,10 @@ impl crate::operation::register_actor::builders::RegisterActorInputBuilder {
 }
 /// Fluent builder constructing a request to `RegisterActor`.
 ///
-/// アクターを登録する。鍵（`bindings` の初めの物）が出し手（`issuer`）の中に既にあれば、そのアクターを返す（200・`created` は false）。 無ければ新しく作る（201）。id は castlist が出す（UUID v7）。名は `<nameprefix>
+/// セッションを登録する。鍵（`bindings` の初めの物）が出し手（`issuer`）の中に既にあれば、そのセッションを返す（200・`created` は false）。 無ければ新しく作る（201）。id は castlist が出す（UUID v7）。名は `<nameprefix>
 /// .&lt;番号&gt;`（番号は出し手と接頭辞ごとに 1 から）。 既にあった時は、`kind`・`namePrefix`・`labels` を見ず、変わった鍵でない付随する id と、変わった頼んだ model と effort だけを足す。
 /// </nameprefix>
+#[deprecated(note = "RegisterSession を使う。5.0.0 で消す", since = "4.1.0")]
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct RegisterActorFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -133,17 +134,17 @@ impl RegisterActorFluentBuilder {
     pub fn get_issuer(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_issuer()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.kind(input.into());
         self
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn set_kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_kind(input);
         self
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn get_kind(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_kind()
     }
@@ -198,12 +199,12 @@ impl RegisterActorFluentBuilder {
     ///
     /// To override the contents of this collection use [`set_bindings`](Self::set_bindings).
     ///
-    /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
     pub fn bindings(mut self, input: crate::types::Binding) -> Self {
         self.inner = self.inner.bindings(input);
         self
     }
-    /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
     pub fn set_bindings(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<crate::types::Binding>>,
@@ -211,7 +212,7 @@ impl RegisterActorFluentBuilder {
         self.inner = self.inner.set_bindings(input);
         self
     }
-    /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
     pub fn get_bindings(&self) -> &::std::option::Option<::std::vec::Vec<crate::types::Binding>> {
         self.inner.get_bindings()
     }

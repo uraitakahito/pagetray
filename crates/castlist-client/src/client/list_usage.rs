@@ -6,15 +6,17 @@ impl super::Client {
     /// - The fluent builder is configurable:
     ///   - [`from(DateTime)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::from) / [`set_from(Option<DateTime>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::set_from):<br>required: **true**<br>区間の終わりの時刻（`toAt`）の窓の始め（含む）。<br>
     ///   - [`to(DateTime)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::to) / [`set_to(Option<DateTime>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::set_to):<br>required: **true**<br>区間の終わりの時刻（`toAt`）の窓の終わり（含まない）。`from` から 31 日まで。<br>
-    ///   - [`label(impl Into<String>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::label) / [`set_label(Option<Vec::<String>>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::set_label):<br>required: **false**<br>ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。<br>
-    ///   - [`actor_id(impl Into<String>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::actor_id) / [`set_actor_id(Option<String>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::set_actor_id):<br>required: **false**<br>そのアクターの行。<br>
+    ///   - [`label(impl Into<String>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::label) / [`set_label(Option<Vec::<String>>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::set_label):<br>required: **false**<br>ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。<br>
+    ///   - [`actor_id(impl Into<String>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::actor_id) / [`set_actor_id(Option<String>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::set_actor_id):<br>required: **false**<br>そのセッションの行。<br>
     ///   - [`max_results(i32)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::max_results) / [`set_max_results(Option<i32>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::set_max_results):<br>required: **false**<br>1 頁の数（既定 100）。<br>
     ///   - [`next_token(impl Into<String>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::next_token) / [`set_next_token(Option<String>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::set_next_token):<br>required: **false**<br>前の答えの `nextToken`。<br>
+    ///   - [`session_id(impl Into<String>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::session_id) / [`set_session_id(Option<String>)`](crate::operation::list_usage::builders::ListUsageFluentBuilder::set_session_id):<br>required: **false**<br>そのセッションの行。actorId と両方あって値が違えば 400。<br>
     /// - On success, responds with [`ListUsageOutput`](crate::operation::list_usage::ListUsageOutput) with field(s):
     ///   - [`as_of(DateTime)`](crate::operation::list_usage::ListUsageOutput::as_of): 読み始める前の castlist の時刻。
     ///   - [`usage(Vec::<Usage>)`](crate::operation::list_usage::ListUsageOutput::usage): 受けた順。
-    ///   - [`actors(Vec::<UsageActor>)`](crate::operation::list_usage::ListUsageOutput::actors): この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    ///   - [`actors(Vec::<UsageActor>)`](crate::operation::list_usage::ListUsageOutput::actors): この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
     ///   - [`next_token(Option<String>)`](crate::operation::list_usage::ListUsageOutput::next_token): 次の頁の印。終わりなら無い。
+    ///   - [`sessions(Option<Vec::<UsageSession>>)`](crate::operation::list_usage::ListUsageOutput::sessions): この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
     /// - On failure, responds with [`SdkError<ListUsageError>`](crate::operation::list_usage::ListUsageError)
     pub fn list_usage(&self) -> crate::operation::list_usage::builders::ListUsageFluentBuilder {
         crate::operation::list_usage::builders::ListUsageFluentBuilder::new(self.handle.clone())

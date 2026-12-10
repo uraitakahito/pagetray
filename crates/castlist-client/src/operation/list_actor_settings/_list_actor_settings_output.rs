@@ -5,7 +5,7 @@
 pub struct ListActorSettingsOutput {
     /// 読み始める前の castlist の時刻。
     pub as_of: ::aws_smithy_types::DateTime,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
     /// 受けた順。
     pub settings: ::std::vec::Vec<crate::types::Setting>,
@@ -15,7 +15,7 @@ impl ListActorSettingsOutput {
     pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
         &self.as_of
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -60,18 +60,18 @@ impl ListActorSettingsOutputBuilder {
     pub fn get_as_of(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         &self.as_of
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     /// This field is required.
     pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.actor_id = ::std::option::Option::Some(input.into());
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.actor_id = input;
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.actor_id
     }

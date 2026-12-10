@@ -22,7 +22,8 @@ impl crate::operation::list_actor_settings::builders::ListActorSettingsInputBuil
 }
 /// Fluent builder constructing a request to `ListActorSettings`.
 ///
-/// あるアクターの model と effort の行の全部（受けた順）。頁は分けない（1 つのアクターの行は少ない）。
+/// あるセッションの model と effort の行の全部（受けた順）。頁は分けない（1 つのセッションの行は少ない）。
+#[deprecated(note = "ListSessionSettings を使う。5.0.0 で消す", since = "4.1.0")]
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct ListActorSettingsFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -121,17 +122,17 @@ impl ListActorSettingsFluentBuilder {
         self.config_override = config_override;
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.actor_id(input.into());
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_actor_id(input);
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_actor_id()
     }

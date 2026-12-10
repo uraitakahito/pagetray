@@ -4,9 +4,10 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct Event {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     pub r#type: ::std::string::String,
@@ -18,14 +19,17 @@ pub struct Event {
     pub received_at: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::option::Option<::std::string::String>,
 }
 impl Event {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -51,6 +55,10 @@ impl Event {
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
     }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> ::std::option::Option<&str> {
+        self.session_id.as_deref()
+    }
 }
 impl Event {
     /// Creates a new builder-style object to manufacture [`Event`](crate::types::Event).
@@ -72,35 +80,39 @@ pub struct EventBuilder {
     pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) clock_skew: ::std::option::Option<bool>,
+    pub(crate) session_id: ::std::option::Option<::std::string::String>,
 }
 impl EventBuilder {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     /// This field is required.
     pub fn id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.id = ::std::option::Option::Some(input.into());
         self
     }
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn set_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.id = input;
         self
     }
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn get_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.id
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     /// This field is required.
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.actor_id = ::std::option::Option::Some(input.into());
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.actor_id = input;
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.actor_id
     }
@@ -188,6 +200,21 @@ impl EventBuilder {
     pub fn get_clock_skew(&self) -> &::std::option::Option<bool> {
         &self.clock_skew
     }
+    /// 行のセッションの id。actorId と同じ物
+    /// This field is required.
+    pub fn session_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
+        self.session_id = ::std::option::Option::Some(input.into());
+        self
+    }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn set_session_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+        self.session_id = input;
+        self
+    }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn get_session_id(&self) -> &::std::option::Option<::std::string::String> {
+        &self.session_id
+    }
     /// Consumes the builder and constructs a [`Event`](crate::types::Event).
     /// This method will fail if any of the following fields are not set:
     /// - [`id`](crate::types::builders::EventBuilder::id)
@@ -244,6 +271,7 @@ impl EventBuilder {
                     "clock_skew was not specified but it is required when building Event",
                 )
             })?,
+            session_id: self.session_id,
         })
     }
 }

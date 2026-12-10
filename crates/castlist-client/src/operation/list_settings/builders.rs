@@ -22,7 +22,7 @@ impl crate::operation::list_settings::builders::ListSettingsInputBuilder {
 }
 /// Fluent builder constructing a request to `ListSettings`.
 ///
-/// model と effort の行を、アクターをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `model`・`effort`・`source` はその名・出の行。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `mismatch` は、見た（`observed`）行のうち、同じアクターのそれより前の最新の頼んだ（`requested`）行と、model か effort が違う物。 前に頼んだ行の無い見た行は入らない。true だけを受ける（false は 400。絞らないなら付けない）。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// model と effort の行を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `model`・`effort`・`source` はその名・出の行。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `mismatch` は、見た（`observed`）行のうち、同じセッションのそれより前の最新の頼んだ（`requested`）行と、model か effort が違う物。 前に頼んだ行の無い見た行は入らない。true だけを受ける（false は 400。絞らないなら付けない）。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct ListSettingsFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

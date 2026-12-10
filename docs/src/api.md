@@ -46,7 +46,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 メッセージの記録の「送った側」の書き込み（下の「書き足しの決まり」）に付随する id（`sessionIssuer`・`sessionRef`）を書けば、[castlist](glossary.md)（セッションの本当の id と名を持つ、pagetray を動かす機械の別の container のサーバー）に送り手を聞き、答えと一緒に残す。後から castlist の答えが変わっても、残した物は変えない。
 
 - castlist の居場所は `PAGETRAY_CASTLIST_URL`（聞く先）。`http://<host>:<port>` の形だけ（後ろの `/` はよい。path・利用者の名・`https://`・port の無い物・port 0 は、起きる前に断る）。空か無ければ castlist は無い。起こす binary（`pagetray-server`。下の「起こし方」）が、DB を開く前に `Castlist::from_env` で見て、形が違えば止まる。画面の link の頭 `PAGETRAY_CASTLIST_LINK_URL` は、2.0.0 で画面と一緒に無くした（書いてあっても読まない。形の違う値でも起きる）。
-- 聞くのは `ResolveActors`（`POST /api/resolve`、本文 `{"issuer":…,"refs":[…]}`）を 1 度。castlist の定義から作った client（`crates/castlist-client/`）で呼ぶ。書く取引を始める前に聞く（castlist を待つ間、書く接続を握らない）。
+- 聞くのは `ResolveSessions`（`POST /api/sessions/resolve`、本文 `{"issuer":…,"refs":[…]}`）を 1 度。castlist の定義から作った client（`crates/castlist-client/`）で呼ぶ。書く取引を始める前に聞く（castlist を待つ間、書く接続を握らない）。
 - HTTP の client は、`aws-smithy-http-client` の hyper の作りの、TLS の無い HTTP/1.1（`Builder::new().build_http()`。features は `default-client` だけ。`default-client` は証明書を読む crate（`rustls-native-certs`・`rustls-pki-types`）を引くが、TLS の実装（rustls・aws-lc・ring・s2n）は入らない）。接続は使い回さない（`pool_max_idle_per_host(0)`。1 度ごとにつなぐので、castlist が閉じた古い接続で落ちることがない）。
 - 待つのは 1 度に 1 秒（つなぐ・送る・答えを読み終えるまでの全部。client の `operation_timeout`）。送り直さない（`RetryConfig::disabled()`。castlist の `Unavailable` は `@retryable` だが、送り直すかは pagetray の呼び手が決める）。
 - castlist は `Host` が 127.0.0.1・localhost でない要求と、`Origin` の付いた書く要求を断るので、つなぐ先がどこでも `Host: 127.0.0.1` で送り、`Origin` は付けない。
@@ -55,7 +55,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 | castlist の答え | pagetray の答え | 残す物 |
 |---|---|---|
 | 送り手を知っている | 201 か 200。`sender` に `issuer`・`ref`・`session`（`id`・`name`・`kind`。古い名 `actor` にも同じ物）・`resolvedAt`（答えの `asOf`） | 記録と、送り手の行（答えた時刻は残す字の 24 字） |
-| 送り手を知らない（`actor` が無い） | 400 `ValidationException`（`message` は、日本語なら「castlist に登録の無い送り手（…）」。`fieldList` の path は `/sessionRef`。古い名で書いた要求には `/actorRef`） | 何も残さない（書き足しなら何も替えない） |
+| 送り手を知らない（`session` が無い） | 400 `ValidationException`（`message` は、日本語なら「castlist に登録の無い送り手（…）」。`fieldList` の path は `/sessionRef`。古い名で書いた要求には `/actorRef`） | 何も残さない（書き足しなら何も替えない） |
 | つながらない・1 秒で答えない・2xx でない・読めない | 503 `Unavailable`（`message` は、聞けない訳ごとの 1 文で、頼みの言語。日本語なら「castlist に聞けない（訳）。…」。訳は記録にも書く。記録の訳は、頼みの言語に依らない決まった英語の字（`castlist: cannot connect ref=…` の形。訳は `no answer within 1 second`・`cannot connect`・`castlist returned <status>`・`cannot read the answer`・`the answer has an unexpected shape`・`the answer lacks the sender that was asked for` の 6 つ）で、答えと同じ粗さ。つなぎの誤りの細かい字（hyper の誤り）は、答えにも記録にも書かない） | 何も残さない |
 | castlist が無い（`PAGETRAY_CASTLIST_URL` が空） | 201 か 200。`sender` は `issuer`・`ref` だけ | 記録と、答えの欄の空の送り手の行 |
 

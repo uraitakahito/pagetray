@@ -142,17 +142,17 @@ impl PutEventFluentBuilder {
     pub fn get_issuer(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_issuer()
     }
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub fn by(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.by(input.into());
         self
     }
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub fn set_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_by(input);
         self
     }
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub fn get_by(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_by()
     }

@@ -323,6 +323,209 @@ impl From<crate::operation::get_lineage::GetLineageError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_request_interval_frame::GetRequestIntervalFrameError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_request_interval_frame::GetRequestIntervalFrameError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::get_request_interval_frame::GetRequestIntervalFrameError> for Error {
+    fn from(
+        err: crate::operation::get_request_interval_frame::GetRequestIntervalFrameError,
+    ) -> Self {
+        match err {
+            crate::operation::get_request_interval_frame::GetRequestIntervalFrameError::ValidationError(inner) => Error::ValidationError(inner),
+            crate::operation::get_request_interval_frame::GetRequestIntervalFrameError::Unavailable(inner) => Error::Unavailable(inner),
+            crate::operation::get_request_interval_frame::GetRequestIntervalFrameError::InternalError(inner) => Error::InternalError(inner),
+            crate::operation::get_request_interval_frame::GetRequestIntervalFrameError::Forbidden(inner) => Error::Forbidden(inner),
+            crate::operation::get_request_interval_frame::GetRequestIntervalFrameError::PayloadTooLarge(inner) => Error::PayloadTooLarge(inner),
+            crate::operation::get_request_interval_frame::GetRequestIntervalFrameError::Unhandled(inner) => Error::Unhandled(inner),
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_session::GetSessionError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_session::GetSessionError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::get_session::GetSessionError> for Error {
+    fn from(err: crate::operation::get_session::GetSessionError) -> Self {
+        match err {
+            crate::operation::get_session::GetSessionError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::get_session::GetSessionError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
+            crate::operation::get_session::GetSessionError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::get_session::GetSessionError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::get_session::GetSessionError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::get_session::GetSessionError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::get_session::GetSessionError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_session_lineage::GetSessionLineageError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_session_lineage::GetSessionLineageError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::get_session_lineage::GetSessionLineageError> for Error {
+    fn from(err: crate::operation::get_session_lineage::GetSessionLineageError) -> Self {
+        match err {
+            crate::operation::get_session_lineage::GetSessionLineageError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::get_session_lineage::GetSessionLineageError::ValidationError(
+                inner,
+            ) => Error::ValidationError(inner),
+            crate::operation::get_session_lineage::GetSessionLineageError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::get_session_lineage::GetSessionLineageError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::get_session_lineage::GetSessionLineageError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::get_session_lineage::GetSessionLineageError::PayloadTooLarge(
+                inner,
+            ) => Error::PayloadTooLarge(inner),
+            crate::operation::get_session_lineage::GetSessionLineageError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_session_setting_at::GetSessionSettingAtError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_session_setting_at::GetSessionSettingAtError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::get_session_setting_at::GetSessionSettingAtError> for Error {
+    fn from(err: crate::operation::get_session_setting_at::GetSessionSettingAtError) -> Self {
+        match err {
+            crate::operation::get_session_setting_at::GetSessionSettingAtError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::get_session_setting_at::GetSessionSettingAtError::ValidationError(
+                inner,
+            ) => Error::ValidationError(inner),
+            crate::operation::get_session_setting_at::GetSessionSettingAtError::Unavailable(
+                inner,
+            ) => Error::Unavailable(inner),
+            crate::operation::get_session_setting_at::GetSessionSettingAtError::InternalError(
+                inner,
+            ) => Error::InternalError(inner),
+            crate::operation::get_session_setting_at::GetSessionSettingAtError::Forbidden(
+                inner,
+            ) => Error::Forbidden(inner),
+            crate::operation::get_session_setting_at::GetSessionSettingAtError::PayloadTooLarge(
+                inner,
+            ) => Error::PayloadTooLarge(inner),
+            crate::operation::get_session_setting_at::GetSessionSettingAtError::Unhandled(
+                inner,
+            ) => Error::Unhandled(inner),
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::get_timeline::GetTimelineError,
             R,
         >,
@@ -366,6 +569,57 @@ impl From<crate::operation::get_timeline::GetTimelineError> for Error {
                 Error::PayloadTooLarge(inner)
             }
             crate::operation::get_timeline::GetTimelineError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_tool_use_frame::GetToolUseFrameError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::get_tool_use_frame::GetToolUseFrameError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::get_tool_use_frame::GetToolUseFrameError> for Error {
+    fn from(err: crate::operation::get_tool_use_frame::GetToolUseFrameError) -> Self {
+        match err {
+            crate::operation::get_tool_use_frame::GetToolUseFrameError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
+            crate::operation::get_tool_use_frame::GetToolUseFrameError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::get_tool_use_frame::GetToolUseFrameError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::get_tool_use_frame::GetToolUseFrameError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::get_tool_use_frame::GetToolUseFrameError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::get_tool_use_frame::GetToolUseFrameError::Unhandled(inner) => {
                 Error::Unhandled(inner)
             }
         }
@@ -530,6 +784,111 @@ impl From<crate::operation::list_events::ListEventsError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::list_sessions::ListSessionsError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::list_sessions::ListSessionsError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::list_sessions::ListSessionsError> for Error {
+    fn from(err: crate::operation::list_sessions::ListSessionsError) -> Self {
+        match err {
+            crate::operation::list_sessions::ListSessionsError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
+            crate::operation::list_sessions::ListSessionsError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::list_sessions::ListSessionsError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::list_sessions::ListSessionsError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::list_sessions::ListSessionsError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::list_sessions::ListSessionsError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::list_session_settings::ListSessionSettingsError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::list_session_settings::ListSessionSettingsError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::list_session_settings::ListSessionSettingsError> for Error {
+    fn from(err: crate::operation::list_session_settings::ListSessionSettingsError) -> Self {
+        match err {
+            crate::operation::list_session_settings::ListSessionSettingsError::NotFound(inner) => {
+                Error::NotFound(inner)
+            }
+            crate::operation::list_session_settings::ListSessionSettingsError::ValidationError(
+                inner,
+            ) => Error::ValidationError(inner),
+            crate::operation::list_session_settings::ListSessionSettingsError::Unavailable(
+                inner,
+            ) => Error::Unavailable(inner),
+            crate::operation::list_session_settings::ListSessionSettingsError::InternalError(
+                inner,
+            ) => Error::InternalError(inner),
+            crate::operation::list_session_settings::ListSessionSettingsError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::list_session_settings::ListSessionSettingsError::PayloadTooLarge(
+                inner,
+            ) => Error::PayloadTooLarge(inner),
+            crate::operation::list_session_settings::ListSessionSettingsError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::list_settings::ListSettingsError,
             R,
         >,
@@ -632,6 +991,53 @@ impl From<crate::operation::list_usage::ListUsageError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::list_work::ListWorkError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::list_work::ListWorkError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::list_work::ListWorkError> for Error {
+    fn from(err: crate::operation::list_work::ListWorkError) -> Self {
+        match err {
+            crate::operation::list_work::ListWorkError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
+            crate::operation::list_work::ListWorkError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::list_work::ListWorkError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::list_work::ListWorkError::Forbidden(inner) => Error::Forbidden(inner),
+            crate::operation::list_work::ListWorkError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::list_work::ListWorkError::Unhandled(inner) => Error::Unhandled(inner),
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::put_event::PutEventError,
             R,
         >,
@@ -722,6 +1128,60 @@ impl From<crate::operation::put_link::PutLinkError> for Error {
                 Error::PayloadTooLarge(inner)
             }
             crate::operation::put_link::PutLinkError::Unhandled(inner) => Error::Unhandled(inner),
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_request_interval::PutRequestIntervalError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_request_interval::PutRequestIntervalError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::put_request_interval::PutRequestIntervalError> for Error {
+    fn from(err: crate::operation::put_request_interval::PutRequestIntervalError) -> Self {
+        match err {
+            crate::operation::put_request_interval::PutRequestIntervalError::ValidationError(
+                inner,
+            ) => Error::ValidationError(inner),
+            crate::operation::put_request_interval::PutRequestIntervalError::Conflict(inner) => {
+                Error::Conflict(inner)
+            }
+            crate::operation::put_request_interval::PutRequestIntervalError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::put_request_interval::PutRequestIntervalError::InternalError(
+                inner,
+            ) => Error::InternalError(inner),
+            crate::operation::put_request_interval::PutRequestIntervalError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::put_request_interval::PutRequestIntervalError::PayloadTooLarge(
+                inner,
+            ) => Error::PayloadTooLarge(inner),
+            crate::operation::put_request_interval::PutRequestIntervalError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
         }
     }
 }
@@ -830,6 +1290,54 @@ impl From<crate::operation::put_usage::PutUsageError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_work::PutWorkError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::put_work::PutWorkError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::put_work::PutWorkError> for Error {
+    fn from(err: crate::operation::put_work::PutWorkError) -> Self {
+        match err {
+            crate::operation::put_work::PutWorkError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
+            crate::operation::put_work::PutWorkError::Conflict(inner) => Error::Conflict(inner),
+            crate::operation::put_work::PutWorkError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::put_work::PutWorkError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::put_work::PutWorkError::Forbidden(inner) => Error::Forbidden(inner),
+            crate::operation::put_work::PutWorkError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::put_work::PutWorkError::Unhandled(inner) => Error::Unhandled(inner),
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::register_actor::RegisterActorError,
             R,
         >,
@@ -881,6 +1389,57 @@ impl From<crate::operation::register_actor::RegisterActorError> for Error {
 impl<R>
     From<
         ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::register_session::RegisterSessionError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::register_session::RegisterSessionError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::register_session::RegisterSessionError> for Error {
+    fn from(err: crate::operation::register_session::RegisterSessionError) -> Self {
+        match err {
+            crate::operation::register_session::RegisterSessionError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
+            crate::operation::register_session::RegisterSessionError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::register_session::RegisterSessionError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::register_session::RegisterSessionError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::register_session::RegisterSessionError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::register_session::RegisterSessionError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
             crate::operation::resolve_actors::ResolveActorsError,
             R,
         >,
@@ -924,6 +1483,57 @@ impl From<crate::operation::resolve_actors::ResolveActorsError> for Error {
                 Error::PayloadTooLarge(inner)
             }
             crate::operation::resolve_actors::ResolveActorsError::Unhandled(inner) => {
+                Error::Unhandled(inner)
+            }
+        }
+    }
+}
+impl<R>
+    From<
+        ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::resolve_sessions::ResolveSessionsError,
+            R,
+        >,
+    > for Error
+where
+    R: Send + Sync + std::fmt::Debug + 'static,
+{
+    fn from(
+        err: ::aws_smithy_runtime_api::client::result::SdkError<
+            crate::operation::resolve_sessions::ResolveSessionsError,
+            R,
+        >,
+    ) -> Self {
+        match err {
+            ::aws_smithy_runtime_api::client::result::SdkError::ServiceError(context) => {
+                Self::from(context.into_err())
+            }
+            _ => Error::Unhandled(crate::error::sealed_unhandled::Unhandled {
+                meta: ::aws_smithy_types::error::metadata::ProvideErrorMetadata::meta(&err).clone(),
+                source: err.into(),
+            }),
+        }
+    }
+}
+impl From<crate::operation::resolve_sessions::ResolveSessionsError> for Error {
+    fn from(err: crate::operation::resolve_sessions::ResolveSessionsError) -> Self {
+        match err {
+            crate::operation::resolve_sessions::ResolveSessionsError::ValidationError(inner) => {
+                Error::ValidationError(inner)
+            }
+            crate::operation::resolve_sessions::ResolveSessionsError::Unavailable(inner) => {
+                Error::Unavailable(inner)
+            }
+            crate::operation::resolve_sessions::ResolveSessionsError::InternalError(inner) => {
+                Error::InternalError(inner)
+            }
+            crate::operation::resolve_sessions::ResolveSessionsError::Forbidden(inner) => {
+                Error::Forbidden(inner)
+            }
+            crate::operation::resolve_sessions::ResolveSessionsError::PayloadTooLarge(inner) => {
+                Error::PayloadTooLarge(inner)
+            }
+            crate::operation::resolve_sessions::ResolveSessionsError::Unhandled(inner) => {
                 Error::Unhandled(inner)
             }
         }

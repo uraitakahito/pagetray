@@ -12,6 +12,7 @@ API の版: 無い（3.0.0 に、引数と答えの欄を足し、古い名に `
   - 古い名で来た要求は、`logs/server.log` に `legacy-sender-query` の warn の行（`operation=PutMessage issuer=…`。ref の値は書かない）を書き、`/healthz` の新しい欄 `legacySenderQueries`（起きてからの数）を 1 足す。
   - DB の列の名（`actor_*`）は替えない（4.0.0 で替える）。
 - docs・用語集・英語の訳の「アクター」を「セッション」にした。
+- **castlist への送り手の問い合わせを `ResolveSessions`（`POST /api/sessions/resolve`）に替える**: castlist の定義を v4.1.0 に上げ、`crates/castlist-client/` を作り直した（古い `ResolveActors` は castlist 4.1.0 で `@deprecated`）。答えの `session`（`id`・`name`・`kind`）は前と同じ検査で読み、生成した client が空で埋めた欄（空の id・kind の無い物）も、読めない答えとして 503 にする。
 
 ## 3.0.0
 

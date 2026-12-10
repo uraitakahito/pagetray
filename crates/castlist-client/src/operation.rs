@@ -15,8 +15,23 @@ pub mod get_health;
 /// Types for the `GetLineage` operation.
 pub mod get_lineage;
 
+/// Types for the `GetRequestIntervalFrame` operation.
+pub mod get_request_interval_frame;
+
+/// Types for the `GetSession` operation.
+pub mod get_session;
+
+/// Types for the `GetSessionLineage` operation.
+pub mod get_session_lineage;
+
+/// Types for the `GetSessionSettingAt` operation.
+pub mod get_session_setting_at;
+
 /// Types for the `GetTimeline` operation.
 pub mod get_timeline;
+
+/// Types for the `GetToolUseFrame` operation.
+pub mod get_tool_use_frame;
 
 /// Types for the `ListActorSettings` operation.
 pub mod list_actor_settings;
@@ -27,11 +42,20 @@ pub mod list_actors;
 /// Types for the `ListEvents` operation.
 pub mod list_events;
 
+/// Types for the `ListSessionSettings` operation.
+pub mod list_session_settings;
+
+/// Types for the `ListSessions` operation.
+pub mod list_sessions;
+
 /// Types for the `ListSettings` operation.
 pub mod list_settings;
 
 /// Types for the `ListUsage` operation.
 pub mod list_usage;
+
+/// Types for the `ListWork` operation.
+pub mod list_work;
 
 /// Types for the `PutEvent` operation.
 pub mod put_event;
@@ -39,14 +63,26 @@ pub mod put_event;
 /// Types for the `PutLink` operation.
 pub mod put_link;
 
+/// Types for the `PutRequestInterval` operation.
+pub mod put_request_interval;
+
 /// Types for the `PutSetting` operation.
 pub mod put_setting;
 
 /// Types for the `PutUsage` operation.
 pub mod put_usage;
 
+/// Types for the `PutWork` operation.
+pub mod put_work;
+
 /// Types for the `RegisterActor` operation.
 pub mod register_actor;
 
+/// Types for the `RegisterSession` operation.
+pub mod register_session;
+
 /// Types for the `ResolveActors` operation.
 pub mod resolve_actors;
+
+/// Types for the `ResolveSessions` operation.
+pub mod resolve_sessions;

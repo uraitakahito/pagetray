@@ -5,7 +5,8 @@
 pub struct ListEventsInput {
     /// 出来事の種類。重ねれば、どれか。
     pub r#type: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    /// このアクターの出来事。
+    /// このセッションの出来事。
+    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor: ::std::option::Option<::std::string::String>,
     /// 受けた時刻の窓の始め（含む）。
     pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -21,6 +22,8 @@ pub struct ListEventsInput {
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    pub session: ::std::option::Option<::std::string::String>,
 }
 impl ListEventsInput {
     /// 出来事の種類。重ねれば、どれか。
@@ -29,7 +32,8 @@ impl ListEventsInput {
     pub fn r#type(&self) -> &[::std::string::String] {
         self.r#type.as_deref().unwrap_or_default()
     }
-    /// このアクターの出来事。
+    /// このセッションの出来事。
+    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor(&self) -> ::std::option::Option<&str> {
         self.actor.as_deref()
     }
@@ -61,6 +65,10 @@ impl ListEventsInput {
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
+    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    pub fn session(&self) -> ::std::option::Option<&str> {
+        self.session.as_deref()
+    }
 }
 impl ListEventsInput {
     /// Creates a new builder-style object to manufacture [`ListEventsInput`](crate::operation::list_events::ListEventsInput).
@@ -84,6 +92,7 @@ pub struct ListEventsInputBuilder {
     pub(crate) skewed: ::std::option::Option<bool>,
     pub(crate) max_results: ::std::option::Option<i32>,
     pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    pub(crate) session: ::std::option::Option<::std::string::String>,
 }
 impl ListEventsInputBuilder {
     /// Appends an item to `r#type`.
@@ -109,17 +118,20 @@ impl ListEventsInputBuilder {
     pub fn get_type(&self) -> &::std::option::Option<::std::vec::Vec<::std::string::String>> {
         &self.r#type
     }
-    /// このアクターの出来事。
+    /// このセッションの出来事。
+    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.actor = ::std::option::Option::Some(input.into());
         self
     }
-    /// このアクターの出来事。
+    /// このセッションの出来事。
+    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn set_actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.actor = input;
         self
     }
-    /// このアクターの出来事。
+    /// このセッションの出来事。
+    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn get_actor(&self) -> &::std::option::Option<::std::string::String> {
         &self.actor
     }
@@ -221,6 +233,20 @@ impl ListEventsInputBuilder {
     pub fn get_next_token(&self) -> &::std::option::Option<::std::string::String> {
         &self.next_token
     }
+    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    pub fn session(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
+        self.session = ::std::option::Option::Some(input.into());
+        self
+    }
+    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    pub fn set_session(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+        self.session = input;
+        self
+    }
+    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    pub fn get_session(&self) -> &::std::option::Option<::std::string::String> {
+        &self.session
+    }
     /// Consumes the builder and constructs a [`ListEventsInput`](crate::operation::list_events::ListEventsInput).
     pub fn build(
         self,
@@ -238,6 +264,7 @@ impl ListEventsInputBuilder {
             skewed: self.skewed,
             max_results: self.max_results,
             next_token: self.next_token,
+            session: self.session,
         })
     }
 }

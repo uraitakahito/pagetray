@@ -4,7 +4,8 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct TimelineEvent {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     pub r#type: ::std::string::String,
@@ -14,9 +15,12 @@ pub struct TimelineEvent {
     pub inferred: bool,
     /// `detail.reason`（字の時だけ）。
     pub reason: ::std::option::Option<::std::string::String>,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::option::Option<::std::string::String>,
 }
 impl TimelineEvent {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -38,6 +42,10 @@ impl TimelineEvent {
     pub fn reason(&self) -> ::std::option::Option<&str> {
         self.reason.as_deref()
     }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> ::std::option::Option<&str> {
+        self.session_id.as_deref()
+    }
 }
 impl TimelineEvent {
     /// Creates a new builder-style object to manufacture [`TimelineEvent`](crate::types::TimelineEvent).
@@ -57,20 +65,24 @@ pub struct TimelineEventBuilder {
     pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) inferred: ::std::option::Option<bool>,
     pub(crate) reason: ::std::option::Option<::std::string::String>,
+    pub(crate) session_id: ::std::option::Option<::std::string::String>,
 }
 impl TimelineEventBuilder {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     /// This field is required.
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.actor_id = ::std::option::Option::Some(input.into());
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.actor_id = input;
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.actor_id
     }
@@ -136,6 +148,21 @@ impl TimelineEventBuilder {
     pub fn get_reason(&self) -> &::std::option::Option<::std::string::String> {
         &self.reason
     }
+    /// 行のセッションの id。actorId と同じ物
+    /// This field is required.
+    pub fn session_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
+        self.session_id = ::std::option::Option::Some(input.into());
+        self
+    }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn set_session_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+        self.session_id = input;
+        self
+    }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn get_session_id(&self) -> &::std::option::Option<::std::string::String> {
+        &self.session_id
+    }
     /// Consumes the builder and constructs a [`TimelineEvent`](crate::types::TimelineEvent).
     /// This method will fail if any of the following fields are not set:
     /// - [`actor_id`](crate::types::builders::TimelineEventBuilder::actor_id)
@@ -174,6 +201,7 @@ impl TimelineEventBuilder {
                 )
             })?,
             reason: self.reason,
+            session_id: self.session_id,
         })
     }
 }

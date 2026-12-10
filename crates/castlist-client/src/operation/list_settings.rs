@@ -466,7 +466,7 @@ mod list_settings_test {
         ::pretty_assertions::assert_eq!(uri.path(), "/api/settings", "path was incorrect");
     }
 
-    /// 行は model と effort の形にアクターの名を足した物
+    /// 行は model と effort の形にセッションの名を足した物
     /// Test ID: ListSettingsResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -481,7 +481,11 @@ mod list_settings_test {
                     .set_actor_id(::std::option::Option::Some(
                         "019abcde-0000-7000-8000-000000000001".to_owned(),
                     ))
+                    .set_session_id(::std::option::Option::Some(
+                        "019abcde-0000-7000-8000-000000000001".to_owned(),
+                    ))
                     .set_actor_name(::std::option::Option::Some("se.1".to_owned()))
+                    .set_session_name(::std::option::Option::Some("se.1".to_owned()))
                     .set_model(::std::option::Option::Some("claude-sonnet-5".to_owned()))
                     .set_effort(::std::option::Option::Some("high".to_owned()))
                     .set_source(::std::option::Option::Some("observed".to_owned()))
@@ -501,7 +505,7 @@ mod list_settings_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"settings\":[{\"id\":\"t-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"actorName\":\"se.1\",\"model\":\"claude-sonnet-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:01Z\",\"receivedAt\":\"2026-11-24T00:00:02Z\",\"clockSkew\":false}],\"nextToken\":\"abc\"}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"settings\":[{\"id\":\"t-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"actorName\":\"se.1\",\"sessionName\":\"se.1\",\"model\":\"claude-sonnet-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:01Z\",\"receivedAt\":\"2026-11-24T00:00:02Z\",\"clockSkew\":false}],\"nextToken\":\"abc\"}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;

@@ -545,7 +545,7 @@ mod list_actors_test {
         ::pretty_assertions::assert_eq!(uri.path(), "/api/actors", "path was incorrect");
     }
 
-    /// 行は一覧の形（url はプロフィールの頁）。次の頁が無ければ nextToken が無い
+    /// 行は一覧の形（url はセッションの盤）。次の頁が無ければ nextToken が無い
     /// Test ID: ListActorsResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -586,7 +586,7 @@ mod list_actors_test {
                     .set_model(::std::option::Option::Some("claude-opus-5-5".to_owned()))
                     .set_effort(::std::option::Option::Some("high".to_owned()))
                     .set_url(::std::option::Option::Some(
-                        "/actors/019abcde-0000-7000-8000-000000000001".to_owned(),
+                        "/graph/network?actor=019abcde-0000-7000-8000-000000000001".to_owned(),
                     ))
                     .build()
                     .unwrap(),
@@ -596,7 +596,7 @@ mod list_actors_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"firstEnteredAt\":\"2026-11-24T00:00:01Z\",\"lastExitedAt\":\"2026-11-24T00:00:02Z\",\"lastExitType\":\"closed\",\"present\":false,\"inferred\":true,\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"url\":\"/actors/019abcde-0000-7000-8000-000000000001\"}]}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"firstEnteredAt\":\"2026-11-24T00:00:01Z\",\"lastExitedAt\":\"2026-11-24T00:00:02Z\",\"lastExitType\":\"closed\",\"present\":false,\"inferred\":true,\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"url\":\"/graph/network?actor=019abcde-0000-7000-8000-000000000001\"}]}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;

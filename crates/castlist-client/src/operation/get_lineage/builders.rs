@@ -23,6 +23,7 @@ impl crate::operation::get_lineage::builders::GetLineageInputBuilder {
 /// Fluent builder constructing a request to `GetLineage`.
 ///
 /// 起こした・継いだ線を上り下りする。上りは人で止める（人は含む。起点が人なら上らない）。 既定の深さは上 20 段・下 1 段で、`depth` を付ければ両方にそれを使う。`type` は上りと下りの両方の線を絞る。 `nodes` は一覧の形を初めの登場の順（同じなら受けた順）に、`edges` は線を受けた順に、重ならずに返す。
+#[deprecated(note = "GetSessionLineage を使う。5.0.0 で消す", since = "4.1.0")]
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct GetLineageFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -114,17 +115,17 @@ impl GetLineageFluentBuilder {
         self.config_override = config_override;
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.actor_id(input.into());
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_actor_id(input);
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_actor_id()
     }

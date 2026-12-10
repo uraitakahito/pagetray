@@ -105,7 +105,7 @@ async fn every_put_adds_its_own_sender_row() {
     assert_eq!(distinct, 2);
 }
 
-/// castlist への要求: `POST /api/resolve`、`Host: 127.0.0.1`（castlist はほかの Host を断る。つなぐ先の名が
+/// castlist への要求: `POST /api/sessions/resolve`、`Host: 127.0.0.1`（castlist はほかの Host を断る。つなぐ先の名が
 /// localhost でも）、`Origin` は付けない、本文は issuer と refs。
 #[tokio::test]
 async fn castlist_is_asked_as_127_0_0_1_without_an_origin() {
@@ -116,7 +116,7 @@ async fn castlist_is_asked_as_127_0_0_1_without_an_origin() {
     assert_eq!(requests.len(), 1, "{requests:?}");
     let (head, body) = requests[0].split_once("\r\n\r\n").unwrap();
     let mut lines = head.split("\r\n");
-    assert_eq!(lines.next(), Some("POST /api/resolve HTTP/1.1"));
+    assert_eq!(lines.next(), Some("POST /api/sessions/resolve HTTP/1.1"));
     let headers: Vec<(String, String)> = lines
         .map(|l| {
             let (name, value) = l.split_once(':').unwrap();
@@ -183,26 +183,33 @@ async fn when_castlist_answers_an_error_nothing_is_stored() {
 async fn when_the_answer_is_unreadable_nothing_is_stored() {
     let known =
         r#"{"id":"019a0000-0000-7000-8000-00000000000a","name":"t-23zs.swe.1","kind":"ai"}"#;
-    let with_actor = |actor: &str| {
-        format!(r#"{{"asOf":"{AS_OF}","results":[{{"ref":"claude.session:a","actor":{actor}}}]}}"#)
+    let with_session = |session: &str| {
+        format!(
+            r#"{{"asOf":"{AS_OF}","results":[{{"ref":"claude.session:a","session":{session}}}]}}"#
+        )
     };
     for body in [
         "not json".to_owned(),
         "{}".to_owned(),
         // 聞いていない送り手の答え。
-        format!(r#"{{"asOf":"{AS_OF}","results":[{{"ref":"claude.session:b","actor":{known}}}]}}"#),
+        format!(
+            r#"{{"asOf":"{AS_OF}","results":[{{"ref":"claude.session:b","session":{known}}}]}}"#
+        ),
         // 時刻の無い答え・読めない時刻。
-        format!(r#"{{"results":[{{"ref":"claude.session:a","actor":{known}}}]}}"#),
-        with_actor(known).replace(AS_OF, "yesterday"),
+        format!(r#"{{"results":[{{"ref":"claude.session:a","session":{known}}}]}}"#),
+        with_session(known).replace(AS_OF, "yesterday"),
         // id に、URL を壊す字がある・id が無い。
-        with_actor(&known.replace("019a0000-", "../")),
-        with_actor(r#"{"name":"t-23zs.swe.1","kind":"ai"}"#),
+        with_session(&known.replace("019a0000-", "../")),
+        with_session(r#"{"name":"t-23zs.swe.1","kind":"ai"}"#),
+        // 欄の無い session（生成した client は空の字で埋める。castlist 4.1.0 の取り決めでは、空も無いのと同じく読めない）。
+        with_session("{}"),
+        with_session(r#"{"id":"019a0000-0000-7000-8000-00000000000a","name":"t-23zs.swe.1"}"#),
         // 種類が ai・human でない。
-        with_actor(&known.replace(r#""ai""#, r#""robot""#)),
+        with_session(&known.replace(r#""ai""#, r#""robot""#)),
         // 名が空・129 字・制御字を持つ。
-        with_actor(&known.replace("t-23zs.swe.1", "")),
-        with_actor(&known.replace("t-23zs.swe.1", &"a".repeat(129))),
-        with_actor(&known.replace("t-23zs.swe.1", "a\\u0007b")),
+        with_session(&known.replace("t-23zs.swe.1", "")),
+        with_session(&known.replace("t-23zs.swe.1", &"a".repeat(129))),
+        with_session(&known.replace("t-23zs.swe.1", "a\\u0007b")),
     ] {
         let fake = Fake::body(body.clone()).await;
         let app = App::with_castlist(&fake.url).await;
@@ -213,7 +220,7 @@ async fn when_the_answer_is_unreadable_nothing_is_stored() {
     }
     // 128 字の名は受ける。
     let long = "a".repeat(128);
-    let fake = Fake::body(with_actor(&known.replace("t-23zs.swe.1", &long))).await;
+    let fake = Fake::body(with_session(&known.replace("t-23zs.swe.1", &long))).await;
     let app = App::with_castlist(&fake.url).await;
     let (status, _, json) = put(&app, "p", AS_A).await;
     assert_eq!(status, StatusCode::CREATED, "{json}");

@@ -22,7 +22,8 @@ impl crate::operation::list_actors::builders::ListActorsInputBuilder {
 }
 /// Fluent builder constructing a request to `ListActors`.
 ///
-/// アクターを条件で探す（監査の検索）。条件はどれも AND。時刻の条件は、どれも castlist が受けた時刻（`receivedAt`）で比べる。 索引で引ける条件（`label`・`binding`・`activeFrom`・`activeTo`・`active` が true・`model`・`effort`・`launchedBy`・`skewed`）が 1 つも無ければ 400（`kind` と `active` が false は、それだけでは数えない）。 - `label` は `鍵:値`。重ねれば、どれも持つアクター。 - `binding` は `種類:値`。`at`（既定は `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のアクター 1 つ。 `at` は `binding` と一緒にだけ付ける（無ければ 400）。 - `activeFrom`・`activeTo` は稼働した期間（初めの登場から最後の退場まで。稼働中なら今まで）が窓に掛かるアクター（両端を含む）。 登場していないアクターは入らない。 - `active` は今稼働中か。`model`・`effort` は、その名の model か effort の行を 1 つでも持つ。`launchedBy` は、そのアクターが起こした（launched）。 - `skewed` は時刻ずれの行（アクター・出来事・model と effort）を持つ。true だけを受ける（false は 400。絞らないなら付けない）。 - 並びは `sort`（`entered` は初めの登場・`exited` は最後の退場。既定 `entered`）と `order`（既定 `asc`）。値の無いアクターは昇順で先・降順で後。 同じ値は受けた順（同じ向き）。 - 頁は keyset で分ける（並べる値と受けた順で後ろから続けるので、辿る間に行が足されても、元の組に穴も重なりも出ない）。 `nextToken` は同じ `sort` と `order` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
+/// セッションを条件で探す（監査の検索）。条件はどれも AND。時刻の条件は、どれも castlist が受けた時刻（`receivedAt`）で比べる。 索引で引ける条件（`label`・`binding`・`activeFrom`・`activeTo`・`active` が true・`model`・`effort`・`launchedBy`・`skewed`）が 1 つも無ければ 400（`kind` と `active` が false は、それだけでは数えない）。 - `label` は `鍵:値`。重ねれば、どれも持つセッション。 - `binding` は `種類:値`。`at`（既定は `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のセッション 1 つ。 `at` は `binding` と一緒にだけ付ける（無ければ 400）。 - `activeFrom`・`activeTo` は稼働した期間（初めの登場から最後の退場まで。稼働中なら今まで）が窓に掛かるセッション（両端を含む）。 登場していないセッションは入らない。 - `active` は今稼働中か。`model`・`effort` は、その名の model か effort の行を 1 つでも持つ。`launchedBy` は、そのセッションが起こした（launched）。 - `skewed` は時刻ずれの行（セッション・出来事・model と effort）を持つ。true だけを受ける（false は 400。絞らないなら付けない）。 - 並びは `sort`（`entered` は初めの登場・`exited` は最後の退場。既定 `entered`）と `order`（既定 `asc`）。値の無いセッションは昇順で先・降順で後。 同じ値は受けた順（同じ向き）。 - 頁は keyset で分ける（並べる値と受けた順で後ろから続けるので、辿る間に行が足されても、元の組に穴も重なりも出ない）。 `nextToken` は同じ `sort` と `order` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
+#[deprecated(note = "ListSessions を使う。5.0.0 で消す", since = "4.1.0")]
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct ListActorsFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -125,12 +126,12 @@ impl ListActorsFluentBuilder {
     ///
     /// To override the contents of this collection use [`set_label`](Self::set_label).
     ///
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
     pub fn label(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.label(input.into());
         self
     }
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
     pub fn set_label(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
@@ -138,7 +139,7 @@ impl ListActorsFluentBuilder {
         self.inner = self.inner.set_label(input);
         self
     }
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
     pub fn get_label(&self) -> &::std::option::Option<::std::vec::Vec<::std::string::String>> {
         self.inner.get_label()
     }
@@ -204,17 +205,17 @@ impl ListActorsFluentBuilder {
     pub fn get_active_to(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         self.inner.get_active_to()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.kind(input.into());
         self
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn set_kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_kind(input);
         self
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn get_kind(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_kind()
     }
@@ -260,17 +261,17 @@ impl ListActorsFluentBuilder {
     pub fn get_active(&self) -> &::std::option::Option<bool> {
         self.inner.get_active()
     }
-    /// このアクターが起こした（launched）。
+    /// このセッションが起こした（launched）。
     pub fn launched_by(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.launched_by(input.into());
         self
     }
-    /// このアクターが起こした（launched）。
+    /// このセッションが起こした（launched）。
     pub fn set_launched_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_launched_by(input);
         self
     }
-    /// このアクターが起こした（launched）。
+    /// このセッションが起こした（launched）。
     pub fn get_launched_by(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_launched_by()
     }

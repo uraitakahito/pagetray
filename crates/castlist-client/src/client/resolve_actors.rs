@@ -9,6 +9,7 @@ impl super::Client {
     ///   - [`as_of(DateTime)`](crate::operation::resolve_actors::ResolveActorsOutput::as_of): 読み始める前の castlist の時刻。
     ///   - [`results(Vec::<Resolution>)`](crate::operation::resolve_actors::ResolveActorsOutput::results): 問いと同じ順。
     /// - On failure, responds with [`SdkError<ResolveActorsError>`](crate::operation::resolve_actors::ResolveActorsError)
+    #[deprecated(note = "ResolveSessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn resolve_actors(
         &self,
     ) -> crate::operation::resolve_actors::builders::ResolveActorsFluentBuilder {

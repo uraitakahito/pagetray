@@ -3,7 +3,7 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetTimelineInput {
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub label: ::std::option::Option<::std::string::String>,
     /// 登録を受けた時刻の窓の始め（含む）。
     pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -11,7 +11,7 @@ pub struct GetTimelineInput {
     pub to: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl GetTimelineInput {
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub fn label(&self) -> ::std::option::Option<&str> {
         self.label.as_deref()
     }
@@ -42,17 +42,17 @@ pub struct GetTimelineInputBuilder {
     pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl GetTimelineInputBuilder {
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub fn label(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.label = ::std::option::Option::Some(input.into());
         self
     }
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub fn set_label(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.label = input;
         self
     }
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub fn get_label(&self) -> &::std::option::Option<::std::string::String> {
         &self.label
     }

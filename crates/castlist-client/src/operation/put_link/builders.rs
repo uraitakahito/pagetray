@@ -22,7 +22,7 @@ impl crate::operation::put_link::builders::PutLinkInputBuilder {
 }
 /// Fluent builder constructing a request to `PutLink`.
 ///
-/// 線を足す。id は送り手が決める。同じ id の扱いは PutEvent と同じ（同じ本文は 200・違えば 409・`from` と `to` を引くより先に見る）。 `from` と `to` は出し手の中の鍵の付随する id で引き、引けなければ 400。同じアクターを指せば 400。 起こされる（`launched` の `to` になる）のは、1 つのアクターに 1 度だけ（2 度目は別の id でも 409）。
+/// 線を足す。id は送り手が決める。同じ id の扱いは PutEvent と同じ（同じ本文は 200・違えば 409・`from` と `to` を引くより先に見る）。 `from` と `to` は出し手の中の鍵の付随する id で引き、引けなければ 400。同じセッションを指せば 400。 起こされる（`launched` の `to` になる）のは、1 つのセッションに 1 度だけ（2 度目は別の id でも 409）。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct PutLinkFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -156,31 +156,31 @@ impl PutLinkFluentBuilder {
     pub fn get_type(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_type()
     }
-    /// 起こした・前のアクター（鍵の付随する id）。
+    /// 起こした・前のセッション（鍵の付随する id）。
     pub fn from(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.from(input.into());
         self
     }
-    /// 起こした・前のアクター（鍵の付随する id）。
+    /// 起こした・前のセッション（鍵の付随する id）。
     pub fn set_from(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_from(input);
         self
     }
-    /// 起こした・前のアクター（鍵の付随する id）。
+    /// 起こした・前のセッション（鍵の付随する id）。
     pub fn get_from(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_from()
     }
-    /// 起こされた・後を継いだアクター（鍵の付随する id）。
+    /// 起こされた・後を継いだセッション（鍵の付随する id）。
     pub fn to(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.to(input.into());
         self
     }
-    /// 起こされた・後を継いだアクター（鍵の付随する id）。
+    /// 起こされた・後を継いだセッション（鍵の付随する id）。
     pub fn set_to(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_to(input);
         self
     }
-    /// 起こされた・後を継いだアクター（鍵の付随する id）。
+    /// 起こされた・後を継いだセッション（鍵の付随する id）。
     pub fn get_to(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_to()
     }

@@ -7,7 +7,7 @@ pub struct PutUsageInput {
     pub usage_id: ::std::option::Option<::std::string::String>,
     /// 出し手。`by` は出し手の中で引く。
     pub issuer: ::std::option::Option<::std::string::String>,
-    /// トークンを使ったアクター（鍵の付随する id）。
+    /// トークンを使ったセッション（鍵の付随する id）。
     pub by: ::std::option::Option<::std::string::String>,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::option::Option<::std::string::String>,
@@ -65,7 +65,7 @@ impl PutUsageInput {
     pub fn issuer(&self) -> ::std::option::Option<&str> {
         self.issuer.as_deref()
     }
-    /// トークンを使ったアクター（鍵の付随する id）。
+    /// トークンを使ったセッション（鍵の付随する id）。
     pub fn by(&self) -> ::std::option::Option<&str> {
         self.by.as_deref()
     }
@@ -235,18 +235,18 @@ impl PutUsageInputBuilder {
     pub fn get_issuer(&self) -> &::std::option::Option<::std::string::String> {
         &self.issuer
     }
-    /// トークンを使ったアクター（鍵の付随する id）。
+    /// トークンを使ったセッション（鍵の付随する id）。
     /// This field is required.
     pub fn by(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.by = ::std::option::Option::Some(input.into());
         self
     }
-    /// トークンを使ったアクター（鍵の付随する id）。
+    /// トークンを使ったセッション（鍵の付随する id）。
     pub fn set_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.by = input;
         self
     }
-    /// トークンを使ったアクター（鍵の付随する id）。
+    /// トークンを使ったセッション（鍵の付随する id）。
     pub fn get_by(&self) -> &::std::option::Option<::std::string::String> {
         &self.by
     }

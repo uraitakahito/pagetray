@@ -23,6 +23,7 @@ impl crate::operation::get_actor_setting_at::builders::GetActorSettingAtInputBui
 /// Fluent builder constructing a request to `GetActorSettingAt`.
 ///
 /// ある時刻に効いていた model と effort: 受けた時刻（`receivedAt`）がその時刻まで（含む）の行のうち、最新（受けた順で）の 1 つ。 無ければ `setting` が無い。`time` は DB に残す字（UTC・ミリ秒まで。ミリ秒より下は切る）に直して比べ、直した物を `at` で返す。
+#[deprecated(note = "GetSessionSettingAt を使う。5.0.0 で消す", since = "4.1.0")]
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct GetActorSettingAtFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -121,17 +122,17 @@ impl GetActorSettingAtFluentBuilder {
         self.config_override = config_override;
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.actor_id(input.into());
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_actor_id(input);
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_actor_id()
     }

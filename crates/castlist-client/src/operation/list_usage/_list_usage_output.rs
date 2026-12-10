@@ -7,10 +7,13 @@ pub struct ListUsageOutput {
     pub as_of: ::aws_smithy_types::DateTime,
     /// 受けた順。
     pub usage: ::std::vec::Vec<crate::types::Usage>,
-    /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+    #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub actors: ::std::vec::Vec<crate::types::UsageActor>,
     /// 次の頁の印。終わりなら無い。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+    pub sessions: ::std::option::Option<::std::vec::Vec<crate::types::UsageSession>>,
 }
 impl ListUsageOutput {
     /// 読み始める前の castlist の時刻。
@@ -22,7 +25,8 @@ impl ListUsageOutput {
         use std::ops::Deref;
         self.usage.deref()
     }
-    /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+    #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actors(&self) -> &[crate::types::UsageActor] {
         use std::ops::Deref;
         self.actors.deref()
@@ -30,6 +34,12 @@ impl ListUsageOutput {
     /// 次の頁の印。終わりなら無い。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
+    }
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+    ///
+    /// If no value was sent for this field, a default will be set. If you want to determine if no value was sent, use `.sessions.is_none()`.
+    pub fn sessions(&self) -> &[crate::types::UsageSession] {
+        self.sessions.as_deref().unwrap_or_default()
     }
 }
 impl ListUsageOutput {
@@ -49,6 +59,7 @@ pub struct ListUsageOutputBuilder {
     pub(crate) usage: ::std::option::Option<::std::vec::Vec<crate::types::Usage>>,
     pub(crate) actors: ::std::option::Option<::std::vec::Vec<crate::types::UsageActor>>,
     pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    pub(crate) sessions: ::std::option::Option<::std::vec::Vec<crate::types::UsageSession>>,
 }
 impl ListUsageOutputBuilder {
     /// 読み始める前の castlist の時刻。
@@ -93,14 +104,16 @@ impl ListUsageOutputBuilder {
     ///
     /// To override the contents of this collection use [`set_actors`](Self::set_actors).
     ///
-    /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+    #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actors(mut self, input: crate::types::UsageActor) -> Self {
         let mut v = self.actors.unwrap_or_default();
         v.push(input);
         self.actors = ::std::option::Option::Some(v);
         self
     }
-    /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+    #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn set_actors(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<crate::types::UsageActor>>,
@@ -108,7 +121,8 @@ impl ListUsageOutputBuilder {
         self.actors = input;
         self
     }
-    /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+    #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn get_actors(&self) -> &::std::option::Option<::std::vec::Vec<crate::types::UsageActor>> {
         &self.actors
     }
@@ -125,6 +139,31 @@ impl ListUsageOutputBuilder {
     /// 次の頁の印。終わりなら無い。
     pub fn get_next_token(&self) -> &::std::option::Option<::std::string::String> {
         &self.next_token
+    }
+    /// Appends an item to `sessions`.
+    ///
+    /// To override the contents of this collection use [`set_sessions`](Self::set_sessions).
+    ///
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+    pub fn sessions(mut self, input: crate::types::UsageSession) -> Self {
+        let mut v = self.sessions.unwrap_or_default();
+        v.push(input);
+        self.sessions = ::std::option::Option::Some(v);
+        self
+    }
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+    pub fn set_sessions(
+        mut self,
+        input: ::std::option::Option<::std::vec::Vec<crate::types::UsageSession>>,
+    ) -> Self {
+        self.sessions = input;
+        self
+    }
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+    pub fn get_sessions(
+        &self,
+    ) -> &::std::option::Option<::std::vec::Vec<crate::types::UsageSession>> {
+        &self.sessions
     }
     /// Consumes the builder and constructs a [`ListUsageOutput`](crate::operation::list_usage::ListUsageOutput).
     /// This method will fail if any of the following fields are not set:
@@ -157,6 +196,7 @@ impl ListUsageOutputBuilder {
                 )
             })?,
             next_token: self.next_token,
+            sessions: self.sessions,
         })
     }
 }

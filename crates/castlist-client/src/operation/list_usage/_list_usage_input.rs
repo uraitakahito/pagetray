@@ -7,14 +7,17 @@ pub struct ListUsageInput {
     pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 区間の終わりの時刻（`toAt`）の窓の終わり（含まない）。`from` から 31 日まで。
     pub to: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
     pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    /// そのアクターの行。
+    /// そのセッションの行。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::option::Option<::std::string::String>,
     /// 1 頁の数（既定 100）。
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    pub session_id: ::std::option::Option<::std::string::String>,
 }
 impl ListUsageInput {
     /// 区間の終わりの時刻（`toAt`）の窓の始め（含む）。
@@ -25,13 +28,14 @@ impl ListUsageInput {
     pub fn to(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.to.as_ref()
     }
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
     ///
     /// If no value was sent for this field, a default will be set. If you want to determine if no value was sent, use `.label.is_none()`.
     pub fn label(&self) -> &[::std::string::String] {
         self.label.as_deref().unwrap_or_default()
     }
-    /// そのアクターの行。
+    /// そのセッションの行。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> ::std::option::Option<&str> {
         self.actor_id.as_deref()
     }
@@ -42,6 +46,10 @@ impl ListUsageInput {
     /// 前の答えの `nextToken`。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
+    }
+    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    pub fn session_id(&self) -> ::std::option::Option<&str> {
+        self.session_id.as_deref()
     }
 }
 impl ListUsageInput {
@@ -63,6 +71,7 @@ pub struct ListUsageInputBuilder {
     pub(crate) actor_id: ::std::option::Option<::std::string::String>,
     pub(crate) max_results: ::std::option::Option<i32>,
     pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    pub(crate) session_id: ::std::option::Option<::std::string::String>,
 }
 impl ListUsageInputBuilder {
     /// 区間の終わりの時刻（`toAt`）の窓の始め（含む）。
@@ -99,14 +108,14 @@ impl ListUsageInputBuilder {
     ///
     /// To override the contents of this collection use [`set_label`](Self::set_label).
     ///
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
     pub fn label(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         let mut v = self.label.unwrap_or_default();
         v.push(input.into());
         self.label = ::std::option::Option::Some(v);
         self
     }
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
     pub fn set_label(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
@@ -114,21 +123,24 @@ impl ListUsageInputBuilder {
         self.label = input;
         self
     }
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
     pub fn get_label(&self) -> &::std::option::Option<::std::vec::Vec<::std::string::String>> {
         &self.label
     }
-    /// そのアクターの行。
+    /// そのセッションの行。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.actor_id = ::std::option::Option::Some(input.into());
         self
     }
-    /// そのアクターの行。
+    /// そのセッションの行。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.actor_id = input;
         self
     }
-    /// そのアクターの行。
+    /// そのセッションの行。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.actor_id
     }
@@ -160,6 +172,20 @@ impl ListUsageInputBuilder {
     pub fn get_next_token(&self) -> &::std::option::Option<::std::string::String> {
         &self.next_token
     }
+    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    pub fn session_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
+        self.session_id = ::std::option::Option::Some(input.into());
+        self
+    }
+    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    pub fn set_session_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+        self.session_id = input;
+        self
+    }
+    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    pub fn get_session_id(&self) -> &::std::option::Option<::std::string::String> {
+        &self.session_id
+    }
     /// Consumes the builder and constructs a [`ListUsageInput`](crate::operation::list_usage::ListUsageInput).
     pub fn build(
         self,
@@ -174,6 +200,7 @@ impl ListUsageInputBuilder {
             actor_id: self.actor_id,
             max_results: self.max_results,
             next_token: self.next_token,
+            session_id: self.session_id,
         })
     }
 }

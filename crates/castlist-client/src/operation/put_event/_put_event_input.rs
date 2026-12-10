@@ -7,7 +7,7 @@ pub struct PutEventInput {
     pub event_id: ::std::option::Option<::std::string::String>,
     /// 出し手。`by` は出し手の中で引く。
     pub issuer: ::std::option::Option<::std::string::String>,
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub by: ::std::option::Option<::std::string::String>,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     pub r#type: ::std::option::Option<::std::string::String>,
@@ -25,7 +25,7 @@ impl PutEventInput {
     pub fn issuer(&self) -> ::std::option::Option<&str> {
         self.issuer.as_deref()
     }
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub fn by(&self) -> ::std::option::Option<&str> {
         self.by.as_deref()
     }
@@ -93,18 +93,18 @@ impl PutEventInputBuilder {
     pub fn get_issuer(&self) -> &::std::option::Option<::std::string::String> {
         &self.issuer
     }
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     /// This field is required.
     pub fn by(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.by = ::std::option::Option::Some(input.into());
         self
     }
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub fn set_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.by = input;
         self
     }
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub fn get_by(&self) -> &::std::option::Option<::std::string::String> {
         &self.by
     }
