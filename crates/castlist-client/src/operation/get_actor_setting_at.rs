@@ -433,6 +433,9 @@ mod get_actor_setting_at_test {
                         .set_actor_id(::std::option::Option::Some(
                             "019abcde-0000-7000-8000-000000000001".to_owned(),
                         ))
+                        .set_session_id(::std::option::Option::Some(
+                            "019abcde-0000-7000-8000-000000000001".to_owned(),
+                        ))
                         .set_model(::std::option::Option::Some("claude-opus-5-5".to_owned()))
                         .set_effort(::std::option::Option::Some("high".to_owned()))
                         .set_source(::std::option::Option::Some("requested".to_owned()))
@@ -451,7 +454,7 @@ mod get_actor_setting_at_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"at\":\"2026-11-24T00:00:01Z\",\"setting\":{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"at\":\"2026-11-24T00:00:01Z\",\"setting\":{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;

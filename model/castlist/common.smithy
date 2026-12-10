@@ -75,18 +75,18 @@ structure Unavailable {
     message: String
 }
 
-/// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+/// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
 @pattern("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 string ActorId
 
-/// アクターの種類: `ai` か `human`。
+/// セッションの種類: `ai` か `human`。
 /// enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、
 /// 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを
 /// 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
 @pattern("^(ai|human)$")
 string ActorKind
 
-/// アクターを指す時の短い形。
+/// セッションを指す時の短い形。
 structure ActorSummary {
     @required
     id: ActorId
@@ -103,3 +103,33 @@ structure ActorSummary {
 /// 種類は英小文字・数字・`-`・`.` で 64 字まで。値は空でなく、制御文字（Unicode の Cc）の無い、256 字まで。
 @pattern("^[a-z0-9.-]{1,64}:[^\\x00-\\x1F\\x7F-\\x9F]{1,256}$")
 string ActorRef
+
+
+/// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+@pattern("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+string SessionId
+
+/// セッションの種類: `ai` か `human`。
+/// enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、
+/// 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを
+/// 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+@pattern("^(ai|human)$")
+string SessionKind
+
+/// セッションを指す時の短い形。
+structure SessionSummary {
+    @required
+    id: SessionId
+
+    /// `<接頭辞>.<番号>`（番号は出し手と接頭辞ごとに 1 から）。
+    @required
+    name: String
+
+    @required
+    kind: SessionKind
+}
+
+/// 付随する id を指す参照: `種類:値`。初めの `:` で分ける（種類は `:` を持たないので、値に `:` があってよい）。
+/// 種類は英小文字・数字・`-`・`.` で 64 字まで。値は空でなく、制御文字（Unicode の Cc）の無い、256 字まで。
+@pattern("^[a-z0-9.-]{1,64}:[^\\x00-\\x1F\\x7F-\\x9F]{1,256}$")
+string SessionRef

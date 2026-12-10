@@ -6,7 +6,7 @@
 pub struct Resolution {
     /// 問いの参照のまま。
     pub r#ref: ::std::string::String,
-    /// 引けたアクター。引けなければ無い。
+    /// 引けたセッション。引けなければ無い。
     pub actor: ::std::option::Option<crate::types::ActorSummary>,
 }
 impl Resolution {
@@ -15,7 +15,7 @@ impl Resolution {
         use std::ops::Deref;
         self.r#ref.deref()
     }
-    /// 引けたアクター。引けなければ無い。
+    /// 引けたセッション。引けなければ無い。
     pub fn actor(&self) -> ::std::option::Option<&crate::types::ActorSummary> {
         self.actor.as_ref()
     }
@@ -52,17 +52,17 @@ impl ResolutionBuilder {
     pub fn get_ref(&self) -> &::std::option::Option<::std::string::String> {
         &self.r#ref
     }
-    /// 引けたアクター。引けなければ無い。
+    /// 引けたセッション。引けなければ無い。
     pub fn actor(mut self, input: crate::types::ActorSummary) -> Self {
         self.actor = ::std::option::Option::Some(input);
         self
     }
-    /// 引けたアクター。引けなければ無い。
+    /// 引けたセッション。引けなければ無い。
     pub fn set_actor(mut self, input: ::std::option::Option<crate::types::ActorSummary>) -> Self {
         self.actor = input;
         self
     }
-    /// 引けたアクター。引けなければ無い。
+    /// 引けたセッション。引けなければ無い。
     pub fn get_actor(&self) -> &::std::option::Option<crate::types::ActorSummary> {
         &self.actor
     }

@@ -3,7 +3,7 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct ListActorsInput {
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
     pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     /// 付随する id（`種類:値`）。
     pub binding: ::std::option::Option<::std::string::String>,
@@ -13,7 +13,7 @@ pub struct ListActorsInput {
     pub active_from: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 稼働した期間の窓の終わり（両端を含む）。
     pub active_to: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::option::Option<::std::string::String>,
     /// その名の model の行を 1 つでも持つ。
     pub model: ::std::option::Option<::std::string::String>,
@@ -21,7 +21,7 @@ pub struct ListActorsInput {
     pub effort: ::std::option::Option<::std::string::String>,
     /// 今稼働中か。
     pub active: ::std::option::Option<bool>,
-    /// このアクターが起こした（launched）。
+    /// このセッションが起こした（launched）。
     pub launched_by: ::std::option::Option<::std::string::String>,
     /// 時刻ずれの行を持つ（true だけ）。
     pub skewed: ::std::option::Option<bool>,
@@ -35,7 +35,7 @@ pub struct ListActorsInput {
     pub next_token: ::std::option::Option<::std::string::String>,
 }
 impl ListActorsInput {
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
     ///
     /// If no value was sent for this field, a default will be set. If you want to determine if no value was sent, use `.label.is_none()`.
     pub fn label(&self) -> &[::std::string::String] {
@@ -57,7 +57,7 @@ impl ListActorsInput {
     pub fn active_to(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.active_to.as_ref()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(&self) -> ::std::option::Option<&str> {
         self.kind.as_deref()
     }
@@ -73,7 +73,7 @@ impl ListActorsInput {
     pub fn active(&self) -> ::std::option::Option<bool> {
         self.active
     }
-    /// このアクターが起こした（launched）。
+    /// このセッションが起こした（launched）。
     pub fn launched_by(&self) -> ::std::option::Option<&str> {
         self.launched_by.as_deref()
     }
@@ -132,14 +132,14 @@ impl ListActorsInputBuilder {
     ///
     /// To override the contents of this collection use [`set_label`](Self::set_label).
     ///
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
     pub fn label(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         let mut v = self.label.unwrap_or_default();
         v.push(input.into());
         self.label = ::std::option::Option::Some(v);
         self
     }
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
     pub fn set_label(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
@@ -147,7 +147,7 @@ impl ListActorsInputBuilder {
         self.label = input;
         self
     }
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
     pub fn get_label(&self) -> &::std::option::Option<::std::vec::Vec<::std::string::String>> {
         &self.label
     }
@@ -213,17 +213,17 @@ impl ListActorsInputBuilder {
     pub fn get_active_to(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         &self.active_to
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.kind = ::std::option::Option::Some(input.into());
         self
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn set_kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.kind = input;
         self
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn get_kind(&self) -> &::std::option::Option<::std::string::String> {
         &self.kind
     }
@@ -269,17 +269,17 @@ impl ListActorsInputBuilder {
     pub fn get_active(&self) -> &::std::option::Option<bool> {
         &self.active
     }
-    /// このアクターが起こした（launched）。
+    /// このセッションが起こした（launched）。
     pub fn launched_by(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.launched_by = ::std::option::Option::Some(input.into());
         self
     }
-    /// このアクターが起こした（launched）。
+    /// このセッションが起こした（launched）。
     pub fn set_launched_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.launched_by = input;
         self
     }
-    /// このアクターが起こした（launched）。
+    /// このセッションが起こした（launched）。
     pub fn get_launched_by(&self) -> &::std::option::Option<::std::string::String> {
         &self.launched_by
     }

@@ -472,6 +472,9 @@ mod put_usage_test {
             .set_actor_id(::std::option::Option::Some(
                 "019abcde-0000-7000-8000-000000000001".to_owned(),
             ))
+            .set_session_id(::std::option::Option::Some(
+                "019abcde-0000-7000-8000-000000000001".to_owned(),
+            ))
             .set_model(::std::option::Option::Some("claude-opus-5-5".to_owned()))
             .set_speed(::std::option::Option::Some("standard".to_owned()))
             .set_service_tier(::std::option::Option::Some("standard".to_owned()))
@@ -524,7 +527,7 @@ mod put_usage_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(201)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"apiRequestCount\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"inputCostMicroUsd\":150,\"outputCostMicroUsd\":30000,\"cacheReadCostMicroUsd\":45000,\"cacheWrite5mCostMicroUsd\":0,\"cacheWrite1hCostMicroUsd\":174850,\"peakTotalInputTokens\":61000,\"totalInputTokens\":94030,\"buckets\":[{\"bucket\":1,\"apiRequestCount\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"apiRequestCount\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"apiRequestCount\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"inputCostMicroUsd\":150,\"outputCostMicroUsd\":30000,\"cacheReadCostMicroUsd\":45000,\"cacheWrite5mCostMicroUsd\":0,\"cacheWrite1hCostMicroUsd\":174850,\"peakTotalInputTokens\":61000,\"totalInputTokens\":94030,\"buckets\":[{\"bucket\":1,\"apiRequestCount\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"apiRequestCount\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;
@@ -697,6 +700,11 @@ mod put_usage_test {
             expected_output.total_input_tokens,
             "Unexpected value for `total_input_tokens`"
         );
+        ::pretty_assertions::assert_eq!(
+            parsed.session_id,
+            expected_output.session_id,
+            "Unexpected value for `session_id`"
+        );
     }
 
     /// 同じ id で同じ本文なら 200 で、前の行を返す
@@ -707,6 +715,9 @@ mod put_usage_test {
         let expected_output = crate::operation::put_usage::PutUsageOutput::builder()
             .set_id(::std::option::Option::Some("u-2".to_owned()))
             .set_actor_id(::std::option::Option::Some(
+                "019abcde-0000-7000-8000-000000000001".to_owned(),
+            ))
+            .set_session_id(::std::option::Option::Some(
                 "019abcde-0000-7000-8000-000000000001".to_owned(),
             ))
             .set_model(::std::option::Option::Some("claude-opus-5-5".to_owned()))
@@ -751,7 +762,7 @@ mod put_usage_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"u-2\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"agent\":\"Explore\",\"speed\":\"fast\",\"serviceTier\":\"priority\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:05:00Z\",\"apiRequestCount\":1,\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":9000000000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":0,\"webSearchRequests\":0,\"webFetchRequests\":6000000000,\"costMicroUsd\":0,\"peakTotalInputTokens\":1000000,\"totalInputTokens\":9000000000,\"buckets\":[{\"bucket\":40,\"apiRequestCount\":1,\"costMicroUsd\":0}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"u-2\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"agent\":\"Explore\",\"speed\":\"fast\",\"serviceTier\":\"priority\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:05:00Z\",\"apiRequestCount\":1,\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":9000000000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":0,\"webSearchRequests\":0,\"webFetchRequests\":6000000000,\"costMicroUsd\":0,\"peakTotalInputTokens\":1000000,\"totalInputTokens\":9000000000,\"buckets\":[{\"bucket\":40,\"apiRequestCount\":1,\"costMicroUsd\":0}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;
@@ -923,6 +934,11 @@ mod put_usage_test {
             parsed.total_input_tokens,
             expected_output.total_input_tokens,
             "Unexpected value for `total_input_tokens`"
+        );
+        ::pretty_assertions::assert_eq!(
+            parsed.session_id,
+            expected_output.session_id,
+            "Unexpected value for `session_id`"
         );
     }
 }

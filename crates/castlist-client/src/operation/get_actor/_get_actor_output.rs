@@ -3,11 +3,11 @@
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetActorOutput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub id: ::std::string::String,
     /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
     pub name: ::std::string::String,
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::string::String,
     /// 出し手。
     pub issuer: ::std::string::String,
@@ -29,9 +29,9 @@ pub struct GetActorOutput {
     pub settings: ::std::vec::Vec<crate::types::Setting>,
     /// model と effort の最新（受けた順で）。1 つも無ければ無い。
     pub current_settings: ::std::option::Option<crate::types::Setting>,
-    /// このアクターへの線（受けた順）。
+    /// このセッションへの線（受けた順）。
     pub links_in: ::std::vec::Vec<crate::types::Link>,
-    /// このアクターからの線（受けた順）。
+    /// このセッションからの線（受けた順）。
     pub links_out: ::std::vec::Vec<crate::types::Link>,
     /// 今の状態。
     pub state: crate::types::ActorState,
@@ -39,7 +39,7 @@ pub struct GetActorOutput {
     pub as_of: ::aws_smithy_types::DateTime,
 }
 impl GetActorOutput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -49,7 +49,7 @@ impl GetActorOutput {
         use std::ops::Deref;
         self.name.deref()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -101,12 +101,12 @@ impl GetActorOutput {
     pub fn current_settings(&self) -> ::std::option::Option<&crate::types::Setting> {
         self.current_settings.as_ref()
     }
-    /// このアクターへの線（受けた順）。
+    /// このセッションへの線（受けた順）。
     pub fn links_in(&self) -> &[crate::types::Link] {
         use std::ops::Deref;
         self.links_in.deref()
     }
-    /// このアクターからの線（受けた順）。
+    /// このセッションからの線（受けた順）。
     pub fn links_out(&self) -> &[crate::types::Link] {
         use std::ops::Deref;
         self.links_out.deref()
@@ -154,18 +154,18 @@ pub struct GetActorOutputBuilder {
     pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl GetActorOutputBuilder {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     /// This field is required.
     pub fn id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.id = ::std::option::Option::Some(input.into());
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn set_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.id = input;
         self
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn get_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.id
     }
@@ -184,18 +184,18 @@ impl GetActorOutputBuilder {
     pub fn get_name(&self) -> &::std::option::Option<::std::string::String> {
         &self.name
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     /// This field is required.
     pub fn kind(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.kind = ::std::option::Option::Some(input.into());
         self
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn set_kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.kind = input;
         self
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn get_kind(&self) -> &::std::option::Option<::std::string::String> {
         &self.kind
     }
@@ -415,14 +415,14 @@ impl GetActorOutputBuilder {
     ///
     /// To override the contents of this collection use [`set_links_in`](Self::set_links_in).
     ///
-    /// このアクターへの線（受けた順）。
+    /// このセッションへの線（受けた順）。
     pub fn links_in(mut self, input: crate::types::Link) -> Self {
         let mut v = self.links_in.unwrap_or_default();
         v.push(input);
         self.links_in = ::std::option::Option::Some(v);
         self
     }
-    /// このアクターへの線（受けた順）。
+    /// このセッションへの線（受けた順）。
     pub fn set_links_in(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<crate::types::Link>>,
@@ -430,7 +430,7 @@ impl GetActorOutputBuilder {
         self.links_in = input;
         self
     }
-    /// このアクターへの線（受けた順）。
+    /// このセッションへの線（受けた順）。
     pub fn get_links_in(&self) -> &::std::option::Option<::std::vec::Vec<crate::types::Link>> {
         &self.links_in
     }
@@ -438,14 +438,14 @@ impl GetActorOutputBuilder {
     ///
     /// To override the contents of this collection use [`set_links_out`](Self::set_links_out).
     ///
-    /// このアクターからの線（受けた順）。
+    /// このセッションからの線（受けた順）。
     pub fn links_out(mut self, input: crate::types::Link) -> Self {
         let mut v = self.links_out.unwrap_or_default();
         v.push(input);
         self.links_out = ::std::option::Option::Some(v);
         self
     }
-    /// このアクターからの線（受けた順）。
+    /// このセッションからの線（受けた順）。
     pub fn set_links_out(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<crate::types::Link>>,
@@ -453,7 +453,7 @@ impl GetActorOutputBuilder {
         self.links_out = input;
         self
     }
-    /// このアクターからの線（受けた順）。
+    /// このセッションからの線（受けた順）。
     pub fn get_links_out(&self) -> &::std::option::Option<::std::vec::Vec<crate::types::Link>> {
         &self.links_out
     }

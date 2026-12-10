@@ -179,6 +179,15 @@ pub(crate) fn de_list_usage(
                             .transpose()?,
                         );
                     }
+                    "sessions" => {
+                        builder = builder.set_sessions(
+                            crate::protocol_serde::shape_usage_sessions::de_usage_sessions(
+                                tokens,
+                                _value,
+                                depth + 1,
+                            )?,
+                        );
+                    }
                     "usage" => {
                         builder = builder.set_usage(
                             crate::protocol_serde::shape_usage_rows::de_usage_rows(

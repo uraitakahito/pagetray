@@ -5,13 +5,13 @@
 pub struct GetTimelineOutput {
     /// 読み始める前の castlist の時刻。
     pub as_of: ::aws_smithy_types::DateTime,
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。GetGraph の `nodes` と同じ。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。GetGraph の `nodes` と同じ。
     pub nodes: ::std::vec::Vec<crate::types::GraphNode>,
     /// 組に触れる線の全部（受けた順）。GetGraph の `edges` と同じ。
     pub edges: ::std::vec::Vec<crate::types::Link>,
-    /// 点のアクターの出来事の全部（受けた順）。
+    /// 点のセッションの出来事の全部（受けた順）。
     pub events: ::std::vec::Vec<crate::types::TimelineEvent>,
-    /// 点のアクターの model と effort の行の全部（受けた順）。
+    /// 点のセッションの model と effort の行の全部（受けた順）。
     pub settings: ::std::vec::Vec<crate::types::Setting>,
 }
 impl GetTimelineOutput {
@@ -19,7 +19,7 @@ impl GetTimelineOutput {
     pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
         &self.as_of
     }
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。GetGraph の `nodes` と同じ。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。GetGraph の `nodes` と同じ。
     pub fn nodes(&self) -> &[crate::types::GraphNode] {
         use std::ops::Deref;
         self.nodes.deref()
@@ -29,12 +29,12 @@ impl GetTimelineOutput {
         use std::ops::Deref;
         self.edges.deref()
     }
-    /// 点のアクターの出来事の全部（受けた順）。
+    /// 点のセッションの出来事の全部（受けた順）。
     pub fn events(&self) -> &[crate::types::TimelineEvent] {
         use std::ops::Deref;
         self.events.deref()
     }
-    /// 点のアクターの model と effort の行の全部（受けた順）。
+    /// 点のセッションの model と effort の行の全部（受けた順）。
     pub fn settings(&self) -> &[crate::types::Setting] {
         use std::ops::Deref;
         self.settings.deref()
@@ -79,14 +79,14 @@ impl GetTimelineOutputBuilder {
     ///
     /// To override the contents of this collection use [`set_nodes`](Self::set_nodes).
     ///
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。GetGraph の `nodes` と同じ。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。GetGraph の `nodes` と同じ。
     pub fn nodes(mut self, input: crate::types::GraphNode) -> Self {
         let mut v = self.nodes.unwrap_or_default();
         v.push(input);
         self.nodes = ::std::option::Option::Some(v);
         self
     }
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。GetGraph の `nodes` と同じ。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。GetGraph の `nodes` と同じ。
     pub fn set_nodes(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<crate::types::GraphNode>>,
@@ -94,7 +94,7 @@ impl GetTimelineOutputBuilder {
         self.nodes = input;
         self
     }
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。GetGraph の `nodes` と同じ。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。GetGraph の `nodes` と同じ。
     pub fn get_nodes(&self) -> &::std::option::Option<::std::vec::Vec<crate::types::GraphNode>> {
         &self.nodes
     }
@@ -125,14 +125,14 @@ impl GetTimelineOutputBuilder {
     ///
     /// To override the contents of this collection use [`set_events`](Self::set_events).
     ///
-    /// 点のアクターの出来事の全部（受けた順）。
+    /// 点のセッションの出来事の全部（受けた順）。
     pub fn events(mut self, input: crate::types::TimelineEvent) -> Self {
         let mut v = self.events.unwrap_or_default();
         v.push(input);
         self.events = ::std::option::Option::Some(v);
         self
     }
-    /// 点のアクターの出来事の全部（受けた順）。
+    /// 点のセッションの出来事の全部（受けた順）。
     pub fn set_events(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<crate::types::TimelineEvent>>,
@@ -140,7 +140,7 @@ impl GetTimelineOutputBuilder {
         self.events = input;
         self
     }
-    /// 点のアクターの出来事の全部（受けた順）。
+    /// 点のセッションの出来事の全部（受けた順）。
     pub fn get_events(
         &self,
     ) -> &::std::option::Option<::std::vec::Vec<crate::types::TimelineEvent>> {
@@ -150,14 +150,14 @@ impl GetTimelineOutputBuilder {
     ///
     /// To override the contents of this collection use [`set_settings`](Self::set_settings).
     ///
-    /// 点のアクターの model と effort の行の全部（受けた順）。
+    /// 点のセッションの model と effort の行の全部（受けた順）。
     pub fn settings(mut self, input: crate::types::Setting) -> Self {
         let mut v = self.settings.unwrap_or_default();
         v.push(input);
         self.settings = ::std::option::Option::Some(v);
         self
     }
-    /// 点のアクターの model と effort の行の全部（受けた順）。
+    /// 点のセッションの model と effort の行の全部（受けた順）。
     pub fn set_settings(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<crate::types::Setting>>,
@@ -165,7 +165,7 @@ impl GetTimelineOutputBuilder {
         self.settings = input;
         self
     }
-    /// 点のアクターの model と effort の行の全部（受けた順）。
+    /// 点のセッションの model と effort の行の全部（受けた順）。
     pub fn get_settings(&self) -> &::std::option::Option<::std::vec::Vec<crate::types::Setting>> {
         &self.settings
     }

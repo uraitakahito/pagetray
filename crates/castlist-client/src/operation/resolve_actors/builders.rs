@@ -22,7 +22,8 @@ impl crate::operation::resolve_actors::builders::ResolveActorsInputBuilder {
 }
 /// Fluent builder constructing a request to `ResolveActors`.
 ///
-/// 鍵の付随する id（`種類:値`）から、出し手の中のアクターを引く。答えは問いと同じ順で、引けない物（知らない・鍵でない・出し手が違う）は `actor` が無い。 1 つでも形の違う参照があれば、全体を 400 で断る。
+/// 鍵の付随する id（`種類:値`）から、出し手の中のセッションを引く。答えは問いと同じ順で、引けない物（知らない・鍵でない・出し手が違う）は `actor` が無い。 1 つでも形の違う参照があれば、全体を 400 で断る。
+#[deprecated(note = "ResolveSessions を使う。5.0.0 で消す", since = "4.1.0")]
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct ResolveActorsFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,

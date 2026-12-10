@@ -395,6 +395,9 @@ mod list_actor_settings_test {
                         .set_actor_id(::std::option::Option::Some(
                             "019abcde-0000-7000-8000-000000000001".to_owned(),
                         ))
+                        .set_session_id(::std::option::Option::Some(
+                            "019abcde-0000-7000-8000-000000000001".to_owned(),
+                        ))
                         .set_model(::std::option::Option::Some("claude-opus-5-5".to_owned()))
                         .set_effort(::std::option::Option::Some("high".to_owned()))
                         .set_source(::std::option::Option::Some("requested".to_owned()))
@@ -410,6 +413,9 @@ mod list_actor_settings_test {
                     crate::types::Setting::builder()
                         .set_id(::std::option::Option::Some("t-1".to_owned()))
                         .set_actor_id(::std::option::Option::Some(
+                            "019abcde-0000-7000-8000-000000000001".to_owned(),
+                        ))
+                        .set_session_id(::std::option::Option::Some(
                             "019abcde-0000-7000-8000-000000000001".to_owned(),
                         ))
                         .set_model(::std::option::Option::Some("claude-sonnet-5".to_owned()))
@@ -430,7 +436,7 @@ mod list_actor_settings_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"settings\":[{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false},{\"id\":\"t-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-sonnet-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:01Z\",\"receivedAt\":\"2026-11-24T00:00:02Z\",\"clockSkew\":false}]}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"settings\":[{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false},{\"id\":\"t-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-sonnet-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:01Z\",\"receivedAt\":\"2026-11-24T00:00:02Z\",\"clockSkew\":false}]}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;

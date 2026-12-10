@@ -42,3 +42,23 @@ pub fn de_actor_ref(
     let value = value.to_owned();
     Ok(Some(value))
 }
+
+pub fn de_session_issuer(
+    value: &str,
+) -> std::result::Result<
+    ::std::option::Option<::std::string::String>,
+    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection,
+> {
+    let value = value.to_owned();
+    Ok(Some(value))
+}
+
+pub fn de_session_ref(
+    value: &str,
+) -> std::result::Result<
+    ::std::option::Option<::std::string::String>,
+    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection,
+> {
+    let value = value.to_owned();
+    Ok(Some(value))
+}

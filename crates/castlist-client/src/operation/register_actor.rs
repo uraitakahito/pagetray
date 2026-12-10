@@ -531,7 +531,7 @@ mod register_actor_test {
         );
     }
 
-    /// 鍵が既にあれば、そのアクターを 200 で返す
+    /// 鍵が既にあれば、そのセッションを 200 で返す
     /// Test ID: RegisterActorExisting
     #[::tokio::test]
     #[::tracing_test::traced_test]

@@ -7,6 +7,8 @@ pub struct GetHealthOutput {
     pub status: ::std::string::String,
     /// pagetray の版。
     pub version: ::std::string::String,
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    pub legacy_sender_queries: i64,
 }
 impl GetHealthOutput {
     /// いつも `ok`。
@@ -18,6 +20,10 @@ impl GetHealthOutput {
     pub fn version(&self) -> &str {
         use std::ops::Deref;
         self.version.deref()
+    }
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    pub fn legacy_sender_queries(&self) -> i64 {
+        self.legacy_sender_queries
     }
 }
 impl GetHealthOutput {
@@ -35,6 +41,7 @@ impl GetHealthOutput {
 pub struct GetHealthOutputBuilder {
     pub(crate) status: ::std::option::Option<::std::string::String>,
     pub(crate) version: ::std::option::Option<::std::string::String>,
+    pub(crate) legacy_sender_queries: ::std::option::Option<i64>,
 }
 impl GetHealthOutputBuilder {
     /// いつも `ok`。
@@ -67,6 +74,21 @@ impl GetHealthOutputBuilder {
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.version
     }
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    /// This field is required.
+    pub fn legacy_sender_queries(mut self, input: i64) -> Self {
+        self.legacy_sender_queries = ::std::option::Option::Some(input);
+        self
+    }
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    pub fn set_legacy_sender_queries(mut self, input: ::std::option::Option<i64>) -> Self {
+        self.legacy_sender_queries = input;
+        self
+    }
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    pub fn get_legacy_sender_queries(&self) -> &::std::option::Option<i64> {
+        &self.legacy_sender_queries
+    }
     /// Consumes the builder and constructs a [`GetHealthOutput`](crate::operation::get_health::GetHealthOutput).
     /// This method will fail if any of the following fields are not set:
     /// - [`status`](crate::operation::get_health::builders::GetHealthOutputBuilder::status)
@@ -90,6 +112,7 @@ impl GetHealthOutputBuilder {
                     "version was not specified but it is required when building GetHealthOutput",
                 )
             })?,
+            legacy_sender_queries: self.legacy_sender_queries.unwrap_or_default(),
         })
     }
 }

@@ -17,6 +17,12 @@ pub fn ser_get_health_output_output(
     input: &crate::output::GetHealthOutput,
 ) -> ::std::result::Result<(), ::aws_smithy_types::error::operation::SerializationError> {
     {
+        object.key("legacySenderQueries").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((input.legacy_sender_queries).into()),
+        );
+    }
+    {
         object.key("status").string(input.status.as_str());
     }
     {

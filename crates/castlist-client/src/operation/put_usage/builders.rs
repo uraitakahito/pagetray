@@ -22,7 +22,7 @@ impl crate::operation::put_usage::builders::PutUsageInputBuilder {
 }
 /// Fluent builder constructing a request to `PutUsage`.
 ///
-/// アクターのトークンの使用量を 1 行足す（2.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。 同じ id かは、`by` を引くより先に見る。 - 1 行は、アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の API リクエストのまとめ。 同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる（送り手が、増えた分を新しい id の行で送る）。 PutSetting の「最新と同じなら足さない」は無い（同じかは、id と本文だけで決める）。 - 読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・`buckets` の段ごとの数）を足し、 `peakTotalInputTokens` は大きい方を取る。 - 名（3.0.0 から）: 前の名 `turns`・`maxContext`・段の `turns` を外し、`apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` が要る欄になった（2.5.0 は 2 つを並べた）。本文の写し（同じ本文かを見る物）は、前の名の鍵で組む （2.5.0 までに受けた行の送り直しも、同じ写しになる）。 - `fromAt`・`toAt` は区間の初めの API リクエストと終わりの API リクエストの時刻。`fromAt` は `toAt` より後でなく、2 つは同じ UTC の時（年月日と時が同じ）の内（違えば 400）。 ミリ秒まで残す（それより下は切る）。 - `buckets` は、total input tokens の段ごとの数。同じ `bucket` は 1 度だけで、`apiRequestCount` の和は行の `apiRequestCount` と、`costMicroUsd` の和は行の `costMicroUsd` と合う（違えば 400）。並びは問わない（答えは `bucket` の順）。 - 額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・ `cacheWrite1hCostMicroUsd`）は、5 つみな付けるか、みな付けない（一部だけなら 400）。付ければ、和は行の `costMicroUsd` と合う（違えば 400）。付けない行は、答えにも欄ごと無い。読む側は、在る行の内訳だけを足す。 - 知らない model の名は、初めて来た時に一覧に足す。
+/// セッションのトークンの使用量を 1 行足す（2.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。 同じ id かは、`by` を引くより先に見る。 - 1 行は、セッション 1 つの、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の API リクエストのまとめ。 同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる（送り手が、増えた分を新しい id の行で送る）。 PutSetting の「最新と同じなら足さない」は無い（同じかは、id と本文だけで決める）。 - 読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・`buckets` の段ごとの数）を足し、 `peakTotalInputTokens` は大きい方を取る。 - 名（3.0.0 から）: 前の名 `turns`・`maxContext`・段の `turns` を外し、`apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` が要る欄になった（2.5.0 は 2 つを並べた）。本文の写し（同じ本文かを見る物）は、前の名の鍵で組む （2.5.0 までに受けた行の送り直しも、同じ写しになる）。 - `fromAt`・`toAt` は区間の初めの API リクエストと終わりの API リクエストの時刻。`fromAt` は `toAt` より後でなく、2 つは同じ UTC の時（年月日と時が同じ）の内（違えば 400）。 ミリ秒まで残す（それより下は切る）。 - `buckets` は、total input tokens の段ごとの数。同じ `bucket` は 1 度だけで、`apiRequestCount` の和は行の `apiRequestCount` と、`costMicroUsd` の和は行の `costMicroUsd` と合う（違えば 400）。並びは問わない（答えは `bucket` の順）。 - 額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・ `cacheWrite1hCostMicroUsd`）は、5 つみな付けるか、みな付けない（一部だけなら 400）。付ければ、和は行の `costMicroUsd` と合う（違えば 400）。付けない行は、答えにも欄ごと無い。読む側は、在る行の内訳だけを足す。 - 知らない model の名は、初めて来た時に一覧に足す。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct PutUsageFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -142,17 +142,17 @@ impl PutUsageFluentBuilder {
     pub fn get_issuer(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_issuer()
     }
-    /// トークンを使ったアクター（鍵の付随する id）。
+    /// トークンを使ったセッション（鍵の付随する id）。
     pub fn by(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.by(input.into());
         self
     }
-    /// トークンを使ったアクター（鍵の付随する id）。
+    /// トークンを使ったセッション（鍵の付随する id）。
     pub fn set_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_by(input);
         self
     }
-    /// トークンを使ったアクター（鍵の付随する id）。
+    /// トークンを使ったセッション（鍵の付随する id）。
     pub fn get_by(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_by()
     }

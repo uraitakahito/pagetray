@@ -9,9 +9,9 @@ pub struct PutLinkInput {
     pub issuer: ::std::option::Option<::std::string::String>,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::option::Option<::std::string::String>,
-    /// 起こした・前のアクター（鍵の付随する id）。
+    /// 起こした・前のセッション（鍵の付随する id）。
     pub from: ::std::option::Option<::std::string::String>,
-    /// 起こされた・後を継いだアクター（鍵の付随する id）。
+    /// 起こされた・後を継いだセッション（鍵の付随する id）。
     pub to: ::std::option::Option<::std::string::String>,
     /// 送り手の時刻。
     pub sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -29,11 +29,11 @@ impl PutLinkInput {
     pub fn r#type(&self) -> ::std::option::Option<&str> {
         self.r#type.as_deref()
     }
-    /// 起こした・前のアクター（鍵の付随する id）。
+    /// 起こした・前のセッション（鍵の付随する id）。
     pub fn from(&self) -> ::std::option::Option<&str> {
         self.from.as_deref()
     }
-    /// 起こされた・後を継いだアクター（鍵の付随する id）。
+    /// 起こされた・後を継いだセッション（鍵の付随する id）。
     pub fn to(&self) -> ::std::option::Option<&str> {
         self.to.as_deref()
     }
@@ -108,33 +108,33 @@ impl PutLinkInputBuilder {
     pub fn get_type(&self) -> &::std::option::Option<::std::string::String> {
         &self.r#type
     }
-    /// 起こした・前のアクター（鍵の付随する id）。
+    /// 起こした・前のセッション（鍵の付随する id）。
     /// This field is required.
     pub fn from(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.from = ::std::option::Option::Some(input.into());
         self
     }
-    /// 起こした・前のアクター（鍵の付随する id）。
+    /// 起こした・前のセッション（鍵の付随する id）。
     pub fn set_from(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.from = input;
         self
     }
-    /// 起こした・前のアクター（鍵の付随する id）。
+    /// 起こした・前のセッション（鍵の付随する id）。
     pub fn get_from(&self) -> &::std::option::Option<::std::string::String> {
         &self.from
     }
-    /// 起こされた・後を継いだアクター（鍵の付随する id）。
+    /// 起こされた・後を継いだセッション（鍵の付随する id）。
     /// This field is required.
     pub fn to(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.to = ::std::option::Option::Some(input.into());
         self
     }
-    /// 起こされた・後を継いだアクター（鍵の付随する id）。
+    /// 起こされた・後を継いだセッション（鍵の付随する id）。
     pub fn set_to(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.to = input;
         self
     }
-    /// 起こされた・後を継いだアクター（鍵の付随する id）。
+    /// 起こされた・後を継いだセッション（鍵の付随する id）。
     pub fn get_to(&self) -> &::std::option::Option<::std::string::String> {
         &self.to
     }

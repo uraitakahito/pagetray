@@ -8,6 +8,8 @@ pub struct GetHealthOutput {
     pub status: ::std::string::String,
     /// pagetray の版。
     pub version: ::std::string::String,
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    pub legacy_sender_queries: i64,
 }
 impl GetHealthOutput {
     /// いつも `ok`。
@@ -19,6 +21,10 @@ impl GetHealthOutput {
     pub fn version(&self) -> &str {
         use std::ops::Deref;
         self.version.deref()
+    }
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    pub fn legacy_sender_queries(&self) -> i64 {
+        self.legacy_sender_queries
     }
 }
 impl GetHealthOutput {
@@ -268,6 +274,7 @@ pub mod get_health_output {
     pub struct Builder {
         pub(crate) status: ::std::option::Option<::std::string::String>,
         pub(crate) version: ::std::option::Option<::std::string::String>,
+        pub(crate) legacy_sender_queries: ::std::option::Option<i64>,
     }
     impl Builder {
         /// いつも `ok`。
@@ -278,6 +285,11 @@ pub mod get_health_output {
         /// pagetray の版。
         pub fn version(mut self, input: ::std::string::String) -> Self {
             self.version = Some(input);
+            self
+        }
+        /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+        pub fn legacy_sender_queries(mut self, input: i64) -> Self {
+            self.legacy_sender_queries = Some(input);
             self
         }
         /// Consumes the builder and constructs a [`GetHealthOutput`](crate::output::GetHealthOutput).
@@ -293,6 +305,7 @@ pub mod get_health_output {
             Ok(crate::output::GetHealthOutput {
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
                 version: self.version.ok_or(ConstraintViolation::MissingVersion)?,
+                legacy_sender_queries: self.legacy_sender_queries.unwrap_or(0i64),
             })
         }
     }

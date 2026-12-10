@@ -186,6 +186,11 @@ impl ::aws_smithy_runtime_api::client::interceptors::Intercept
                 captured.insert("nextToken", value);
             }
         }
+        if requested.should_capture("sessionId") {
+            if let ::std::option::Option::Some(value) = input.session_id.as_deref() {
+                captured.insert("sessionId", value);
+            }
+        }
 
         cfg.interceptor_state().store_put(captured);
         ::std::result::Result::Ok(())
@@ -311,6 +316,11 @@ impl ::aws_smithy_runtime_api::client::ser_de::SerializeRequest for ListUsageReq
                 if let ::std::option::Option::Some(inner_7) = &_input.next_token {
                     {
                         query.push_kv("nextToken", &::aws_smithy_http::query::fmt_string(inner_7));
+                    }
+                }
+                if let ::std::option::Option::Some(inner_8) = &_input.session_id {
+                    {
+                        query.push_kv("sessionId", &::aws_smithy_http::query::fmt_string(inner_8));
                     }
                 }
                 ::std::result::Result::Ok(())
@@ -439,7 +449,7 @@ mod list_usage_test {
         ::pretty_assertions::assert_eq!(uri.path(), "/api/usage", "path was incorrect");
     }
 
-    /// 行は PutUsage の答えと同じ形。actors は、頁に出てきたアクターを 1 度ずつ
+    /// 行は PutUsage の答えと同じ形。actors は、頁に出てきたセッションを 1 度ずつ
     /// Test ID: ListUsageResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -452,6 +462,9 @@ mod list_usage_test {
                 crate::types::Usage::builder()
                     .set_id(::std::option::Option::Some("u-1".to_owned()))
                     .set_actor_id(::std::option::Option::Some(
+                        "019abcde-0000-7000-8000-000000000001".to_owned(),
+                    ))
+                    .set_session_id(::std::option::Option::Some(
                         "019abcde-0000-7000-8000-000000000001".to_owned(),
                     ))
                     .set_model(::std::option::Option::Some("claude-opus-5-5".to_owned()))
@@ -512,13 +525,27 @@ mod list_usage_test {
                     .build()
                     .unwrap(),
             ]))
+            .set_sessions(::std::option::Option::Some(vec![
+                crate::types::UsageSession::builder()
+                    .set_id(::std::option::Option::Some(
+                        "019abcde-0000-7000-8000-000000000001".to_owned(),
+                    ))
+                    .set_name(::std::option::Option::Some("se.1".to_owned()))
+                    .set_labels(::std::option::Option::Some({
+                        let mut ret = ::std::collections::HashMap::new();
+                        ret.insert("project".to_owned(), "castlist".to_owned());
+                        ret
+                    }))
+                    .build()
+                    .unwrap(),
+            ]))
             .set_next_token(::std::option::Option::Some("abc".to_owned()))
             .build()
             .unwrap();
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T12:00:00Z\",\"usage\":[{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"apiRequestCount\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"peakTotalInputTokens\":61000,\"totalInputTokens\":94030,\"buckets\":[{\"bucket\":1,\"apiRequestCount\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"apiRequestCount\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}],\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"nextToken\":\"abc\"}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T12:00:00Z\",\"usage\":[{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"apiRequestCount\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"peakTotalInputTokens\":61000,\"totalInputTokens\":94030,\"buckets\":[{\"bucket\":1,\"apiRequestCount\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"apiRequestCount\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}],\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"nextToken\":\"abc\"}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;
@@ -570,6 +597,11 @@ mod list_usage_test {
             expected_output.next_token,
             "Unexpected value for `next_token`"
         );
+        ::pretty_assertions::assert_eq!(
+            parsed.sessions,
+            expected_output.sessions,
+            "Unexpected value for `sessions`"
+        );
     }
 
     /// 行が無ければ、どちらの並びも空で、nextToken が無い
@@ -583,18 +615,15 @@ mod list_usage_test {
             ))
             .set_usage(::std::option::Option::Some(vec![]))
             .set_actors(::std::option::Option::Some(vec![]))
+            .set_sessions(::std::option::Option::Some(vec![]))
             .build()
             .unwrap();
-        let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(
-            ::http_1x::response::Builder::new()
-                .header("Content-Type", "application/json")
-                .status(200)
-                .body(::aws_smithy_types::body::SdkBody::from(
-                    "{\"asOf\":\"2026-11-24T12:00:00Z\",\"usage\":[],\"actors\":[]}",
-                ))
-                .unwrap(),
-        )
-        .unwrap();
+        let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
+        .header("Content-Type", "application/json")
+        .status(200)
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T12:00:00Z\",\"usage\":[],\"actors\":[],\"sessions\":[]}"))
+                    .unwrap()
+                    ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;
         use ::aws_smithy_runtime_api::client::ser_de::DeserializeResponse;
 
@@ -643,6 +672,11 @@ mod list_usage_test {
             parsed.next_token,
             expected_output.next_token,
             "Unexpected value for `next_token`"
+        );
+        ::pretty_assertions::assert_eq!(
+            parsed.sessions,
+            expected_output.sessions,
+            "Unexpected value for `sessions`"
         );
     }
 }

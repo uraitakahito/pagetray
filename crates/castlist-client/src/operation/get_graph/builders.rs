@@ -22,7 +22,7 @@ impl crate::operation::get_graph::builders::GetGraphInputBuilder {
 }
 /// Fluent builder constructing a request to `GetGraph`.
 ///
-/// 図（タイムライン・相関図）の点と線。`label`（`鍵:値`）と、登録を受けた時刻（`receivedAt`）の窓（`from`・`to`。両端を含む）で アクターの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のアクター（一歩だけ）も含める（人の根が切れないように）。 どれも無ければ全部のアクター。点も線も受けた順（seq）。重い読みの接続（2 本）だけを使い、引き当てなどの軽い読みを待たせない。 引数はどれも 1 つだけ（restJson1 は、2 度付ければ初めの物を使う）。
+/// 図（タイムライン・相関図）の点と線。`label`（`鍵:値`）と、登録を受けた時刻（`receivedAt`）の窓（`from`・`to`。両端を含む）で セッションの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）も含める（人の根が切れないように）。 どれも無ければ全部のセッション。点も線も受けた順（seq）。重い読みの接続（2 本）だけを使い、引き当てなどの軽い読みを待たせない。 引数はどれも 1 つだけ（restJson1 は、2 度付ければ初めの物を使う）。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct GetGraphFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -114,17 +114,17 @@ impl GetGraphFluentBuilder {
         self.config_override = config_override;
         self
     }
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub fn label(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.label(input.into());
         self
     }
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub fn set_label(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_label(input);
         self
     }
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub fn get_label(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_label()
     }

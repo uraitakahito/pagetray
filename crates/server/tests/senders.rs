@@ -1,5 +1,5 @@
 //! 送り手の記録（処理より先に書く）。メッセージの記録を「送った側」が置く時（状態が `waiting`・`carried`）に、
-//! 付随する id（`actorIssuer`・`actorRef`）で castlist に送り手を聞き（生成した castlist の client。TLS の無い HTTP/1.1・1 秒・
+//! 付随する id（`sessionIssuer`・`sessionRef`。古い名 `actorIssuer`・`actorRef` は tests/legacy.rs）で castlist に送り手を聞き（生成した castlist の client。TLS の無い HTTP/1.1・1 秒・
 //! 送り直さない）、その答えを残す。castlist は、試験の中で待ち受ける偽物（common/castlist.rs）。
 //! 決まりは docs/src/api.md の「送り手」。書き足しと送り手の決まり（送った側の書き込みだけ）は tests/messages.rs が見る。
 //! 2.x では、ページと file を置く時にも同じ決まりで聞いていた（3.0.0 で artifact-shelf に移した）。
@@ -17,9 +17,9 @@ use pagetray_server::castlist::Castlist;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-const AS_A: &str = "actorIssuer=tpm&actorRef=claude.session%3Aa";
-const AS_PM: &str = "actorIssuer=tpm&actorRef=tpm.person%3Apm";
-const NOBODY: &str = "actorIssuer=tpm&actorRef=claude.session%3Anobody";
+const AS_A: &str = "sessionIssuer=tpm&sessionRef=claude.session%3Aa";
+const AS_PM: &str = "sessionIssuer=tpm&sessionRef=tpm.person%3Apm";
+const NOBODY: &str = "sessionIssuer=tpm&sessionRef=claude.session%3Anobody";
 
 /// 何も残っていないか（メッセージの記録・送り手）。
 async fn nothing_stored(app: &App) {
@@ -56,6 +56,7 @@ async fn a_message_from_a_known_sender_keeps_the_answer() {
         json!({
             "issuer": "tpm",
             "ref": "claude.session:a",
+            "session": { "id": ACTOR_A, "name": NAME_A, "kind": "ai" },
             "actor": { "id": ACTOR_A, "name": NAME_A, "kind": "ai" },
             "resolvedAt": AS_OF,
         })
@@ -85,9 +86,9 @@ async fn a_message_from_a_known_sender_keeps_the_answer() {
 
     let (status, _, json) = app.put_message("p", "m-2", AS_PM, message()).await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
-    assert_eq!(json["sender"]["actor"]["id"], ACTOR_B);
-    assert_eq!(json["sender"]["actor"]["name"], NAME_B);
-    assert_eq!(json["sender"]["actor"]["kind"], "human");
+    assert_eq!(json["sender"]["session"]["id"], ACTOR_B);
+    assert_eq!(json["sender"]["session"]["name"], NAME_B);
+    assert_eq!(json["sender"]["session"]["kind"], "human");
     assert_eq!(fake.requests().len(), 2);
 }
 
@@ -104,7 +105,7 @@ async fn every_put_adds_its_own_sender_row() {
     assert_eq!(distinct, 2);
 }
 
-/// castlist への要求: `POST /api/resolve`、`Host: 127.0.0.1`（castlist はほかの Host を断る。つなぐ先の名が
+/// castlist への要求: `POST /api/sessions/resolve`、`Host: 127.0.0.1`（castlist はほかの Host を断る。つなぐ先の名が
 /// localhost でも）、`Origin` は付けない、本文は issuer と refs。
 #[tokio::test]
 async fn castlist_is_asked_as_127_0_0_1_without_an_origin() {
@@ -115,7 +116,7 @@ async fn castlist_is_asked_as_127_0_0_1_without_an_origin() {
     assert_eq!(requests.len(), 1, "{requests:?}");
     let (head, body) = requests[0].split_once("\r\n\r\n").unwrap();
     let mut lines = head.split("\r\n");
-    assert_eq!(lines.next(), Some("POST /api/resolve HTTP/1.1"));
+    assert_eq!(lines.next(), Some("POST /api/sessions/resolve HTTP/1.1"));
     let headers: Vec<(String, String)> = lines
         .map(|l| {
             let (name, value) = l.split_once(':').unwrap();
@@ -182,26 +183,33 @@ async fn when_castlist_answers_an_error_nothing_is_stored() {
 async fn when_the_answer_is_unreadable_nothing_is_stored() {
     let known =
         r#"{"id":"019a0000-0000-7000-8000-00000000000a","name":"t-23zs.swe.1","kind":"ai"}"#;
-    let with_actor = |actor: &str| {
-        format!(r#"{{"asOf":"{AS_OF}","results":[{{"ref":"claude.session:a","actor":{actor}}}]}}"#)
+    let with_session = |session: &str| {
+        format!(
+            r#"{{"asOf":"{AS_OF}","results":[{{"ref":"claude.session:a","session":{session}}}]}}"#
+        )
     };
     for body in [
         "not json".to_owned(),
         "{}".to_owned(),
         // 聞いていない送り手の答え。
-        format!(r#"{{"asOf":"{AS_OF}","results":[{{"ref":"claude.session:b","actor":{known}}}]}}"#),
+        format!(
+            r#"{{"asOf":"{AS_OF}","results":[{{"ref":"claude.session:b","session":{known}}}]}}"#
+        ),
         // 時刻の無い答え・読めない時刻。
-        format!(r#"{{"results":[{{"ref":"claude.session:a","actor":{known}}}]}}"#),
-        with_actor(known).replace(AS_OF, "yesterday"),
+        format!(r#"{{"results":[{{"ref":"claude.session:a","session":{known}}}]}}"#),
+        with_session(known).replace(AS_OF, "yesterday"),
         // id に、URL を壊す字がある・id が無い。
-        with_actor(&known.replace("019a0000-", "../")),
-        with_actor(r#"{"name":"t-23zs.swe.1","kind":"ai"}"#),
+        with_session(&known.replace("019a0000-", "../")),
+        with_session(r#"{"name":"t-23zs.swe.1","kind":"ai"}"#),
+        // 欄の無い session（生成した client は空の字で埋める。castlist 4.1.0 の取り決めでは、空も無いのと同じく読めない）。
+        with_session("{}"),
+        with_session(r#"{"id":"019a0000-0000-7000-8000-00000000000a","name":"t-23zs.swe.1"}"#),
         // 種類が ai・human でない。
-        with_actor(&known.replace(r#""ai""#, r#""robot""#)),
+        with_session(&known.replace(r#""ai""#, r#""robot""#)),
         // 名が空・129 字・制御字を持つ。
-        with_actor(&known.replace("t-23zs.swe.1", "")),
-        with_actor(&known.replace("t-23zs.swe.1", &"a".repeat(129))),
-        with_actor(&known.replace("t-23zs.swe.1", "a\\u0007b")),
+        with_session(&known.replace("t-23zs.swe.1", "")),
+        with_session(&known.replace("t-23zs.swe.1", &"a".repeat(129))),
+        with_session(&known.replace("t-23zs.swe.1", "a\\u0007b")),
     ] {
         let fake = Fake::body(body.clone()).await;
         let app = App::with_castlist(&fake.url).await;
@@ -212,11 +220,11 @@ async fn when_the_answer_is_unreadable_nothing_is_stored() {
     }
     // 128 字の名は受ける。
     let long = "a".repeat(128);
-    let fake = Fake::body(with_actor(&known.replace("t-23zs.swe.1", &long))).await;
+    let fake = Fake::body(with_session(&known.replace("t-23zs.swe.1", &long))).await;
     let app = App::with_castlist(&fake.url).await;
     let (status, _, json) = put(&app, "p", AS_A).await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
-    assert_eq!(json["sender"]["actor"]["name"], long);
+    assert_eq!(json["sender"]["session"]["name"], long);
 }
 
 /// chunked の答えも読む。
@@ -229,7 +237,7 @@ async fn a_chunked_answer_is_read() {
     let app = App::with_castlist(&fake.url).await;
     let (status, _, json) = put(&app, "p", AS_A).await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
-    assert_eq!(json["sender"]["actor"]["name"], NAME_A);
+    assert_eq!(json["sender"]["session"]["name"], NAME_A);
 }
 
 /// castlist に登録の無い送り手は 400 `ValidationException`（castlist の PutEvent が、引けない `by` を 400 にするのと同じ）。
@@ -257,7 +265,7 @@ async fn a_sender_castlist_does_not_know_is_refused() {
         json["message"],
         "castlist に登録の無い送り手（claude.session:nobody）"
     );
-    assert_eq!(json["fieldList"][0]["path"], "/actorRef", "{json}");
+    assert_eq!(json["fieldList"][0]["path"], "/sessionRef", "{json}");
     assert_eq!(json["fieldList"][0]["message"], json["message"], "{json}");
     assert_eq!(fake.requests().len(), 1);
     nothing_stored(&app).await;
@@ -320,7 +328,7 @@ async fn waiting_for_castlist_does_not_hold_the_write_connection() {
     for put in puts {
         let (status, json) = put.await.unwrap();
         assert_eq!(status, StatusCode::CREATED, "{json}");
-        assert_eq!(json["sender"]["actor"]["name"], NAME_A, "{json}");
+        assert_eq!(json["sender"]["session"]["name"], NAME_A, "{json}");
     }
     assert_eq!(app.count("senders").await, 10);
     assert_eq!(fake.requests().len(), 10);

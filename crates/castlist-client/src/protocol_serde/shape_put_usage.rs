@@ -386,6 +386,15 @@ pub(crate) fn de_put_usage(
                             .transpose()?,
                         );
                     }
+                    "sessionId" => {
+                        builder = builder.set_session_id(
+                            ::aws_smithy_json::deserialize::token::expect_string_or_null(
+                                tokens.next(),
+                            )?
+                            .map(|s| s.to_unescaped().map(|u| u.into_owned()))
+                            .transpose()?,
+                        );
+                    }
                     "speed" => {
                         builder = builder.set_speed(
                             ::aws_smithy_json::deserialize::token::expect_string_or_null(

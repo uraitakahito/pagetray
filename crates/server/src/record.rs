@@ -7,25 +7,28 @@ use crate::datetime;
 use crate::db::MessageRow;
 
 /// 送り手の列（senders を left join した物）を、答えの送り手の欄にする。付随する id が無ければ無い。
-/// castlist の答え（アクターと答えた時刻）は、ある時だけ。
+/// castlist の答え（セッションと答えた時刻）は、ある時だけ。答えは `session` と古い名 `actor` の両方に載せる（4.0.0 で
+/// `actor` を落とす）。
+#[allow(deprecated)]
 fn sender(
     issuer: Option<String>,
     r#ref: Option<String>,
-    actor: (Option<String>, Option<String>, Option<String>),
+    session: (Option<String>, Option<String>, Option<String>),
     resolved_at: Option<&str>,
 ) -> Result<Option<Sender>, String> {
     let (Some(issuer), Some(r#ref)) = (issuer, r#ref) else {
         return Ok(None);
     };
-    let actor = match actor {
+    let session = match session {
         (Some(id), Some(name), Some(kind)) => Some(ActorSummary { id, name, kind }),
         _ => None,
     };
     Ok(Some(Sender {
         issuer,
         r#ref,
-        resolved_at: actor.as_ref().and(resolved_at.map(datetime).transpose()?),
-        actor,
+        resolved_at: session.as_ref().and(resolved_at.map(datetime).transpose()?),
+        actor: session.clone(),
+        session,
     }))
 }
 

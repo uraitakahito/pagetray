@@ -413,7 +413,7 @@ mod put_link_test {
         ::pretty_assertions::assert_eq!(uri.path(), "/api/links/l-1", "path was incorrect");
     }
 
-    /// 新しく足せば 201 で、足した行を返す（from と to はアクターの id）
+    /// 新しく足せば 201 で、足した行を返す（from と to はセッションの id）
     /// Test ID: PutLinkCreated
     #[::tokio::test]
     #[::tracing_test::traced_test]

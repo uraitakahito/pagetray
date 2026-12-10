@@ -14,7 +14,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 |---|---|
 | 道の頭 | API は `/api/` の下。`/healthz` だけは外 |
 | protocol | `aws.protocols#restJson1`。誤りの種類は header `X-Amzn-Errortype` と本文の `message` |
-| 欄と引数の名 | camelCase（`actorIssuer`・`actorRef`・`sentAt`・`deliveredAt`・`replyTo`・`createdAt`・`updatedAt`・`maxResults`・`nextToken`） |
+| 欄と引数の名 | camelCase（`sessionIssuer`・`sessionRef`・`sentAt`・`deliveredAt`・`replyTo`・`createdAt`・`updatedAt`・`maxResults`・`nextToken`） |
 | 時刻 | RFC 3339 の UTC（末尾 `Z`。`ai.common#DateTime`）。時差の付いた時刻（`+09:00`）は生成した層が 400 で断る。残す字は UTC・ミリ秒まで・24 字（`2026-11-24T00:00:00.000Z`）にそろえ、字の順が時刻の順になる |
 | 誤り | 定義に書いた型だけ: 400 `ValidationException`・500 `InternalError`（server の中の失敗。訳は記録に書き、答えは決まった字。`@retryable` は付けない）・503 `Unavailable`（混んでいる・時間切れ・呼ぶ先の castlist が答えない。`@retryable`）。守りの層が断る 403 `Forbidden`・413 `PayloadTooLarge`・503 `Unavailable` は、service の `errors` に置き、どの操作の誤りにも入る。生成した層の外の道（SSE・backup・logs）の誤りも、同じ形で返す（logs の 404 `NotFound` も）。生成した層が自分で返す物は、知らない道の 404 `UnknownOperationException`（本文は `{}`）・知っている道の違う method の 405・読めない引数の 400 `SerializationException`・違う `Content-Type` の 415 `UnsupportedMediaTypeException` |
 | 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（2.1.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語**。日本語で受けるには `Accept-Language: ja` を付ける（[CLI](cli.md) と roster と callboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。守りの層と手の道（backup・logs）が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る（足し方は [開発](development.md) の「外に出す文」） |
@@ -30,8 +30,8 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 | 操作 | 道 |
 |---|---|
-| `GetHealth` | `GET /healthz`（`{"status":"ok","version":…}`） |
-| `PutMessage` | `PUT /api/projects/{project}/messages/{id}`（本文は JSON。引数 `actorIssuer`・`actorRef`） |
+| `GetHealth` | `GET /healthz`（`{"status":"ok","version":…,"legacySenderQueries":…}`。数は下の「送り手の古い名」） |
+| `PutMessage` | `PUT /api/projects/{project}/messages/{id}`（本文は JSON。引数 `sessionIssuer`・`sessionRef`。古い名 `actorIssuer`・`actorRef` も 4.0.0 まで受ける） |
 | `ListMessages` | `GET /api/messages`（引数 `project`・`key`・`to`・`from`・`state`・`heading`・`q`・`sort`・`maxResults`・`nextToken`） |
 | `GetMessageFacets` | `GET /api/messages/facets`（引数 `to`・`from`・`key`。1.2.0 から） |
 
@@ -43,27 +43,39 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 
 ## 送り手
 
-メッセージの記録の「送った側」の書き込み（下の「書き足しの決まり」）に付随する id（`actorIssuer`・`actorRef`）を書けば、[castlist](glossary.md)（アクターの本当の id と名を持つ、pagetray を動かす機械の別の container のサーバー）に送り手を聞き、答えと一緒に残す。後から castlist の答えが変わっても、残した物は変えない。
+メッセージの記録の「送った側」の書き込み（下の「書き足しの決まり」）に付随する id（`sessionIssuer`・`sessionRef`）を書けば、[castlist](glossary.md)（セッションの本当の id と名を持つ、pagetray を動かす機械の別の container のサーバー）に送り手を聞き、答えと一緒に残す。後から castlist の答えが変わっても、残した物は変えない。
 
 - castlist の居場所は `PAGETRAY_CASTLIST_URL`（聞く先）。`http://<host>:<port>` の形だけ（後ろの `/` はよい。path・利用者の名・`https://`・port の無い物・port 0 は、起きる前に断る）。空か無ければ castlist は無い。起こす binary（`pagetray-server`。下の「起こし方」）が、DB を開く前に `Castlist::from_env` で見て、形が違えば止まる。画面の link の頭 `PAGETRAY_CASTLIST_LINK_URL` は、2.0.0 で画面と一緒に無くした（書いてあっても読まない。形の違う値でも起きる）。
-- 聞くのは `ResolveActors`（`POST /api/resolve`、本文 `{"issuer":…,"refs":[…]}`）を 1 度。castlist の定義から作った client（`crates/castlist-client/`）で呼ぶ。書く取引を始める前に聞く（castlist を待つ間、書く接続を握らない）。
+- 聞くのは `ResolveSessions`（`POST /api/sessions/resolve`、本文 `{"issuer":…,"refs":[…]}`）を 1 度。castlist の定義から作った client（`crates/castlist-client/`）で呼ぶ。書く取引を始める前に聞く（castlist を待つ間、書く接続を握らない）。
 - HTTP の client は、`aws-smithy-http-client` の hyper の作りの、TLS の無い HTTP/1.1（`Builder::new().build_http()`。features は `default-client` だけ。`default-client` は証明書を読む crate（`rustls-native-certs`・`rustls-pki-types`）を引くが、TLS の実装（rustls・aws-lc・ring・s2n）は入らない）。接続は使い回さない（`pool_max_idle_per_host(0)`。1 度ごとにつなぐので、castlist が閉じた古い接続で落ちることがない）。
 - 待つのは 1 度に 1 秒（つなぐ・送る・答えを読み終えるまでの全部。client の `operation_timeout`）。送り直さない（`RetryConfig::disabled()`。castlist の `Unavailable` は `@retryable` だが、送り直すかは pagetray の呼び手が決める）。
 - castlist は `Host` が 127.0.0.1・localhost でない要求と、`Origin` の付いた書く要求を断るので、つなぐ先がどこでも `Host: 127.0.0.1` で送り、`Origin` は付けない。
-- 答えの見方: 聞いた `ref` の答えが無い・`asOf` が無い（生成した client は、答えに無い `@required` の欄を既定の値で埋めるので、1970 年の初めの時刻は無い物とする）・アクターの `id` が `ai.common#ActorId` の形でない（答えに入れて返す）・`kind` が `ai`・`human` でない・`name` が 1〜128 字でないか制御字を持つ、のどれかなら読めない答えとする。答えの大きさの上限は持たず、1 秒の時間切れに任せる。
+- 答えの見方: 聞いた `ref` の答えが無い・`asOf` が無い（生成した client は、答えに無い `@required` の欄を既定の値で埋めるので、1970 年の初めの時刻は無い物とする）・セッションの `id` が `ai.common#ActorId` の形でない（答えに入れて返す）・`kind` が `ai`・`human` でない・`name` が 1〜128 字でないか制御字を持つ、のどれかなら読めない答えとする。答えの大きさの上限は持たず、1 秒の時間切れに任せる。
 
 | castlist の答え | pagetray の答え | 残す物 |
 |---|---|---|
-| 送り手を知っている | 201 か 200。`sender` に `issuer`・`ref`・`actor`（`id`・`name`・`kind`）・`resolvedAt`（答えの `asOf`） | 記録と、送り手の行（答えた時刻は残す字の 24 字） |
-| 送り手を知らない（`actor` が無い） | 400 `ValidationException`（`message` は、日本語なら「castlist に登録の無い送り手（…）」。`fieldList` の path は `/actorRef`） | 何も残さない（書き足しなら何も替えない） |
+| 送り手を知っている | 201 か 200。`sender` に `issuer`・`ref`・`session`（`id`・`name`・`kind`。古い名 `actor` にも同じ物）・`resolvedAt`（答えの `asOf`） | 記録と、送り手の行（答えた時刻は残す字の 24 字） |
+| 送り手を知らない（`session` が無い） | 400 `ValidationException`（`message` は、日本語なら「castlist に登録の無い送り手（…）」。`fieldList` の path は `/sessionRef`。古い名で書いた要求には `/actorRef`） | 何も残さない（書き足しなら何も替えない） |
 | つながらない・1 秒で答えない・2xx でない・読めない | 503 `Unavailable`（`message` は、聞けない訳ごとの 1 文で、頼みの言語。日本語なら「castlist に聞けない（訳）。…」。訳は記録にも書く。記録の訳は、頼みの言語に依らない決まった英語の字（`castlist: cannot connect ref=…` の形。訳は `no answer within 1 second`・`cannot connect`・`castlist returned <status>`・`cannot read the answer`・`the answer has an unexpected shape`・`the answer lacks the sender that was asked for` の 6 つ）で、答えと同じ粗さ。つなぎの誤りの細かい字（hyper の誤り）は、答えにも記録にも書かない） | 何も残さない |
 | castlist が無い（`PAGETRAY_CASTLIST_URL` が空） | 201 か 200。`sender` は `issuer`・`ref` だけ | 記録と、答えの欄の空の送り手の行 |
 
-呼び手は、`fieldList` に `/actorRef` のある 400 を「castlist に登録が無い送り手（session が castlist に登録されてから打ち直す）」と見分ける。503 は、少し待ってから送り直す。
+呼び手は、`fieldList` に `/sessionRef`（古い名で書いたなら `/actorRef`）のある 400 を「castlist に登録が無い送り手（session が castlist に登録されてから打ち直す）」と見分ける。503 は、少し待ってから送り直す。
 
 - 知らない送り手を 400 にするのは、castlist の `PutEvent` が、引けない `by` を 400 `ValidationException` にするのと同じにするため（誤りの型を増やさない）。
 - 送り手の行は足すだけ（trigger が書き換えと消すのを断る）で、記録の送り手を入れるたびに 1 行（同じ送り手でもまとめない）。記録と同じ取引で足す。2.x のページと file の送り手の行は、3.0.0 の移行でページと file の表を落とした後も残る（足すだけの表なので消さない）。
-- `sender` は `ai.pagetray#Sender`（`actor` は castlist と同じ `ai.common#ActorSummary`）。server の骨は、答えにだけ使う形の決まり（`ActorSummary` の `id`・`kind` の `@pattern`）にも使わない検査の関数を作るので、`ci/gen.sh` が骨の `lib.rs` の頭に `#![allow(dead_code)]` を足す。
+- `sender` は `ai.pagetray#Sender`（`session` と古い名 `actor` は castlist と同じ `ai.common#ActorSummary`。castlist 4.1.0 の定義を写したら `SessionSummary` にする）。server の骨は、答えにだけ使う形の決まり（`ActorSummary` の `id`・`kind` の `@pattern`）にも使わない検査の関数を作るので、`ci/gen.sh` が骨の `lib.rs` の頭に `#![allow(dead_code)]` を足す。
+
+## 送り手の古い名
+
+3.1.0 で、送り手の名を「アクター」から「セッション」に替えた（castlist 4.1.0・artifact-shelf 1.1.0 と同じ。t-2gjz）。3.1.0 は、古い名と新しい名の両方を受ける。古い名は 4.0.0 で断る（`PutMessage` の `actorIssuer`・`actorRef` は 400）。
+
+| 古い名 | 新しい名 | 3.1.0 |
+|---|---|---|
+| 引数 `actorIssuer`・`actorRef`（`PutMessage`） | `sessionIssuer`・`sessionRef` | 両方受ける。両方書いて値が違えば 400 `ValidationException`。片方の組だけ（例えば `sessionIssuer` と `actorRef`）も 400 |
+| 答えと新着の知らせの `sender.actor` | `sender.session` | 両方載せる（同じ物） |
+
+- 古い名で来た要求は、`logs/server.log` に `legacy-sender-query` の warn の行を 1 行書き（`operation=PutMessage issuer=<送り手の issuer>`。ref の値は書かない）、`/healthz` の `legacySenderQueries` を 1 足す（起きてからの数。server.log は回るので、数は `/healthz` で見る）。4.0.0 を出す前に、これが 0 のままなのを見る。
+- 定義（`model/model/pagetray.smithy`）では、古い名に `@deprecated` を付けた。生成した client で古い名を使う所は、`-D warnings` の lint で見える。
 
 ## メッセージの記録（PutMessage・ListMessages）
 
@@ -77,7 +89,7 @@ castlist の API の「[共通の決まり](https://uraitakahito.github.io/castl
 |---|---|
 | `project`（道） | 英数字と `.` `_` `-` で 1〜255 字。`.`・`..`・`api` は 400（server） |
 | `id`（道） | 英数字と `.` `_` `-` で 1〜128 字。呼ぶ側が付ける（project の中で 1 つ）。`.`・`..` は 400（server） |
-| `actorIssuer`・`actorRef`（引数） | 送り手の付随する id。`actorIssuer` は英小文字・数字・`-`・`.` で 1〜64 字、`actorRef` の形は `ai.common#ActorRef`（castlist と同じ。`種類:値` で、値は制御字の無い 1〜256 字。空白や `/` も通る）。両方書くか、両方書かない（片方だけは 400）。castlist に聞いて残すのは、「送った側」の書き込みの時だけ（下の「書き足しの決まり」） |
+| `sessionIssuer`・`sessionRef`（引数） | 送り手の付随する id（古い名 `actorIssuer`・`actorRef`。下の「送り手の古い名」）。`sessionIssuer` は英小文字・数字・`-`・`.` で 1〜64 字、`sessionRef` の形は `ai.common#ActorRef`（castlist と同じ。`種類:値` で、値は制御字の無い 1〜256 字。空白や `/` も通る）。両方書くか、両方書かない（片方だけは 400）。castlist に聞いて残すのは、「送った側」の書き込みの時だけ（下の「書き足しの決まり」） |
 | `key` | 任意。Key（課題の名）。`project` と同じ形（`.`・`..` は 400） |
 | `heading` | 要る。メッセージの見出しの名。英小文字で始まり、英小文字・数字・`-` で 1〜32 字（名の一覧は server が持たない） |
 | `from`・`to` | 要る。送り手・受け手の名。1〜200 字 |

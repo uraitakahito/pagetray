@@ -1,6 +1,6 @@
 //! castlist（送り手の本当の id と名を持つ、pagetray を動かす機械の中の別のサーバー）に、送り手を聞く。
 //!
-//! - 聞くのは `ResolveActors`（`POST /api/resolve`）の 1 つ。castlist の定義から作った client（crates/castlist-client/）で呼ぶ。
+//! - 聞くのは `ResolveSessions`（`POST /api/sessions/resolve`）の 1 つ。castlist の定義から作った client（crates/castlist-client/）で呼ぶ。
 //! - HTTP の client は、TLS の無い HTTP/1.1（`aws-smithy-http-client` の hyper の作りの `build_http`）。castlist は同じ機械の中の
 //!   `http://` だけなので、TLS の crate を build しない。接続は使い回さない（1 度ごとにつなぐ。古い接続で落ちて送り直す、が起きない）。
 //! - 待つのは 1 度に [`TIMEOUT`]（つなぐ・送る・答えを読み終えるまでの全部）。送り直さない。
@@ -132,7 +132,7 @@ impl Castlist {
     ) -> Result<Option<Answer>, Unreachable> {
         let output = self
             .client
-            .resolve_actors()
+            .resolve_sessions()
             .issuer(issuer)
             .refs(actor_ref)
             .customize()
@@ -163,21 +163,21 @@ impl Castlist {
             .find(|r| r.r#ref() == actor_ref)
             .ok_or(Unreachable::Missing)?;
         let as_of = as_of(output.as_of()).ok_or_else(unreadable)?;
-        let Some(actor) = found.actor() else {
+        let Some(session) = found.session() else {
             return Ok(None);
         };
-        let ok = is_actor_id(actor.id())
-            && matches!(actor.kind(), "ai" | "human")
-            && (1..=128).contains(&actor.name().chars().count())
-            && !actor.name().chars().any(char::is_control);
+        let ok = is_actor_id(session.id())
+            && matches!(session.kind(), "ai" | "human")
+            && (1..=128).contains(&session.name().chars().count())
+            && !session.name().chars().any(char::is_control);
         if !ok {
             return Err(unreadable());
         }
         Ok(Some(Answer {
             actor: Actor {
-                id: actor.id().to_owned(),
-                name: actor.name().to_owned(),
-                kind: actor.kind().to_owned(),
+                id: session.id().to_owned(),
+                name: session.name().to_owned(),
+                kind: session.kind().to_owned(),
             },
             as_of,
         }))

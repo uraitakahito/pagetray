@@ -196,6 +196,11 @@ impl ::aws_smithy_runtime_api::client::interceptors::Intercept
                 captured.insert("nextToken", value);
             }
         }
+        if requested.should_capture("session") {
+            if let ::std::option::Option::Some(value) = input.session.as_deref() {
+                captured.insert("session", value);
+            }
+        }
 
         cfg.interceptor_state().store_put(captured);
         ::std::result::Result::Ok(())
@@ -335,6 +340,11 @@ impl ::aws_smithy_runtime_api::client::ser_de::SerializeRequest for ListEventsRe
                         query.push_kv("nextToken", &::aws_smithy_http::query::fmt_string(inner_10));
                     }
                 }
+                if let ::std::option::Option::Some(inner_11) = &_input.session {
+                    {
+                        query.push_kv("session", &::aws_smithy_http::query::fmt_string(inner_11));
+                    }
+                }
                 ::std::result::Result::Ok(())
             }
             #[allow(clippy::unnecessary_wraps)]
@@ -467,7 +477,7 @@ mod list_events_test {
         ::pretty_assertions::assert_eq!(uri.path(), "/api/events", "path was incorrect");
     }
 
-    /// 行は出来事の形にアクターの名を足した物
+    /// 行は出来事の形にセッションの名を足した物
     /// Test ID: ListEventsResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -482,7 +492,11 @@ mod list_events_test {
                     .set_actor_id(::std::option::Option::Some(
                         "019abcde-0000-7000-8000-000000000001".to_owned(),
                     ))
+                    .set_session_id(::std::option::Option::Some(
+                        "019abcde-0000-7000-8000-000000000001".to_owned(),
+                    ))
                     .set_actor_name(::std::option::Option::Some("se.1".to_owned()))
+                    .set_session_name(::std::option::Option::Some("se.1".to_owned()))
                     .set_type(::std::option::Option::Some("model_unreadable".to_owned()))
                     .set_detail(::std::option::Option::Some({
                         let json_bytes = br#"{
@@ -508,7 +522,7 @@ mod list_events_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"events\":[{\"id\":\"e-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"actorName\":\"se.1\",\"type\":\"model_unreadable\",\"detail\":{\"reason\":\"timeout\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"events\":[{\"id\":\"e-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"actorName\":\"se.1\",\"sessionName\":\"se.1\",\"type\":\"model_unreadable\",\"detail\":{\"reason\":\"timeout\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;

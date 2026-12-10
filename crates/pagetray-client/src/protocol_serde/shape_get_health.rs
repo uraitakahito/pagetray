@@ -123,6 +123,15 @@ pub(crate) fn de_get_health(
             Some(::aws_smithy_json::deserialize::Token::EndObject { .. }) => break,
             Some(::aws_smithy_json::deserialize::Token::ObjectKey { key, .. }) => {
                 match key.to_unescaped()?.as_ref() {
+                    "legacySenderQueries" => {
+                        builder = builder.set_legacy_sender_queries(
+                            ::aws_smithy_json::deserialize::token::expect_number_or_null(
+                                tokens.next(),
+                            )?
+                            .map(i64::try_from)
+                            .transpose()?,
+                        );
+                    }
                     "status" => {
                         builder = builder.set_status(
                             ::aws_smithy_json::deserialize::token::expect_string_or_null(

@@ -175,6 +175,136 @@ pub(crate) fn get_lineage_output_output_correct_errors(
     builder
 }
 
+pub(crate) fn get_request_interval_frame_output_output_correct_errors(
+    mut builder: crate::operation::get_request_interval_frame::builders::GetRequestIntervalFrameOutputBuilder,
+) -> crate::operation::get_request_interval_frame::builders::GetRequestIntervalFrameOutputBuilder {
+    if builder.protocol.is_none() {
+        builder.protocol = Some(Default::default())
+    }
+    if builder.source.is_none() {
+        builder.source = {
+            let builder = crate::types::builders::FrameSourceBuilder::default();
+            crate::serde_util::frame_source_correct_errors(builder)
+                .build()
+                .ok()
+        }
+    }
+    if builder.from.is_none() {
+        builder.from = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.to.is_none() {
+        builder.to = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.as_of.is_none() {
+        builder.as_of = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.fields.is_none() {
+        builder.fields = Some(Default::default())
+    }
+    if builder.values.is_none() {
+        builder.values = Some(Default::default())
+    }
+    if builder.truncated.is_none() {
+        builder.truncated = Some(Default::default())
+    }
+    if builder.hints.is_none() {
+        builder.hints = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn get_session_output_output_correct_errors(
+    mut builder: crate::operation::get_session::builders::GetSessionOutputBuilder,
+) -> crate::operation::get_session::builders::GetSessionOutputBuilder {
+    if builder.id.is_none() {
+        builder.id = Some(Default::default())
+    }
+    if builder.name.is_none() {
+        builder.name = Some(Default::default())
+    }
+    if builder.kind.is_none() {
+        builder.kind = Some(Default::default())
+    }
+    if builder.issuer.is_none() {
+        builder.issuer = Some(Default::default())
+    }
+    if builder.sent_at.is_none() {
+        builder.sent_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.received_at.is_none() {
+        builder.received_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.clock_skew.is_none() {
+        builder.clock_skew = Some(Default::default())
+    }
+    if builder.labels.is_none() {
+        builder.labels = Some(Default::default())
+    }
+    if builder.bindings.is_none() {
+        builder.bindings = Some(Default::default())
+    }
+    if builder.current_bindings.is_none() {
+        builder.current_bindings = Some(Default::default())
+    }
+    if builder.events.is_none() {
+        builder.events = Some(Default::default())
+    }
+    if builder.settings.is_none() {
+        builder.settings = Some(Default::default())
+    }
+    if builder.links_in.is_none() {
+        builder.links_in = Some(Default::default())
+    }
+    if builder.links_out.is_none() {
+        builder.links_out = Some(Default::default())
+    }
+    if builder.state.is_none() {
+        builder.state = {
+            let builder = crate::types::builders::SessionStateBuilder::default();
+            crate::serde_util::session_state_correct_errors(builder)
+                .build()
+                .ok()
+        }
+    }
+    if builder.as_of.is_none() {
+        builder.as_of = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    builder
+}
+
+pub(crate) fn get_session_lineage_output_output_correct_errors(
+    mut builder: crate::operation::get_session_lineage::builders::GetSessionLineageOutputBuilder,
+) -> crate::operation::get_session_lineage::builders::GetSessionLineageOutputBuilder {
+    if builder.as_of.is_none() {
+        builder.as_of = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
+    if builder.nodes.is_none() {
+        builder.nodes = Some(Default::default())
+    }
+    if builder.edges.is_none() {
+        builder.edges = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn get_session_setting_at_output_output_correct_errors(
+    mut builder: crate::operation::get_session_setting_at::builders::GetSessionSettingAtOutputBuilder,
+) -> crate::operation::get_session_setting_at::builders::GetSessionSettingAtOutputBuilder {
+    if builder.as_of.is_none() {
+        builder.as_of = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
+    if builder.at.is_none() {
+        builder.at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    builder
+}
+
 pub(crate) fn get_timeline_output_output_correct_errors(
     mut builder: crate::operation::get_timeline::builders::GetTimelineOutputBuilder,
 ) -> crate::operation::get_timeline::builders::GetTimelineOutputBuilder {
@@ -192,6 +322,52 @@ pub(crate) fn get_timeline_output_output_correct_errors(
     }
     if builder.settings.is_none() {
         builder.settings = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn get_tool_use_frame_output_output_correct_errors(
+    mut builder: crate::operation::get_tool_use_frame::builders::GetToolUseFrameOutputBuilder,
+) -> crate::operation::get_tool_use_frame::builders::GetToolUseFrameOutputBuilder {
+    if builder.protocol.is_none() {
+        builder.protocol = Some(Default::default())
+    }
+    if builder.source.is_none() {
+        builder.source = {
+            let builder = crate::types::builders::FrameSourceBuilder::default();
+            crate::serde_util::frame_source_correct_errors(builder)
+                .build()
+                .ok()
+        }
+    }
+    if builder.from.is_none() {
+        builder.from = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.to.is_none() {
+        builder.to = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.as_of.is_none() {
+        builder.as_of = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.fields.is_none() {
+        builder.fields = Some(Default::default())
+    }
+    if builder.values.is_none() {
+        builder.values = Some(Default::default())
+    }
+    if builder.truncated.is_none() {
+        builder.truncated = Some(Default::default())
+    }
+    if builder.hints.is_none() {
+        builder.hints = Some(Default::default())
+    }
+    if builder.notes.is_none() {
+        builder.notes = {
+            let builder = crate::types::builders::ToolUseNotesBuilder::default();
+            crate::serde_util::tool_use_notes_correct_errors(builder)
+                .build()
+                .ok()
+        }
     }
     builder
 }
@@ -235,6 +411,33 @@ pub(crate) fn list_events_output_output_correct_errors(
     builder
 }
 
+pub(crate) fn list_session_settings_output_output_correct_errors(
+    mut builder: crate::operation::list_session_settings::builders::ListSessionSettingsOutputBuilder,
+) -> crate::operation::list_session_settings::builders::ListSessionSettingsOutputBuilder {
+    if builder.as_of.is_none() {
+        builder.as_of = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
+    if builder.settings.is_none() {
+        builder.settings = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn list_sessions_output_output_correct_errors(
+    mut builder: crate::operation::list_sessions::builders::ListSessionsOutputBuilder,
+) -> crate::operation::list_sessions::builders::ListSessionsOutputBuilder {
+    if builder.as_of.is_none() {
+        builder.as_of = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.sessions.is_none() {
+        builder.sessions = Some(Default::default())
+    }
+    builder
+}
+
 pub(crate) fn list_settings_output_output_correct_errors(
     mut builder: crate::operation::list_settings::builders::ListSettingsOutputBuilder,
 ) -> crate::operation::list_settings::builders::ListSettingsOutputBuilder {
@@ -258,6 +461,27 @@ pub(crate) fn list_usage_output_output_correct_errors(
     }
     if builder.actors.is_none() {
         builder.actors = Some(Default::default())
+    }
+    if builder.sessions.is_none() {
+        builder.sessions = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn list_work_output_output_correct_errors(
+    mut builder: crate::operation::list_work::builders::ListWorkOutputBuilder,
+) -> crate::operation::list_work::builders::ListWorkOutputBuilder {
+    if builder.as_of.is_none() {
+        builder.as_of = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.work.is_none() {
+        builder.work = Some(Default::default())
+    }
+    if builder.actors.is_none() {
+        builder.actors = Some(Default::default())
+    }
+    if builder.sessions.is_none() {
+        builder.sessions = Some(Default::default())
     }
     builder
 }
@@ -298,6 +522,9 @@ pub(crate) fn put_event_output_output_correct_errors(
     if builder.status.is_none() {
         builder.status = Some(Default::default())
     }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
     builder
 }
 
@@ -331,6 +558,66 @@ pub(crate) fn put_link_output_output_correct_errors(
     builder
 }
 
+pub(crate) fn put_request_interval_output_output_correct_errors(
+    mut builder: crate::operation::put_request_interval::builders::PutRequestIntervalOutputBuilder,
+) -> crate::operation::put_request_interval::builders::PutRequestIntervalOutputBuilder {
+    if builder.id.is_none() {
+        builder.id = Some(Default::default())
+    }
+    if builder.actor_id.is_none() {
+        builder.actor_id = Some(Default::default())
+    }
+    if builder.issuer.is_none() {
+        builder.issuer = Some(Default::default())
+    }
+    if builder.at.is_none() {
+        builder.at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.model.is_none() {
+        builder.model = Some(Default::default())
+    }
+    if builder.interval_ms.is_none() {
+        builder.interval_ms = Some(Default::default())
+    }
+    if builder.context_tokens.is_none() {
+        builder.context_tokens = Some(Default::default())
+    }
+    if builder.cache_read_tokens.is_none() {
+        builder.cache_read_tokens = Some(Default::default())
+    }
+    if builder.cache_write5m_tokens.is_none() {
+        builder.cache_write5m_tokens = Some(Default::default())
+    }
+    if builder.cache_write1h_tokens.is_none() {
+        builder.cache_write1h_tokens = Some(Default::default())
+    }
+    if builder.result.is_none() {
+        builder.result = Some(Default::default())
+    }
+    if builder.after_compaction.is_none() {
+        builder.after_compaction = Some(Default::default())
+    }
+    if builder.write_cost_micro_usd.is_none() {
+        builder.write_cost_micro_usd = Some(Default::default())
+    }
+    if builder.sent_at.is_none() {
+        builder.sent_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.received_at.is_none() {
+        builder.received_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.clock_skew.is_none() {
+        builder.clock_skew = Some(Default::default())
+    }
+    if builder.status.is_none() {
+        builder.status = Some(Default::default())
+    }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
+    builder
+}
+
 pub(crate) fn put_setting_output_output_correct_errors(
     mut builder: crate::operation::put_setting::builders::PutSettingOutputBuilder,
 ) -> crate::operation::put_setting::builders::PutSettingOutputBuilder {
@@ -357,6 +644,9 @@ pub(crate) fn put_setting_output_output_correct_errors(
     }
     if builder.status.is_none() {
         builder.status = Some(Default::default())
+    }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
     }
     builder
 }
@@ -430,6 +720,48 @@ pub(crate) fn put_usage_output_output_correct_errors(
     if builder.status.is_none() {
         builder.status = Some(Default::default())
     }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn put_work_output_output_correct_errors(
+    mut builder: crate::operation::put_work::builders::PutWorkOutputBuilder,
+) -> crate::operation::put_work::builders::PutWorkOutputBuilder {
+    if builder.id.is_none() {
+        builder.id = Some(Default::default())
+    }
+    if builder.actor_id.is_none() {
+        builder.actor_id = Some(Default::default())
+    }
+    if builder.issuer.is_none() {
+        builder.issuer = Some(Default::default())
+    }
+    if builder.kind.is_none() {
+        builder.kind = Some(Default::default())
+    }
+    if builder.occurred_at.is_none() {
+        builder.occurred_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.key.is_none() {
+        builder.key = Some(Default::default())
+    }
+    if builder.sent_at.is_none() {
+        builder.sent_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.received_at.is_none() {
+        builder.received_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.clock_skew.is_none() {
+        builder.clock_skew = Some(Default::default())
+    }
+    if builder.status.is_none() {
+        builder.status = Some(Default::default())
+    }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
     builder
 }
 
@@ -440,6 +772,26 @@ pub(crate) fn register_actor_output_output_correct_errors(
         builder.actor = {
             let builder = crate::types::builders::ActorSummaryBuilder::default();
             crate::serde_util::actor_summary_correct_errors(builder)
+                .build()
+                .ok()
+        }
+    }
+    if builder.created.is_none() {
+        builder.created = Some(Default::default())
+    }
+    if builder.status.is_none() {
+        builder.status = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn register_session_output_output_correct_errors(
+    mut builder: crate::operation::register_session::builders::RegisterSessionOutputBuilder,
+) -> crate::operation::register_session::builders::RegisterSessionOutputBuilder {
+    if builder.session.is_none() {
+        builder.session = {
+            let builder = crate::types::builders::SessionSummaryBuilder::default();
+            crate::serde_util::session_summary_correct_errors(builder)
                 .build()
                 .ok()
         }
@@ -465,6 +817,18 @@ pub(crate) fn resolve_actors_output_output_correct_errors(
     builder
 }
 
+pub(crate) fn resolve_sessions_output_output_correct_errors(
+    mut builder: crate::operation::resolve_sessions::builders::ResolveSessionsOutputBuilder,
+) -> crate::operation::resolve_sessions::builders::ResolveSessionsOutputBuilder {
+    if builder.as_of.is_none() {
+        builder.as_of = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.results.is_none() {
+        builder.results = Some(Default::default())
+    }
+    builder
+}
+
 pub(crate) fn actor_state_correct_errors(
     mut builder: crate::types::builders::ActorStateBuilder,
 ) -> crate::types::builders::ActorStateBuilder {
@@ -477,9 +841,54 @@ pub(crate) fn actor_state_correct_errors(
     builder
 }
 
+pub(crate) fn frame_source_correct_errors(
+    mut builder: crate::types::builders::FrameSourceBuilder,
+) -> crate::types::builders::FrameSourceBuilder {
+    if builder.name.is_none() {
+        builder.name = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn session_state_correct_errors(
+    mut builder: crate::types::builders::SessionStateBuilder,
+) -> crate::types::builders::SessionStateBuilder {
+    if builder.present.is_none() {
+        builder.present = Some(Default::default())
+    }
+    if builder.inferred.is_none() {
+        builder.inferred = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn tool_use_notes_correct_errors(
+    mut builder: crate::types::builders::ToolUseNotesBuilder,
+) -> crate::types::builders::ToolUseNotesBuilder {
+    if builder.unbound_rows.is_none() {
+        builder.unbound_rows = Some(Default::default())
+    }
+    builder
+}
+
 pub(crate) fn actor_summary_correct_errors(
     mut builder: crate::types::builders::ActorSummaryBuilder,
 ) -> crate::types::builders::ActorSummaryBuilder {
+    if builder.id.is_none() {
+        builder.id = Some(Default::default())
+    }
+    if builder.name.is_none() {
+        builder.name = Some(Default::default())
+    }
+    if builder.kind.is_none() {
+        builder.kind = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn session_summary_correct_errors(
+    mut builder: crate::types::builders::SessionSummaryBuilder,
+) -> crate::types::builders::SessionSummaryBuilder {
     if builder.id.is_none() {
         builder.id = Some(Default::default())
     }
@@ -515,6 +924,9 @@ pub(crate) fn setting_correct_errors(
     }
     if builder.clock_skew.is_none() {
         builder.clock_skew = Some(Default::default())
+    }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
     }
     builder
 }
@@ -606,6 +1018,9 @@ pub(crate) fn event_correct_errors(
     if builder.clock_skew.is_none() {
         builder.clock_skew = Some(Default::default())
     }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
     builder
 }
 
@@ -635,6 +1050,39 @@ pub(crate) fn event_row_correct_errors(
     }
     if builder.actor_name.is_none() {
         builder.actor_name = Some(Default::default())
+    }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
+    if builder.session_name.is_none() {
+        builder.session_name = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn frame_field_correct_errors(
+    mut builder: crate::types::builders::FrameFieldBuilder,
+) -> crate::types::builders::FrameFieldBuilder {
+    if builder.name.is_none() {
+        builder.name = Some(Default::default())
+    }
+    if builder.r#type.is_none() {
+        builder.r#type = Some(Default::default())
+    }
+    if builder.role.is_none() {
+        builder.role = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn frame_text_correct_errors(
+    mut builder: crate::types::builders::FrameTextBuilder,
+) -> crate::types::builders::FrameTextBuilder {
+    if builder.ja.is_none() {
+        builder.ja = Some(Default::default())
+    }
+    if builder.en.is_none() {
+        builder.en = Some(Default::default())
     }
     builder
 }
@@ -710,6 +1158,78 @@ pub(crate) fn resolution_correct_errors(
     builder
 }
 
+pub(crate) fn session_binding_correct_errors(
+    mut builder: crate::types::builders::SessionBindingBuilder,
+) -> crate::types::builders::SessionBindingBuilder {
+    if builder.issuer.is_none() {
+        builder.issuer = Some(Default::default())
+    }
+    if builder.r#type.is_none() {
+        builder.r#type = Some(Default::default())
+    }
+    if builder.value.is_none() {
+        builder.value = Some(Default::default())
+    }
+    if builder.is_key.is_none() {
+        builder.is_key = Some(Default::default())
+    }
+    if builder.sent_at.is_none() {
+        builder.sent_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.received_at.is_none() {
+        builder.received_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    builder
+}
+
+pub(crate) fn session_resolution_correct_errors(
+    mut builder: crate::types::builders::SessionResolutionBuilder,
+) -> crate::types::builders::SessionResolutionBuilder {
+    if builder.r#ref.is_none() {
+        builder.r#ref = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn session_row_correct_errors(
+    mut builder: crate::types::builders::SessionRowBuilder,
+) -> crate::types::builders::SessionRowBuilder {
+    if builder.id.is_none() {
+        builder.id = Some(Default::default())
+    }
+    if builder.name.is_none() {
+        builder.name = Some(Default::default())
+    }
+    if builder.kind.is_none() {
+        builder.kind = Some(Default::default())
+    }
+    if builder.issuer.is_none() {
+        builder.issuer = Some(Default::default())
+    }
+    if builder.sent_at.is_none() {
+        builder.sent_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.received_at.is_none() {
+        builder.received_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.clock_skew.is_none() {
+        builder.clock_skew = Some(Default::default())
+    }
+    if builder.labels.is_none() {
+        builder.labels = Some(Default::default())
+    }
+    if builder.present.is_none() {
+        builder.present = Some(Default::default())
+    }
+    if builder.inferred.is_none() {
+        builder.inferred = Some(Default::default())
+    }
+    if builder.url.is_none() {
+        builder.url = Some(Default::default())
+    }
+    builder
+}
+
 pub(crate) fn setting_row_correct_errors(
     mut builder: crate::types::builders::SettingRowBuilder,
 ) -> crate::types::builders::SettingRowBuilder {
@@ -737,6 +1257,12 @@ pub(crate) fn setting_row_correct_errors(
     if builder.actor_name.is_none() {
         builder.actor_name = Some(Default::default())
     }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
+    if builder.session_name.is_none() {
+        builder.session_name = Some(Default::default())
+    }
     builder
 }
 
@@ -754,6 +1280,9 @@ pub(crate) fn timeline_event_correct_errors(
     }
     if builder.inferred.is_none() {
         builder.inferred = Some(Default::default())
+    }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
     }
     builder
 }
@@ -824,6 +1353,9 @@ pub(crate) fn usage_correct_errors(
     if builder.clock_skew.is_none() {
         builder.clock_skew = Some(Default::default())
     }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
     builder
 }
 
@@ -857,6 +1389,21 @@ pub(crate) fn usage_bucket_correct_errors(
     builder
 }
 
+pub(crate) fn usage_session_correct_errors(
+    mut builder: crate::types::builders::UsageSessionBuilder,
+) -> crate::types::builders::UsageSessionBuilder {
+    if builder.id.is_none() {
+        builder.id = Some(Default::default())
+    }
+    if builder.name.is_none() {
+        builder.name = Some(Default::default())
+    }
+    if builder.labels.is_none() {
+        builder.labels = Some(Default::default())
+    }
+    builder
+}
+
 pub(crate) fn validation_exception_field_correct_errors(
     mut builder: crate::types::builders::ValidationExceptionFieldBuilder,
 ) -> crate::types::builders::ValidationExceptionFieldBuilder {
@@ -865,6 +1412,72 @@ pub(crate) fn validation_exception_field_correct_errors(
     }
     if builder.message.is_none() {
         builder.message = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn work_correct_errors(
+    mut builder: crate::types::builders::WorkBuilder,
+) -> crate::types::builders::WorkBuilder {
+    if builder.id.is_none() {
+        builder.id = Some(Default::default())
+    }
+    if builder.actor_id.is_none() {
+        builder.actor_id = Some(Default::default())
+    }
+    if builder.issuer.is_none() {
+        builder.issuer = Some(Default::default())
+    }
+    if builder.kind.is_none() {
+        builder.kind = Some(Default::default())
+    }
+    if builder.occurred_at.is_none() {
+        builder.occurred_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.key.is_none() {
+        builder.key = Some(Default::default())
+    }
+    if builder.sent_at.is_none() {
+        builder.sent_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.received_at.is_none() {
+        builder.received_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    if builder.clock_skew.is_none() {
+        builder.clock_skew = Some(Default::default())
+    }
+    if builder.session_id.is_none() {
+        builder.session_id = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn work_actor_correct_errors(
+    mut builder: crate::types::builders::WorkActorBuilder,
+) -> crate::types::builders::WorkActorBuilder {
+    if builder.id.is_none() {
+        builder.id = Some(Default::default())
+    }
+    if builder.name.is_none() {
+        builder.name = Some(Default::default())
+    }
+    if builder.labels.is_none() {
+        builder.labels = Some(Default::default())
+    }
+    builder
+}
+
+pub(crate) fn work_session_correct_errors(
+    mut builder: crate::types::builders::WorkSessionBuilder,
+) -> crate::types::builders::WorkSessionBuilder {
+    if builder.id.is_none() {
+        builder.id = Some(Default::default())
+    }
+    if builder.name.is_none() {
+        builder.name = Some(Default::default())
+    }
+    if builder.labels.is_none() {
+        builder.labels = Some(Default::default())
     }
     builder
 }

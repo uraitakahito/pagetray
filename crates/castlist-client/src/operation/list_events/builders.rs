@@ -22,7 +22,7 @@ impl crate::operation::list_events::builders::ListEventsInputBuilder {
 }
 /// Fluent builder constructing a request to `ListEvents`.
 ///
-/// 出来事を、アクターをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `type` は重ねれば、どれかの種類（OR）。`actor` はそのアクターの出来事。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `reason`・`source` は `detail` の同じ名の欄が、その字と等しい出来事。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// 出来事を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `type` は重ねれば、どれかの種類（OR）。`actor` はそのセッションの出来事。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `reason`・`source` は `detail` の同じ名の欄が、その字と等しい出来事。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct ListEventsFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -142,17 +142,20 @@ impl ListEventsFluentBuilder {
     pub fn get_type(&self) -> &::std::option::Option<::std::vec::Vec<::std::string::String>> {
         self.inner.get_type()
     }
-    /// このアクターの出来事。
+    /// このセッションの出来事。
+    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.actor(input.into());
         self
     }
-    /// このアクターの出来事。
+    /// このセッションの出来事。
+    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn set_actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_actor(input);
         self
     }
-    /// このアクターの出来事。
+    /// このセッションの出来事。
+    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn get_actor(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_actor()
     }
@@ -253,5 +256,19 @@ impl ListEventsFluentBuilder {
     /// 前の答えの `nextToken`。
     pub fn get_next_token(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_next_token()
+    }
+    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    pub fn session(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
+        self.inner = self.inner.session(input.into());
+        self
+    }
+    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    pub fn set_session(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+        self.inner = self.inner.set_session(input);
+        self
+    }
+    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    pub fn get_session(&self) -> &::std::option::Option<::std::string::String> {
+        self.inner.get_session()
     }
 }

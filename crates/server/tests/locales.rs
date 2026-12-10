@@ -147,9 +147,14 @@ const JA: &[Copied] = &[
     ("key-dots", &[], "key に . と .. は使えない"),
     ("id-dots", &[], "id に . と .. は使えない"),
     (
-        "actor-pair",
+        "session-pair",
         &[],
-        "actorIssuer と actorRef（送り手）は、両方書くか、両方書かない",
+        "sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない（古い名 actorIssuer と actorRef も同じ）",
+    ),
+    (
+        "session-mismatch",
+        &[],
+        "sessionIssuer・sessionRef と、古い名 actorIssuer・actorRef の値が違う。sessionIssuer と sessionRef だけを書く",
     ),
     (
         "time-milliseconds",

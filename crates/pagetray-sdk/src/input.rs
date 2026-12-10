@@ -23,9 +23,11 @@ pub struct PutMessageInput {
     pub project: ::std::string::String,
     /// メッセージの id（呼ぶ側が付ける。project の中で 1 つ）。`.`・`..` は置けない（server が 400）。
     pub id: ::std::string::String,
-    /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+    /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionIssuer を使う", since = "3.1.0")]
     pub actor_issuer: ::std::option::Option<::std::string::String>,
-    /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+    /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionRef を使う", since = "3.1.0")]
     pub actor_ref: ::std::option::Option<::std::string::String>,
     /// Key（課題の名）。`.`・`..` は置けない（server が 400）。
     pub key: ::std::option::Option<::std::string::String>,
@@ -49,6 +51,10 @@ pub struct PutMessageInput {
     pub deliveries: ::std::option::Option<i32>,
     /// 返事の先のメッセージの id。
     pub reply_to: ::std::option::Option<::std::string::String>,
+    /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+    pub session_issuer: ::std::option::Option<::std::string::String>,
+    /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+    pub session_ref: ::std::option::Option<::std::string::String>,
 }
 impl PutMessageInput {
     /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -61,11 +67,13 @@ impl PutMessageInput {
         use std::ops::Deref;
         self.id.deref()
     }
-    /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+    /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionIssuer を使う", since = "3.1.0")]
     pub fn actor_issuer(&self) -> ::std::option::Option<&str> {
         self.actor_issuer.as_deref()
     }
-    /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+    /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    #[deprecated(note = "sessionRef を使う", since = "3.1.0")]
     pub fn actor_ref(&self) -> ::std::option::Option<&str> {
         self.actor_ref.as_deref()
     }
@@ -117,6 +125,14 @@ impl PutMessageInput {
     /// 返事の先のメッセージの id。
     pub fn reply_to(&self) -> ::std::option::Option<&str> {
         self.reply_to.as_deref()
+    }
+    /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+    pub fn session_issuer(&self) -> ::std::option::Option<&str> {
+        self.session_issuer.as_deref()
+    }
+    /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+    pub fn session_ref(&self) -> ::std::option::Option<&str> {
+        self.session_ref.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::PutMessageInput {
@@ -347,6 +363,12 @@ pub(crate) mod put_message_input_internal {
         /// Constraint violation occurred building member `reply_to` when building `PutMessageInput`.
         #[doc(hidden)]
         ReplyTo(crate::model::message_id_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `session_issuer` when building `PutMessageInput`.
+        #[doc(hidden)]
+        SessionIssuer(crate::model::issuer_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `session_ref` when building `PutMessageInput`.
+        #[doc(hidden)]
+        SessionRef(crate::model::actor_ref_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -372,6 +394,8 @@ pub(crate) mod put_message_input_internal {
                 ConstraintViolation::Via(_) => write!(f, "constraint violation occurred building member `via` when building `PutMessageInput`"),
                 ConstraintViolation::Deliveries(_) => write!(f, "constraint violation occurred building member `deliveries` when building `PutMessageInput`"),
                 ConstraintViolation::ReplyTo(_) => write!(f, "constraint violation occurred building member `reply_to` when building `PutMessageInput`"),
+                ConstraintViolation::SessionIssuer(_) => write!(f, "constraint violation occurred building member `session_issuer` when building `PutMessageInput`"),
+                ConstraintViolation::SessionRef(_) => write!(f, "constraint violation occurred building member `session_ref` when building `PutMessageInput`"),
             }
         }
     }
@@ -427,6 +451,8 @@ pub(crate) mod put_message_input_internal {
             ConstraintViolation::Via(inner) => inner.as_validation_exception_field(path + "/via"),
             ConstraintViolation::Deliveries(inner) => inner.as_validation_exception_field(path + "/deliveries"),
             ConstraintViolation::ReplyTo(inner) => inner.as_validation_exception_field(path + "/replyTo"),
+            ConstraintViolation::SessionIssuer(inner) => inner.as_validation_exception_field(path + "/sessionIssuer"),
+            ConstraintViolation::SessionRef(inner) => inner.as_validation_exception_field(path + "/sessionRef"),
         }
         }
     }
@@ -496,6 +522,10 @@ pub(crate) mod put_message_input_internal {
         >,
         pub(crate) reply_to:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MessageId>>,
+        pub(crate) session_issuer:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
+        pub(crate) session_ref:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
     }
     impl Builder {
         /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -518,7 +548,7 @@ pub(crate) mod put_message_input_internal {
             self.id = Some(input.into());
             self
         }
-        /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+        /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
         pub(crate) fn set_actor_issuer(
             mut self,
             input: Option<
@@ -528,7 +558,7 @@ pub(crate) mod put_message_input_internal {
             self.actor_issuer = input.map(|v| v.into());
             self
         }
-        /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+        /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
         pub(crate) fn set_actor_ref(
             mut self,
             input: Option<
@@ -646,6 +676,26 @@ pub(crate) mod put_message_input_internal {
             >,
         ) -> Self {
             self.reply_to = input.map(|v| v.into());
+            self
+        }
+        /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+        pub(crate) fn set_session_issuer(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Issuer>>,
+            >,
+        ) -> Self {
+            self.session_issuer = input.map(|v| v.into());
+            self
+        }
+        /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+        pub(crate) fn set_session_ref(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+            >,
+        ) -> Self {
+            self.session_ref = input.map(|v| v.into());
             self
         }
         /// Consumes the builder and constructs a [`PutMessageInput`](crate::input::PutMessageInput).
@@ -786,6 +836,24 @@ pub(crate) mod put_message_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::ReplyTo))
                     .transpose()?
                     .map(|v: crate::model::MessageId| v.into()),
+                session_issuer: self
+                    .session_issuer
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionIssuer))
+                    .transpose()?
+                    .map(|v: crate::model::Issuer| v.into()),
+                session_ref: self
+                    .session_ref
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionRef))
+                    .transpose()?
+                    .map(|v: crate::model::ActorRef| v.into()),
             })
         }
     }
@@ -878,6 +946,8 @@ pub mod put_message_input {
         pub(crate) via: ::std::option::Option<::std::string::String>,
         pub(crate) deliveries: ::std::option::Option<i32>,
         pub(crate) reply_to: ::std::option::Option<::std::string::String>,
+        pub(crate) session_issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) session_ref: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// project の名。`api`・`.`・`..` は置けない（server が 400）。
@@ -890,12 +960,14 @@ pub mod put_message_input {
             self.id = Some(input);
             self
         }
-        /// 付随する id を出した物（`actorRef` と組。片方だけは 400）。
+        /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        #[deprecated(note = "sessionIssuer を使う", since = "3.1.0")]
         pub fn actor_issuer(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_issuer = input;
             self
         }
-        /// 付随する id（`種類:値`。`actorIssuer` と組。片方だけは 400）。
+        /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        #[deprecated(note = "sessionRef を使う", since = "3.1.0")]
         pub fn actor_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_ref = input;
             self
@@ -958,6 +1030,19 @@ pub mod put_message_input {
             self.reply_to = input;
             self
         }
+        /// 付随する id を出した物（`sessionRef` と組。片方だけは 400）。
+        pub fn session_issuer(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.session_issuer = input;
+            self
+        }
+        /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
+        pub fn session_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.session_ref = input;
+            self
+        }
         /// Consumes the builder and constructs a [`PutMessageInput`](crate::input::PutMessageInput).
         ///
         /// The builder fails to construct a [`PutMessageInput`](crate::input::PutMessageInput) if you do not provide a value for all non-`Option`al members.
@@ -984,6 +1069,8 @@ pub mod put_message_input {
                 via: self.via,
                 deliveries: self.deliveries,
                 reply_to: self.reply_to,
+                session_issuer: self.session_issuer,
+                session_ref: self.session_ref,
             })
         }
     }

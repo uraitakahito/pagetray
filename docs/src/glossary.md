@@ -17,10 +17,10 @@ pagetray の文書と code で使う語を、1 か所に並べる。語を足す
 | CLI | `pagetray` | 置き場を端末から操作する命令 | — |
 | project | `project` | メッセージの記録をまとめる、いちばん上の名。`roster` は、project の folder の path から作る | — |
 | Key | `key` | 課題の名（`AI-22` など）。メッセージの記録に付けてよい | 鍵 |
-| castlist | `PAGETRAY_CASTLIST_URL` | pagetray を動かす機械で、別の container として動くサーバー。アクター（Claude Code の session 1 つ・Product Manager）ごとに、本当の id と名を持つ。置き場は、メッセージの記録の「送った側」の書き込みを受ける時に、送り手が誰かを castlist に聞く（聞く先は `PAGETRAY_CASTLIST_URL`） | — |
-| アクター（actor） | `actor` | castlist が本当の id と名を付けた、送る人 1 人（Claude Code の session 1 つか、Product Manager） | — |
-| 付随する id（attached id） | `actor_issuer`・`actor_ref` | ほかの道具が持つ、アクターを指す id（`<種類>:<値>`。`claude.session:…` など）と、それを出した物（`tpm` など）。本当の id への引き当ては castlist がする | — |
-| 送り手（sender） | `senders` | メッセージの記録の「送った側」の書き込みの、付随する id と、その時に castlist が答えたアクター（id・名・種類）。castlist に聞かなかった送り手は「未確認」。足すだけで、書き換えも消しもしない（2.x でページと file を置いた時の行も残る） | — |
+| castlist | `PAGETRAY_CASTLIST_URL` | pagetray を動かす機械で、別の container として動くサーバー。セッション（Claude Code の session 1 つ・Product Manager）ごとに、本当の id と名を持つ。置き場は、メッセージの記録の「送った側」の書き込みを受ける時に、送り手が誰かを castlist に聞く（聞く先は `PAGETRAY_CASTLIST_URL`） | — |
+| セッション（session） | `session` | castlist が本当の id と名を付けた、送る人 1 人（Claude Code の session 1 つか、Product Manager） | 「アクター」（前の名。古い名 `actor` は 4.0.0 まで載せる） |
+| 付随する id（attached id） | `sessionIssuer`・`sessionRef`（DB の列は `actor_issuer`・`actor_ref`。4.0.0 で `session_*`） | ほかの道具が持つ、セッションを指す id（`<種類>:<値>`。`claude.session:…` など）と、それを出した物（`tpm` など）。本当の id への引き当ては castlist がする | — |
+| 送り手（sender） | `senders` | メッセージの記録の「送った側」の書き込みの、付随する id と、その時に castlist が答えたセッション（id・名・種類）。castlist に聞かなかった送り手は「未確認」。足すだけで、書き換えも消しもしない（2.x でページと file を置いた時の行も残る） | — |
 | メッセージの記録（message record） | `messages`・`ai.pagetray#Message` | ほかの道具（roster）が NATS で配ったメッセージ 1 通の「誰が誰に何を送り、いつ届いたか」を、呼ぶ側が置き場に写した物。置き場は見せるだけで、配らず、状態を自分で決めない。同じ project と id に置くと、書き足す。callboard の `/messages` が見せる | — |
 | メッセージの状態（message state） | `state` | メッセージの記録に、呼ぶ側が書く状態。まだ届いていない（`waiting`）・届いた（`delivered`）・渡せない（`undeliverable`）・期限切れ（`expired`）・ほかの道具で運んだ（`carried`）。書き足しでは、前へだけ進む | — |
 | artifact-shelf | — | 3.0.0 で、ページ（HTML）と file（画像・PDF・字の file）を pagetray から移した先の、別の repo・別の container のサーバー（[artifact-shelf](https://github.com/uraitakahito/artifact-shelf)）。pagetray の 2.x の `pages`・`files` などの表は、移行 `0003_drop_artifacts.sql` で落とした（[DB の作り](db.md) の「落とした表」） | — |

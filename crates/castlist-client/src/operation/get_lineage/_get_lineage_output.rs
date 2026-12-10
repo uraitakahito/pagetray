@@ -5,9 +5,9 @@
 pub struct GetLineageOutput {
     /// 読み始める前の castlist の時刻。
     pub as_of: ::aws_smithy_types::DateTime,
-    /// 起点のアクター。
+    /// 起点のセッション。
     pub actor_id: ::std::string::String,
-    /// 起点と、辿って着いたアクター（初めの登場の順。同じなら受けた順）。
+    /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
     pub nodes: ::std::vec::Vec<crate::types::ActorRow>,
     /// 辿った線（受けた順）。
     pub edges: ::std::vec::Vec<crate::types::Link>,
@@ -17,12 +17,12 @@ impl GetLineageOutput {
     pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
         &self.as_of
     }
-    /// 起点のアクター。
+    /// 起点のセッション。
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
     }
-    /// 起点と、辿って着いたアクター（初めの登場の順。同じなら受けた順）。
+    /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
     pub fn nodes(&self) -> &[crate::types::ActorRow] {
         use std::ops::Deref;
         self.nodes.deref()
@@ -67,18 +67,18 @@ impl GetLineageOutputBuilder {
     pub fn get_as_of(&self) -> &::std::option::Option<::aws_smithy_types::DateTime> {
         &self.as_of
     }
-    /// 起点のアクター。
+    /// 起点のセッション。
     /// This field is required.
     pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.actor_id = ::std::option::Option::Some(input.into());
         self
     }
-    /// 起点のアクター。
+    /// 起点のセッション。
     pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.actor_id = input;
         self
     }
-    /// 起点のアクター。
+    /// 起点のセッション。
     pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.actor_id
     }
@@ -86,14 +86,14 @@ impl GetLineageOutputBuilder {
     ///
     /// To override the contents of this collection use [`set_nodes`](Self::set_nodes).
     ///
-    /// 起点と、辿って着いたアクター（初めの登場の順。同じなら受けた順）。
+    /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
     pub fn nodes(mut self, input: crate::types::ActorRow) -> Self {
         let mut v = self.nodes.unwrap_or_default();
         v.push(input);
         self.nodes = ::std::option::Option::Some(v);
         self
     }
-    /// 起点と、辿って着いたアクター（初めの登場の順。同じなら受けた順）。
+    /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
     pub fn set_nodes(
         mut self,
         input: ::std::option::Option<::std::vec::Vec<crate::types::ActorRow>>,
@@ -101,7 +101,7 @@ impl GetLineageOutputBuilder {
         self.nodes = input;
         self
     }
-    /// 起点と、辿って着いたアクター（初めの登場の順。同じなら受けた順）。
+    /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
     pub fn get_nodes(&self) -> &::std::option::Option<::std::vec::Vec<crate::types::ActorRow>> {
         &self.nodes
     }

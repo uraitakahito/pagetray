@@ -18,6 +18,7 @@ use crate::errors::{Failure, PutFailure, internal, invalid};
 use crate::events::Events;
 use crate::facets::{Count, MessagePicked};
 use crate::i18n::text;
+use crate::legacy::Legacy;
 use crate::record;
 use crate::search::{LIMIT, MessageQuery};
 use crate::token;
@@ -38,15 +39,21 @@ pub(crate) fn sort_name(oldest: bool) -> &'static str {
 pub async fn put_message(
     db: Arc<Db>,
     castlist: Option<Castlist>,
+    legacy: Legacy,
     events: Events,
     input: PutMessageInput,
 ) -> Result<PutMessageOutput, PutMessageError> {
     const OPERATION: &str = "PutMessage";
     // project・key の . と ..・project の api・付随する id の組（2.x のページを置く時と同じ決まり）。
-    let actor = check(
+    #[allow(deprecated)]
+    let actor = (input.actor_issuer.as_ref(), input.actor_ref.as_ref());
+    let query = check(
+        OPERATION,
+        &legacy,
         &input.project,
         input.key.as_deref(),
-        (input.actor_issuer.as_ref(), input.actor_ref.as_ref()),
+        (input.session_issuer.as_ref(), input.session_ref.as_ref()),
+        actor,
     )
     .map_err(PutFailure::Invalid)?;
     if is_dot(&input.id) {
@@ -59,8 +66,8 @@ pub async fn put_message(
         .map(|t| stamp_of("deliveredAt", t))
         .transpose()
         .map_err(PutFailure::Invalid)?;
-    let actor = actor.filter(|_| message_from_sender(&input.state));
-    let sender = ask(castlist.as_ref(), actor).await?;
+    let query = query.filter(|_| message_from_sender(&input.state));
+    let sender = ask(castlist.as_ref(), query).await?;
     let (created, row) = db
         .put_message(&NewMessage {
             project: &input.project,

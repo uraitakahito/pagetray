@@ -903,10 +903,13 @@ pub struct Sender {
     pub issuer: ::std::string::String,
     /// 付随する id。
     pub r#ref: ::std::string::String,
-    /// castlist が答えたアクター。castlist の無い pagetray が置いた物には無い。
+    /// 古い名（`session` と同じ物。4.0.0 で落とす）。
+    #[deprecated(note = "session を使う", since = "3.1.0")]
     pub actor: ::std::option::Option<crate::model::ActorSummary>,
-    /// castlist が答えた時刻（答えの `asOf`）。`actor` と一緒にだけある。
+    /// castlist が答えた時刻（答えの `asOf`）。`session` と一緒にだけある。
     pub resolved_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
+    pub session: ::std::option::Option<crate::model::ActorSummary>,
 }
 impl Sender {
     /// 付随する id を出した物。
@@ -919,13 +922,18 @@ impl Sender {
         use std::ops::Deref;
         self.r#ref.deref()
     }
-    /// castlist が答えたアクター。castlist の無い pagetray が置いた物には無い。
+    /// 古い名（`session` と同じ物。4.0.0 で落とす）。
+    #[deprecated(note = "session を使う", since = "3.1.0")]
     pub fn actor(&self) -> ::std::option::Option<&crate::model::ActorSummary> {
         self.actor.as_ref()
     }
-    /// castlist が答えた時刻（答えの `asOf`）。`actor` と一緒にだけある。
+    /// castlist が答えた時刻（答えの `asOf`）。`session` と一緒にだけある。
     pub fn resolved_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.resolved_at.as_ref()
+    }
+    /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
+    pub fn session(&self) -> ::std::option::Option<&crate::model::ActorSummary> {
+        self.session.as_ref()
     }
 }
 impl Sender {
@@ -1173,20 +1181,20 @@ impl ::std::convert::From<NextToken> for ::std::string::String {
     }
 }
 
-/// アクターを指す時の短い形。
+/// セッションを指す時の短い形。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct ActorSummary {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub id: ::std::string::String,
     /// `&lt;接頭辞&gt;.&lt;番号&gt;`（番号は出し手と接頭辞ごとに 1 から）。
     pub name: ::std::string::String,
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::string::String,
 }
 impl ActorSummary {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -1196,7 +1204,7 @@ impl ActorSummary {
         use std::ops::Deref;
         self.name.deref()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -1390,7 +1398,7 @@ impl FacetCount {
     }
 }
 
-/// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+/// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`ActorId::try_from`] to construct values of this type.
@@ -1486,7 +1494,7 @@ mod test_actor_id {
     }
 }
 
-/// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+/// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`ActorKind::try_from`] to construct values of this type.
@@ -1991,6 +1999,7 @@ pub mod sender {
         pub(crate) r#ref: ::std::option::Option<::std::string::String>,
         pub(crate) actor: ::std::option::Option<crate::model::ActorSummary>,
         pub(crate) resolved_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) session: ::std::option::Option<crate::model::ActorSummary>,
     }
     impl Builder {
         /// 付随する id を出した物。
@@ -2003,17 +2012,23 @@ pub mod sender {
             self.r#ref = Some(input);
             self
         }
-        /// castlist が答えたアクター。castlist の無い pagetray が置いた物には無い。
+        /// 古い名（`session` と同じ物。4.0.0 で落とす）。
+        #[deprecated(note = "session を使う", since = "3.1.0")]
         pub fn actor(mut self, input: ::std::option::Option<crate::model::ActorSummary>) -> Self {
             self.actor = input;
             self
         }
-        /// castlist が答えた時刻（答えの `asOf`）。`actor` と一緒にだけある。
+        /// castlist が答えた時刻（答えの `asOf`）。`session` と一緒にだけある。
         pub fn resolved_at(
             mut self,
             input: ::std::option::Option<::aws_smithy_types::DateTime>,
         ) -> Self {
             self.resolved_at = input;
+            self
+        }
+        /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
+        pub fn session(mut self, input: ::std::option::Option<crate::model::ActorSummary>) -> Self {
+            self.session = input;
             self
         }
         /// Consumes the builder and constructs a [`Sender`](crate::model::Sender).
@@ -2031,6 +2046,7 @@ pub mod sender {
                 r#ref: self.r#ref.ok_or(ConstraintViolation::MissingRef)?,
                 actor: self.actor,
                 resolved_at: self.resolved_at,
+                session: self.session,
             })
         }
     }
@@ -2184,7 +2200,7 @@ pub mod actor_summary {
         pub(crate) kind: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -2194,7 +2210,7 @@ pub mod actor_summary {
             self.name = Some(input);
             self
         }
-        /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
         pub fn kind(mut self, input: ::std::string::String) -> Self {
             self.kind = Some(input);
             self
