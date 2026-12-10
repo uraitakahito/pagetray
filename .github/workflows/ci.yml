@@ -55,7 +55,7 @@ jobs:
         id: smithy
         run: |
           version=$(sed -n 's/^SMITHY_VERSION=//p' ci/gen.sh)
-          [ -n "$version" ] || { echo "::error::ci/gen.sh に SMITHY_VERSION= の行が無い"; exit 1; }
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "::error::ci/gen.sh の SMITHY_VERSION= の行を読めない（${version}）"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -66,7 +66,7 @@ jobs:
           # key が当たらない時（ci/gen.sh を変えた時。castlist の tag を上げるたびに当たる）は、同じ Smithy の版の前の cache から戻す。
           # 無いと、みなを取り直して Maven Central などが 429 で断り、落ちる（台帳 #1288。61a2a00 で castlist の tag を上げた時）。
           # 前の cache の物を使ってよい: 置き場は Smithy の版と機械ごと（<版>-<機械>/）で、その下も依存の座標ごとに分かれ
-          # （maven-aged/<依存>・jars/<Maven の path>）、gen.sh が毎回 zip の digest と jar の sha1 を見る。公開から 2 日の印は古くならない。
+          # （maven-aged-<決まりの秒>/<依存>・jars/<Maven の path>）、gen.sh が毎回 zip の digest と jar の sha1 を見る。公開から 2 日の印は古くならない（決まりを変えれば置き場が替わる）。
           # Smithy の版を上げた時は戻さない（置き場が替わり、前の物は使えないのに、zip で 70 MB ほどを運ぶことになる）。
           restore-keys: |
             smithy-${{ runner.os }}-${{ runner.arch }}-${{ steps.smithy.outputs.version }}-
