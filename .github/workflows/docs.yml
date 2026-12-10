@@ -71,14 +71,18 @@ jobs:
       - name: 本を作る（日本語・英語・検索の索引）
         run: ci/docs-build.sh
       - name: 英語の訳（docs/po/en.po）が原文と合っているか
-        # gettext は runner の image に無いので apt で入れる。apt-get update は、索引の取得が落ちても
-        # 0 で終わり、install が「has no installation candidate」で落ちる（台帳 #1282）。
-        # --error-on=any で取得の落ちを update の落ちにし、索引の取り直しから 3 度まで打ち直す。
-        # update は -qq にしない（落ちた時に、どの索引が取れなかったかを log に残す）。
+        # gettext は runner の image に無いので apt で入れる。update が W: も出さず 0 で終わったのに、
+        # install が「Package 'gettext' has no installation candidate」で落ち、流し直すと通ったことがある（台帳 #1282）。
+        # 元は分からない（名は知っていて入れられる版が無い索引。選ばれた mirror の索引が揃っていなかった、などが考えられる）。
+        # だから install の成否で、索引の取り直しから 3 度まで打ち直す。update に --error-on=any は付けない
+        # （ubuntu の外の source（packages.microsoft.com）の落ちでも段が落ちる。この落ち方では update は落ちを報じていない）。
+        # update は -qq にせず、打ち直す前に手がかり（gettext の候補・索引の file）を出して、次に落ちた時の訳を log に残す。
         run: |
           if ! command -v msgcmp >/dev/null; then
             for i in 1 2 3; do
-              sudo apt-get update -q --error-on=any -o Acquire::Retries=3 && sudo apt-get install -y -qq gettext && break
+              sudo apt-get update -q && sudo apt-get install -y -qq gettext && break
+              apt-cache policy gettext || true
+              ls -l /var/lib/apt/lists/ || true
               [ "$i" -lt 3 ] || exit 1
               echo "::warning::gettext を入れられなかった（${i} 度目）。索引を取り直す"
               sleep $((i * 15))
