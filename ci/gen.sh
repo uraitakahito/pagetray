@@ -132,10 +132,12 @@ unzip -q -o "$zip" -d "$cache"
 # 依存は JSON として読む（.maven.dependencies）。どれも group:artifact:版 の形でなければ断る。
 # 公開の時刻は増えないので、一度 2 日を越えたと見た物は、cache に印を置き、次からは Maven Central に聞かない
 # （CI で何度も流すと、Maven Central が 429 で断ることがあった）。
+# 印の置き場には決まり（MIN_AGE_SECONDS）を入れる。CI は前の cache を戻すので（ci.yml の restore-keys）、
+# 決まりを厳しくした時に、前の決まりで置いた印で見直しを飛ばさないため。
 now=$(date -u +%s)
 deps=$(jq -r '.maven.dependencies // [] | .[]' "$root/model/smithy-build.json") || ng "model/smithy-build.json を JSON として読めない"
 [ -n "$deps" ] || ng "model/smithy-build.json に Maven の依存が無い"
-aged="$cache/maven-aged"
+aged="$cache/maven-aged-$MIN_AGE_SECONDS"
 mkdir -p "$aged"
 for dep in $deps; do
   echo "$dep" | grep -Eqx '[a-zA-Z0-9._-]+:[a-zA-Z0-9._-]+:[0-9][a-zA-Z0-9._-]*' || ng "Maven の依存の形が違う: $dep"
