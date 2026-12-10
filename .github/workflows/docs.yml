@@ -71,8 +71,19 @@ jobs:
       - name: 本を作る（日本語・英語・検索の索引）
         run: ci/docs-build.sh
       - name: 英語の訳（docs/po/en.po）が原文と合っているか
+        # gettext は runner の image に無いので apt で入れる。apt-get update は、索引の取得が落ちても
+        # 0 で終わり、install が「has no installation candidate」で落ちる（台帳 #1282）。
+        # --error-on=any で取得の落ちを update の落ちにし、索引の取り直しから 3 度まで打ち直す。
+        # update は -qq にしない（落ちた時に、どの索引が取れなかったかを log に残す）。
         run: |
-          command -v msgcmp >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq gettext; }
+          if ! command -v msgcmp >/dev/null; then
+            for i in 1 2 3; do
+              sudo apt-get update -q --error-on=any -o Acquire::Retries=3 && sudo apt-get install -y -qq gettext && break
+              [ "$i" -lt 3 ] || exit 1
+              echo "::warning::gettext を入れられなかった（${i} 度目）。索引を取り直す"
+              sleep $((i * 15))
+            done
+          fi
           ci/docs-po.sh --check
       # 作った本を、本物の browser（Chromium）で見る: 検索の枠・言葉の切り替え・図（e2e/docs-tests）。
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
