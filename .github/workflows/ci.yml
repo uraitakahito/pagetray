@@ -4,20 +4,26 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    # 弱点の知らせは commit と関わりなく出るので、週に 1 度も流す（月曜 00:00 UTC）。
-    - cron: "0 0 * * 1"
+    # 毎日 1 度流す（00:17 UTC = 日本の 9 時過ぎ。macOS の runner が混まない時間。GitHub が混む毎時 0 分は外す）。
+    # 流れるのは advisories（弱点の知らせは commit と関わりなく出る）と、cli-macos・cli-macos-report。
+    - cron: "17 0 * * *"
+  # 手で起こす（gh workflow run ci.yml --ref main）。cli-macos を、毎日の回を待たずに流すため。
+  workflow_dispatch:
 permissions:
   contents: read
 env:
   # 秘密の走査の道具。版と、release の checksums.txt の値（linux_arm64）を一緒に上げる。
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080
-  # 同じ版の、macOS（darwin_arm64）用の値。job `cli` が使う。release.yml と同じ値にする。
+  # 同じ版の、macOS（darwin_arm64）用の値。job `cli-macos` が使う。release.yml と同じ値にする。
   GITLEAKS_DARWIN_SHA256: b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5
   # 許しの文の一覧を作る道具（CLI の tar の分。macOS の darwin_arm64）。版と、release の *.sha256 の値を一緒に上げる。
-  # image の分は Containerfile に、同じ版の linux の musl の digest がある。ci.yml と release.yml で同じ値にする。
+  # ci.yml と release.yml で同じ値にする。
   CARGO_ABOUT_VERSION: 0.9.3
   CARGO_ABOUT_DARWIN_SHA256: 45520df8680978a6e7c4023ace0e3f311c73efc208cd68e5a7f4ed4822fa0349
+  # 同じ版の、Linux（aarch64-unknown-linux-musl）用の値。job `cli` が使う。Containerfile の aarch64 の値と同じ値にする
+  # （版を上げる時は、ここと Containerfile と、上の DARWIN の値を一緒に替える）。
+  CARGO_ABOUT_LINUX_SHA256: eb4d9ff6ebd2518152a8308729431a04b3836e71d2bd5ead7aea69f91a71162e
 # action は commit の SHA で固定する（tag は後から中身が替わりうる）。
 jobs:
   test:
@@ -104,8 +110,47 @@ jobs:
         run: ci/smoke-image.sh pagetray:ci
   cli:
     if: github.event_name != 'schedule'
-    # release に付ける CLI と同じ OS・CPU（macOS・arm64）で、同じ script で作って確かめる。
-    # 出す binary の作り方と走査を、release の時でなく PR で通させるため。
+    # 出す CLI を出す時と同じ script で作り、版・秘密の走査・CLI の試験・許しの文を、PR ごとに Linux（arm64）で見る
+    # （PR で macOS の runner を待たないため）。macOS でしか見られない形・つながる library・tar の中身は、job `cli-macos`
+    # （毎日）と release の check-cli が見る。job の名は ruleset の必須の check なので、変えない。
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          # RUSTFLAGS は ci/build-cli.sh が決める（この action の既定の -D warnings を入れない）。
+          rustflags: ""
+      - name: gitleaks を入れる（版と checksum を固定）
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_arm64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: cargo-about を入れる（版と checksum を固定。CLI の tar の許しの文の一覧を作る）
+        run: |
+          name="cargo-about-${CARGO_ABOUT_VERSION}-aarch64-unknown-linux-musl"
+          curl -fsSL -o "$RUNNER_TEMP/cargo-about.tar.gz" \
+            "https://github.com/EmbarkStudios/cargo-about/releases/download/${CARGO_ABOUT_VERSION}/${name}.tar.gz"
+          echo "${CARGO_ABOUT_LINUX_SHA256}  $RUNNER_TEMP/cargo-about.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/cargo-about.tar.gz" -C "$RUNNER_TEMP/bin" --strip-components=1 "${name}/cargo-about"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: 出す時と同じ作り方で CLI を作る（runner の path を binary に入れない）
+        run: ci/build-cli.sh
+      - name: binary の版と秘密の走査（形と library は macOS でしか見られないので、cli-macos と release で見る）
+        run: ci/check-cli.sh --portable target/release/pagetray
+      - name: その binary を、同じ commit のサーバーに向けて打つ
+        run: PAGETRAY_TEST_BIN="$PWD/target/release/pagetray" cargo test --locked -p pagetray
+      - name: release の tar に入れる許しの文を作れるか（作った物は捨てる）
+        run: ci/about-cli.sh "$RUNNER_TEMP/licenses"
+  cli-macos:
+    # release に付ける CLI と同じ OS・CPU（macOS・arm64）で、release の check-cli と同じ script で作って、みな確かめる
+    # （形・つながる library・tar の中身は macOS でしか見られない）。PR と main では流さない（macOS の runner を待たないため。
+    # PR ごとの確かめは job `cli` が Linux でする）。毎日の回と手で起こした時だけ流す。落ちたら cli-macos-report が issue を開く。
+    # merge に要る check にはしない（ruleset に入れない）。
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -138,6 +183,52 @@ jobs:
         run: PAGETRAY_TEST_BIN="$PWD/target/release/pagetray" cargo test --locked -p pagetray
       - name: release に付ける tar を作れるか（中身の一覧と持ち主も見る。作った tar は捨てる）
         run: ci/pack-cli.sh target/release/pagetray v0.0.0-ci "$RUNNER_TEMP/out"
+  cli-macos-report:
+    # cli-macos が通らなかった（落ちた・取り消された）ら、repo の issue（label ci-macos）を開き、もう開いていれば comment を足す。
+    # main の回で通ったら、開いている issue を閉じる。runner が付かずに取り消された時は cli-macos の step が動かないので、別の job で見る。
+    needs: cli-macos
+    if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: cli-macos の結果を issue に書く
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.cli-macos.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+        run: |
+          title="cli-macos が通らない"
+          label=ci-macos
+          num=$(gh issue list --state open --search "\"${title}\" in:title" --json number,title \
+            --jq "map(select(.title == \"${title}\")) | .[0].number // empty")
+          case "$RESULT" in
+            success)
+              if [ "$REF" = refs/heads/main ] && [ -n "$num" ]; then
+                gh issue close "$num" --comment "main の回で通った: ${RUN_URL}"
+              fi
+              ;;
+            failure | cancelled)
+              if [ "$RESULT" = failure ]; then
+                what="落ちた"; next="release の check-cli も同じ所で落ちる見込みなので、tag を打つ前に直す。"
+              else
+                what="取り消された（runner が付かなかったか、止められた）"; next="流し直して通れば閉じる。"
+              fi
+              body="cli-macos が${what}。ref: ${REF}（${SHA}）。run: ${RUN_URL}
+          ${next}"
+              if [ -n "$num" ]; then
+                gh issue comment "$num" --body "$body"
+              else
+                gh label create "$label" --color d93f0b --description "毎日の cli-macos（macOS で CLI を確かめる）が通らない" --force
+                gh issue create --title "$title" --label "$label" --body "${body}
+          形・つながる library・tar の中身は、macOS でしか見られない。"
+              fi
+              ;;
+            *) echo "cli-macos は ${RESULT}。何もしない" ;;
+          esac
   advisories:
     runs-on: ubuntu-latest
     steps:
