@@ -58,7 +58,9 @@ CASTLIST_FILES="common.smithy castlist.smithy sessions.smithy"
 CASTLIST_RAW="https://raw.githubusercontent.com/uraitakahito/castlist/$CASTLIST_TAG/model/model"
 MIN_AGE_SECONDS=$((2 * 24 * 60 * 60))
 # つなぎの一時の失敗（github.com や Maven Central への時間切れ）は、少し待って送り直す（castlist の AI-36 の台帳 #153 と同じ）。
-# 送り直すのは時間切れ・5xx・つなぐ前の断り。404 などの書き違いは早く落とす（--retry-all-errors は使わない）。
+# 送り直すのは時間切れ・429・5xx・つなぐ前の断り。404 などの書き違いは早く落とす（--retry-all-errors は使わない）。
+# 429（混んだ時の断り）は、送り直しの 25 秒ほどでは収まらないことがある。github.com の zip は、CI では認証を付けて取り
+# （下の 2 の fetch_smithy_cli）、Maven Central（token で上限は上がらない）は CI の cache に頼る。
 CURL_RETRY="--retry 5 --retry-connrefused --retry-delay 5 --connect-timeout 20"
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -114,13 +116,38 @@ want=$(sha_for "$platform") || ng "Smithy の CLI の無い機械: $platform"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/pagetray-smithy/$SMITHY_VERSION-$platform"
 cli="$cache/smithy-cli-$platform"
 smithy="$cli/bin/smithy"
+# zip を取る。GITHUB_TOKEN（無ければ GH_TOKEN）が在れば（CI）、認証を付けて releases API から取る（t-24ys。台帳 #1306）。
+# 認証の無い github.com への要求は出どころの IP で数えられ、runner は IP を分け合うので、混むと 429 で断られる（#1288）。
+# token は命令の行に書かず、$work（終わりに消す）の中の file から -H @ で渡す（ps にも log にも出さない）。API が返す
+# asset の転送先（置き場の host）へは、host が替わるので curl が Authorization を送らない（--location-trusted は使わない）。
+# token が無い時（手元）は、認証なしで取る。取った後の digest の確かめは、どちらの道でも同じ。
+fetch_smithy_cli() {
+  local out=$1 token=${GITHUB_TOKEN:-${GH_TOKEN:-}} auth asset
+  if [ -z "$token" ]; then
+    curl -fsSL $CURL_RETRY -o "$out" "https://github.com/smithy-lang/smithy/releases/download/$SMITHY_VERSION/smithy-cli-$platform.zip"
+    return
+  fi
+  auth="$work/github-auth"
+  (umask 077 && printf 'Authorization: Bearer %s\n' "$token" >"$auth")
+  asset=$(curl -fsSL $CURL_RETRY -H "@$auth" -H 'Accept: application/vnd.github+json' \
+    "https://api.github.com/repos/smithy-lang/smithy/releases/tags/$SMITHY_VERSION" |
+    jq -r --arg name "smithy-cli-$platform.zip" '[.assets[] | select(.name == $name) | .url] | if length == 1 then .[0] else "" end') ||
+    ng "Smithy の $SMITHY_VERSION の release を GitHub の API で読めない"
+  # token を渡すのは GitHub の API の asset だけ（API の答えが思わぬ URL を返しても、そこへは送らない）。
+  case "$asset" in
+    https://api.github.com/repos/smithy-lang/smithy/releases/assets/*) ;;
+    *) ng "Smithy の $SMITHY_VERSION の release に smithy-cli-$platform.zip の asset が無い" ;;
+  esac
+  curl -fsSL $CURL_RETRY -H "@$auth" -H 'Accept: application/octet-stream' -o "$out" "$asset"
+  rm -f "$auth"
+}
 # cache（手元の folder と、CI の actions/cache）には、取った zip を残す。毎回 zip の digest を見てから、zip から開き直す
 # （開いた物を cache から戻してそのまま使うと、digest を見ないまま走らせることになるため）。
 zip="$cache/cli.zip"
 if [ ! -f "$zip" ] || [ "$(sha256 "$zip")" != "$want" ]; then
   rm -rf "$cache"
   mkdir -p "$cache"
-  curl -fsSL $CURL_RETRY -o "$zip" "https://github.com/smithy-lang/smithy/releases/download/$SMITHY_VERSION/smithy-cli-$platform.zip"
+  fetch_smithy_cli "$zip"
   got=$(sha256 "$zip")
   [ "$got" = "$want" ] || ng "Smithy の CLI の digest が違う（${got}。$want のはず）"
 fi
