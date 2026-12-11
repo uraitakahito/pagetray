@@ -84,14 +84,14 @@ pub use config::Config;
 /// # Using the `Client`
 ///
 /// A client has a function for every operation that can be performed by the service.
-/// For example, the [`GetActor`](crate::operation::get_actor) operation has
-/// a [`Client::get_actor`], function which returns a builder for that operation.
+/// For example, the [`GetGraph`](crate::operation::get_graph) operation has
+/// a [`Client::get_graph`], function which returns a builder for that operation.
 /// The fluent builder ultimately has a `send()` function that returns an async future that
 /// returns a result, as illustrated below:
 ///
 /// ```rust,ignore
-/// let result = client.get_actor()
-///     .actor_id("example")
+/// let result = client.get_graph()
+///     .label("example")
 ///     .send()
 ///     .await;
 /// ```

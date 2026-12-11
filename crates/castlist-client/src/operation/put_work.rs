@@ -501,9 +501,6 @@ mod put_work_test {
     async fn put_work_created_response() {
         let expected_output = crate::operation::put_work::PutWorkOutput::builder()
             .set_id(::std::option::Option::Some("w-1".to_owned()))
-            .set_actor_id(::std::option::Option::Some(
-                "019abcde-0000-7000-8000-000000000001".to_owned(),
-            ))
             .set_session_id(::std::option::Option::Some(
                 "019abcde-0000-7000-8000-000000000001".to_owned(),
             ))
@@ -526,7 +523,7 @@ mod put_work_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(201)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"w-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"done\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"w-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"done\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;
@@ -559,11 +556,6 @@ mod put_work_test {
             .downcast::<crate::operation::put_work::PutWorkOutput>()
             .unwrap();
         ::pretty_assertions::assert_eq!(parsed.id, expected_output.id, "Unexpected value for `id`");
-        ::pretty_assertions::assert_eq!(
-            parsed.actor_id,
-            expected_output.actor_id,
-            "Unexpected value for `actor_id`"
-        );
         ::pretty_assertions::assert_eq!(
             parsed.issuer,
             expected_output.issuer,
@@ -653,9 +645,6 @@ mod put_work_test {
     async fn put_work_same_response() {
         let expected_output = crate::operation::put_work::PutWorkOutput::builder()
             .set_id(::std::option::Option::Some("w-2".to_owned()))
-            .set_actor_id(::std::option::Option::Some(
-                "019abcde-0000-7000-8000-000000000001".to_owned(),
-            ))
             .set_session_id(::std::option::Option::Some(
                 "019abcde-0000-7000-8000-000000000001".to_owned(),
             ))
@@ -685,7 +674,7 @@ mod put_work_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"w-2\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"review\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"verdict\":\"approve\",\"round\":1,\"light\":false,\"target\":\"https://example.com/p\",\"targetKind\":\"page\",\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"w-2\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"review\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"verdict\":\"approve\",\"round\":1,\"light\":false,\"target\":\"https://example.com/p\",\"targetKind\":\"page\",\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;
@@ -718,11 +707,6 @@ mod put_work_test {
             .downcast::<crate::operation::put_work::PutWorkOutput>()
             .unwrap();
         ::pretty_assertions::assert_eq!(parsed.id, expected_output.id, "Unexpected value for `id`");
-        ::pretty_assertions::assert_eq!(
-            parsed.actor_id,
-            expected_output.actor_id,
-            "Unexpected value for `actor_id`"
-        );
         ::pretty_assertions::assert_eq!(
             parsed.issuer,
             expected_output.issuer,

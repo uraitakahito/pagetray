@@ -38,7 +38,7 @@ pub struct SessionRow {
     pub model: ::std::option::Option<::std::string::String>,
     /// 最新の effort（受けた順で）。
     pub effort: ::std::option::Option<::std::string::String>,
-    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     pub url: ::std::string::String,
 }
 impl SessionRow {
@@ -116,7 +116,7 @@ impl SessionRow {
     pub fn effort(&self) -> ::std::option::Option<&str> {
         self.effort.as_deref()
     }
-    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     pub fn url(&self) -> &str {
         use std::ops::Deref;
         self.url.deref()
@@ -441,18 +441,18 @@ impl SessionRowBuilder {
     pub fn get_effort(&self) -> &::std::option::Option<::std::string::String> {
         &self.effort
     }
-    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     /// This field is required.
     pub fn url(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.url = ::std::option::Option::Some(input.into());
         self
     }
-    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     pub fn set_url(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.url = input;
         self
     }
-    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     pub fn get_url(&self) -> &::std::option::Option<::std::string::String> {
         &self.url
     }

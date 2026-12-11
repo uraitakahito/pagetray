@@ -41,15 +41,6 @@ where
                                     .transpose()?,
                                 );
                             }
-                            "actorId" => {
-                                builder = builder.set_actor_id(
-                                    ::aws_smithy_json::deserialize::token::expect_string_or_null(
-                                        tokens.next(),
-                                    )?
-                                    .map(|s| s.to_unescaped().map(|u| u.into_owned()))
-                                    .transpose()?,
-                                );
-                            }
                             "model" => {
                                 builder = builder.set_model(
                                     ::aws_smithy_json::deserialize::token::expect_string_or_null(
@@ -92,15 +83,6 @@ where
                                     ::aws_smithy_json::deserialize::token::expect_bool_or_null(
                                         tokens.next(),
                                     )?,
-                                );
-                            }
-                            "actorName" => {
-                                builder = builder.set_actor_name(
-                                    ::aws_smithy_json::deserialize::token::expect_string_or_null(
-                                        tokens.next(),
-                                    )?
-                                    .map(|s| s.to_unescaped().map(|u| u.into_owned()))
-                                    .transpose()?,
                                 );
                             }
                             "sessionId" => {

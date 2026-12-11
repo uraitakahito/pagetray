@@ -6,9 +6,6 @@
 pub struct Work {
     /// 送り手の id。
     pub id: ::std::string::String,
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub actor_id: ::std::string::String,
     /// 出し手。
     pub issuer: ::std::string::String,
     /// 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
@@ -37,7 +34,7 @@ pub struct Work {
     pub received_at: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub session_id: ::std::option::Option<::std::string::String>,
 }
 impl Work {
@@ -45,12 +42,6 @@ impl Work {
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(&self) -> &str {
-        use std::ops::Deref;
-        self.actor_id.deref()
     }
     /// 出し手。
     pub fn issuer(&self) -> &str {
@@ -113,7 +104,7 @@ impl Work {
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn session_id(&self) -> ::std::option::Option<&str> {
         self.session_id.as_deref()
     }
@@ -132,7 +123,6 @@ impl Work {
 #[non_exhaustive]
 pub struct WorkBuilder {
     pub(crate) id: ::std::option::Option<::std::string::String>,
-    pub(crate) actor_id: ::std::option::Option<::std::string::String>,
     pub(crate) issuer: ::std::option::Option<::std::string::String>,
     pub(crate) kind: ::std::option::Option<::std::string::String>,
     pub(crate) occurred_at: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -164,24 +154,6 @@ impl WorkBuilder {
     /// 送り手の id。
     pub fn get_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.id
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    /// This field is required.
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
-        self.actor_id = ::std::option::Option::Some(input.into());
-        self
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-        self.actor_id = input;
-        self
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
-        &self.actor_id
     }
     /// 出し手。
     /// This field is required.
@@ -410,25 +382,24 @@ impl WorkBuilder {
     pub fn get_clock_skew(&self) -> &::std::option::Option<bool> {
         &self.clock_skew
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     /// This field is required.
     pub fn session_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.session_id = ::std::option::Option::Some(input.into());
         self
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn set_session_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.session_id = input;
         self
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn get_session_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.session_id
     }
     /// Consumes the builder and constructs a [`Work`](crate::types::Work).
     /// This method will fail if any of the following fields are not set:
     /// - [`id`](crate::types::builders::WorkBuilder::id)
-    /// - [`actor_id`](crate::types::builders::WorkBuilder::actor_id)
     /// - [`issuer`](crate::types::builders::WorkBuilder::issuer)
     /// - [`kind`](crate::types::builders::WorkBuilder::kind)
     /// - [`occurred_at`](crate::types::builders::WorkBuilder::occurred_at)
@@ -445,12 +416,6 @@ impl WorkBuilder {
                 ::aws_smithy_types::error::operation::BuildError::missing_field(
                     "id",
                     "id was not specified but it is required when building Work",
-                )
-            })?,
-            actor_id: self.actor_id.ok_or_else(|| {
-                ::aws_smithy_types::error::operation::BuildError::missing_field(
-                    "actor_id",
-                    "actor_id was not specified but it is required when building Work",
                 )
             })?,
             issuer: self.issuer.ok_or_else(|| {

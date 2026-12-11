@@ -87,7 +87,7 @@ where
                             }
                             "state" => {
                                 builder = builder.set_state(
-                                    crate::protocol_serde::shape_actor_state::de_actor_state(
+                                    crate::protocol_serde::shape_session_state::de_session_state(
                                         tokens,
                                         _value,
                                         depth + 1,

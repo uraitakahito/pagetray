@@ -41,15 +41,6 @@ where
                                     .transpose()?,
                                 );
                             }
-                            "actorId" => {
-                                builder = builder.set_actor_id(
-                                    ::aws_smithy_json::deserialize::token::expect_string_or_null(
-                                        tokens.next(),
-                                    )?
-                                    .map(|s| s.to_unescaped().map(|u| u.into_owned()))
-                                    .transpose()?,
-                                );
-                            }
                             "issuer" => {
                                 builder = builder.set_issuer(
                                     ::aws_smithy_json::deserialize::token::expect_string_or_null(

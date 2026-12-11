@@ -53,7 +53,7 @@ pub fn next(kind: &str, sort: &str, at: &str, id: i64) -> String {
 }
 
 /// 一覧の頁の印を読む（前の頁の最後の行の、時刻と id）。崩れた物・ほかの検索の物・sort の違う物は、その訳。
-/// ほかの条件は印に結ばない（castlist の ListActors と同じ）。
+/// ほかの条件は印に結ばない（castlist の ListSessions と同じ）。
 pub fn after(token: &str, kind: &str, sort: &str) -> Result<(String, i64), String> {
     let parts = read(token, kind, 4)?;
     let [_, token_sort, at, id] = &parts[..] else {

@@ -7,10 +7,6 @@ pub use crate::types::_setting::SettingBuilder;
 
 pub use crate::types::_session_state::SessionStateBuilder;
 
-pub use crate::types::_actor_summary::ActorSummaryBuilder;
-
-pub use crate::types::_actor_state::ActorStateBuilder;
-
 pub use crate::types::_frame_source::FrameSourceBuilder;
 
 pub use crate::types::_tool_use_notes::ToolUseNotesBuilder;
@@ -29,12 +25,6 @@ pub use crate::types::_session_row::SessionRowBuilder;
 
 pub use crate::types::_session_resolution::SessionResolutionBuilder;
 
-pub use crate::types::_actor_binding::ActorBindingBuilder;
-
-pub use crate::types::_actor_row::ActorRowBuilder;
-
-pub use crate::types::_resolution::ResolutionBuilder;
-
 pub use crate::types::_event_row::EventRowBuilder;
 
 pub use crate::types::_setting_row::SettingRowBuilder;
@@ -47,13 +37,9 @@ pub use crate::types::_usage_bucket::UsageBucketBuilder;
 
 pub use crate::types::_usage::UsageBuilder;
 
-pub use crate::types::_usage_actor::UsageActorBuilder;
-
 pub use crate::types::_usage_session::UsageSessionBuilder;
 
 pub use crate::types::_work::WorkBuilder;
-
-pub use crate::types::_work_actor::WorkActorBuilder;
 
 pub use crate::types::_work_session::WorkSessionBuilder;
 

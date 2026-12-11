@@ -15,7 +15,7 @@ impl super::Client {
     ///   - [`values(Vec::<Vec::<Option<Document>>>)`](crate::operation::get_request_interval_frame::GetRequestIntervalFrameOutput::values): 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
     ///   - [`truncated(bool)`](crate::operation::get_request_interval_frame::GetRequestIntervalFrameOutput::truncated): 答えの大きさの上限で行を切ったか。
     ///   - [`truncated_by(Option<String>)`](crate::operation::get_request_interval_frame::GetRequestIntervalFrameOutput::truncated_by): 切った訳（`size`）。切っていなければ無い。
-    ///   - [`hints(Document)`](crate::operation::get_request_interval_frame::GetRequestIntervalFrameOutput::hints): 画面の手がかり（既定の散布図の軸）。
+    ///   - [`hints(Document)`](crate::operation::get_request_interval_frame::GetRequestIntervalFrameOutput::hints): 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
     /// - On failure, responds with [`SdkError<GetRequestIntervalFrameError>`](crate::operation::get_request_interval_frame::GetRequestIntervalFrameError)
     pub fn get_request_interval_frame(
         &self,

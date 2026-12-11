@@ -2,6 +2,14 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 4.0.1
+
+API の版: 無い。API の形は変わらない（t-2gjz。artifact-shelf 2.0.1 と同じ）。
+
+- castlist を呼ぶ crate（`crates/castlist-client`）を、castlist 5.0.0 の定義（`model/castlist/`。前の名「アクター」の操作と型を落とした物）で作り直した。呼ぶ操作（`ResolveSessions`）とその形は変わらない。
+- `ci/gen.sh --diff` は、`CASTLIST_TAG` を上げた時（比べる tag と違う時）、tag の側の `model/castlist/` を今の物に置き換えて比べ、castlist の定義の差は比べない（castlist 5.0.0 が消した操作や型は ERROR で、suppressions で外せないため）。置き換えで見えなくなる差のうち、自分の定義が `use` する `ai.common` の形と、それが参照する形（1 段）は、2 つの tag の `common.smithy` の定義の字を比べ、違えば落とす。`ci/test-gen-diff.sh` に、その例を足した。
+- 移行 `0004_rename_session.sql` を、出した物（`tests/migrations.rs` の `RELEASED`）に移した（v4.0.0 で出した）。
+
 ## 4.0.0
 
 API の版: 無い。**壊す変わり**: 送り手の古い名（「アクター」）を落とした（t-2gjz。artifact-shelf 2.0.0 と同じ決まり。[API](docs/src/api.md) の「送り手の古い名」）。新しい名（`sessionIssuer`・`sessionRef`・`sender.session`）だけを使う呼び手は、そのまま動く。

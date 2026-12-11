@@ -6,9 +6,6 @@
 pub struct Setting {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub id: ::std::option::Option<::std::string::String>,
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
@@ -21,19 +18,13 @@ pub struct Setting {
     pub received_at: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub session_id: ::std::option::Option<::std::string::String>,
 }
 impl Setting {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub fn id(&self) -> ::std::option::Option<&str> {
         self.id.as_deref()
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(&self) -> &str {
-        use std::ops::Deref;
-        self.actor_id.deref()
     }
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub fn model(&self) -> &str {
@@ -62,7 +53,7 @@ impl Setting {
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn session_id(&self) -> ::std::option::Option<&str> {
         self.session_id.as_deref()
     }
@@ -81,7 +72,6 @@ impl Setting {
 #[non_exhaustive]
 pub struct SettingBuilder {
     pub(crate) id: ::std::option::Option<::std::string::String>,
-    pub(crate) actor_id: ::std::option::Option<::std::string::String>,
     pub(crate) model: ::std::option::Option<::std::string::String>,
     pub(crate) effort: ::std::option::Option<::std::string::String>,
     pub(crate) source: ::std::option::Option<::std::string::String>,
@@ -104,24 +94,6 @@ impl SettingBuilder {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub fn get_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.id
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    /// This field is required.
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
-        self.actor_id = ::std::option::Option::Some(input.into());
-        self
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-        self.actor_id = input;
-        self
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
-        &self.actor_id
     }
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     /// This field is required.
@@ -219,24 +191,23 @@ impl SettingBuilder {
     pub fn get_clock_skew(&self) -> &::std::option::Option<bool> {
         &self.clock_skew
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     /// This field is required.
     pub fn session_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.session_id = ::std::option::Option::Some(input.into());
         self
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn set_session_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.session_id = input;
         self
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn get_session_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.session_id
     }
     /// Consumes the builder and constructs a [`Setting`](crate::types::Setting).
     /// This method will fail if any of the following fields are not set:
-    /// - [`actor_id`](crate::types::builders::SettingBuilder::actor_id)
     /// - [`model`](crate::types::builders::SettingBuilder::model)
     /// - [`effort`](crate::types::builders::SettingBuilder::effort)
     /// - [`source`](crate::types::builders::SettingBuilder::source)
@@ -251,12 +222,6 @@ impl SettingBuilder {
     > {
         ::std::result::Result::Ok(crate::types::Setting {
             id: self.id,
-            actor_id: self.actor_id.ok_or_else(|| {
-                ::aws_smithy_types::error::operation::BuildError::missing_field(
-                    "actor_id",
-                    "actor_id was not specified but it is required when building Setting",
-                )
-            })?,
             model: self.model.ok_or_else(|| {
                 ::aws_smithy_types::error::operation::BuildError::missing_field(
                     "model",

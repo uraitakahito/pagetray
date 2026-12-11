@@ -6,9 +6,6 @@
 pub struct PutUsageOutput {
     /// 送り手の id。
     pub id: ::std::string::String,
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
     /// subagent の agent type。main の API リクエストなら無い。
@@ -63,7 +60,7 @@ pub struct PutUsageOutput {
     pub status: i32,
     /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub total_input_tokens: ::std::option::Option<i64>,
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub session_id: ::std::option::Option<::std::string::String>,
 }
 impl PutUsageOutput {
@@ -71,12 +68,6 @@ impl PutUsageOutput {
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(&self) -> &str {
-        use std::ops::Deref;
-        self.actor_id.deref()
     }
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub fn model(&self) -> &str {
@@ -190,7 +181,7 @@ impl PutUsageOutput {
     pub fn total_input_tokens(&self) -> ::std::option::Option<i64> {
         self.total_input_tokens
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn session_id(&self) -> ::std::option::Option<&str> {
         self.session_id.as_deref()
     }
@@ -209,7 +200,6 @@ impl PutUsageOutput {
 #[non_exhaustive]
 pub struct PutUsageOutputBuilder {
     pub(crate) id: ::std::option::Option<::std::string::String>,
-    pub(crate) actor_id: ::std::option::Option<::std::string::String>,
     pub(crate) model: ::std::option::Option<::std::string::String>,
     pub(crate) agent: ::std::option::Option<::std::string::String>,
     pub(crate) speed: ::std::option::Option<::std::string::String>,
@@ -254,24 +244,6 @@ impl PutUsageOutputBuilder {
     /// 送り手の id。
     pub fn get_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.id
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    /// This field is required.
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
-        self.actor_id = ::std::option::Option::Some(input.into());
-        self
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-        self.actor_id = input;
-        self
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
-        &self.actor_id
     }
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     /// This field is required.
@@ -690,25 +662,24 @@ impl PutUsageOutputBuilder {
     pub fn get_total_input_tokens(&self) -> &::std::option::Option<i64> {
         &self.total_input_tokens
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     /// This field is required.
     pub fn session_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.session_id = ::std::option::Option::Some(input.into());
         self
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn set_session_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.session_id = input;
         self
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn get_session_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.session_id
     }
     /// Consumes the builder and constructs a [`PutUsageOutput`](crate::operation::put_usage::PutUsageOutput).
     /// This method will fail if any of the following fields are not set:
     /// - [`id`](crate::operation::put_usage::builders::PutUsageOutputBuilder::id)
-    /// - [`actor_id`](crate::operation::put_usage::builders::PutUsageOutputBuilder::actor_id)
     /// - [`model`](crate::operation::put_usage::builders::PutUsageOutputBuilder::model)
     /// - [`speed`](crate::operation::put_usage::builders::PutUsageOutputBuilder::speed)
     /// - [`service_tier`](crate::operation::put_usage::builders::PutUsageOutputBuilder::service_tier)
@@ -740,11 +711,6 @@ impl PutUsageOutputBuilder {
                 id: self.id
                     .ok_or_else(||
                         ::aws_smithy_types::error::operation::BuildError::missing_field("id", "id was not specified but it is required when building PutUsageOutput")
-                    )?
-                ,
-                actor_id: self.actor_id
-                    .ok_or_else(||
-                        ::aws_smithy_types::error::operation::BuildError::missing_field("actor_id", "actor_id was not specified but it is required when building PutUsageOutput")
                     )?
                 ,
                 model: self.model

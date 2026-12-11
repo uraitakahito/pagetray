@@ -428,9 +428,6 @@ mod put_setting_test {
     async fn put_setting_created_response() {
         let expected_output = crate::operation::put_setting::PutSettingOutput::builder()
             .set_id(::std::option::Option::Some("o-1".to_owned()))
-            .set_actor_id(::std::option::Option::Some(
-                "019abcde-0000-7000-8000-000000000001".to_owned(),
-            ))
             .set_session_id(::std::option::Option::Some(
                 "019abcde-0000-7000-8000-000000000001".to_owned(),
             ))
@@ -450,7 +447,7 @@ mod put_setting_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(201)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"o-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"o-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;
@@ -483,11 +480,6 @@ mod put_setting_test {
             .downcast::<crate::operation::put_setting::PutSettingOutput>()
             .unwrap();
         ::pretty_assertions::assert_eq!(parsed.id, expected_output.id, "Unexpected value for `id`");
-        ::pretty_assertions::assert_eq!(
-            parsed.actor_id,
-            expected_output.actor_id,
-            "Unexpected value for `actor_id`"
-        );
         ::pretty_assertions::assert_eq!(
             parsed.model,
             expected_output.model,
@@ -536,9 +528,6 @@ mod put_setting_test {
     #[::tracing_test::traced_test]
     async fn put_setting_same_as_latest_response() {
         let expected_output = crate::operation::put_setting::PutSettingOutput::builder()
-            .set_actor_id(::std::option::Option::Some(
-                "019abcde-0000-7000-8000-000000000001".to_owned(),
-            ))
             .set_session_id(::std::option::Option::Some(
                 "019abcde-0000-7000-8000-000000000001".to_owned(),
             ))
@@ -558,7 +547,7 @@ mod put_setting_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;
@@ -591,11 +580,6 @@ mod put_setting_test {
             .downcast::<crate::operation::put_setting::PutSettingOutput>()
             .unwrap();
         ::pretty_assertions::assert_eq!(parsed.id, expected_output.id, "Unexpected value for `id`");
-        ::pretty_assertions::assert_eq!(
-            parsed.actor_id,
-            expected_output.actor_id,
-            "Unexpected value for `actor_id`"
-        );
         ::pretty_assertions::assert_eq!(
             parsed.model,
             expected_output.model,

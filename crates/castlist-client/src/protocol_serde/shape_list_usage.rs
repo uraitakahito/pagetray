@@ -153,15 +153,6 @@ pub(crate) fn de_list_usage(
             Some(::aws_smithy_json::deserialize::Token::EndObject { .. }) => break,
             Some(::aws_smithy_json::deserialize::Token::ObjectKey { key, .. }) => {
                 match key.to_unescaped()?.as_ref() {
-                    "actors" => {
-                        builder = builder.set_actors(
-                            crate::protocol_serde::shape_usage_actors::de_usage_actors(
-                                tokens,
-                                _value,
-                                depth + 1,
-                            )?,
-                        );
-                    }
                     "asOf" => {
                         builder = builder.set_as_of(
                             ::aws_smithy_json::deserialize::token::expect_timestamp_or_null(
