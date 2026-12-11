@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 # 確かめた CLI の binary（ci/check-cli.sh を通った物）を、release に付ける tar にする。
 #   <出す folder>/pagetray-<tag>-aarch64-apple-darwin.tar.gz と、その .sha256
-# tar に入れるのは ci/cli-contents.txt の file だけ（binary・LICENSE・許しの文）。許しの文は、第三者の crate の一覧
-# （cargo-about が Cargo.lock から作る。PATH に cargo-about が要る。CI は ci.yml・release.yml の版と digest で入れる）・
-# Rust の std とその依存（toolchain の COPYRIGHT-library.html）・LICENSE も authors も持たない crate の著作権の行。
-# macOS の binary は musl を入れない（OS の libSystem につながる）ので、musl の COPYRIGHT は入れない。
+# tar に入れるのは ci/cli-contents.txt の file だけ（binary・LICENSE・許しの文）。許しの文は ci/about-cli.sh が作って確かめる。
+# tar は macOS の tar（bsdtar）の旗で作り、持ち主も bsdtar の出力で見るので、macOS で流す（CI の job `cli-macos` と release の `check-cli`）。
 # 作った人の名が残らないように、持ち主を root に固定し、macOS が足す付け足し（._* の file・拡張属性）を入れない。作った tar を読み直して確かめる。
 # 使い方: ci/pack-cli.sh <binary> <tag> <出す folder>
 set -euo pipefail
@@ -19,12 +17,7 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 cp "$binary" "$stage/pagetray"
 cp "$here/../LICENSE" "$stage/LICENSE"
-(cd "$here/.." && cargo fetch --locked && cargo about generate --frozen --fail -m crates/cli/Cargo.toml \
-  --target aarch64-apple-darwin -o "$stage/pagetray.third-party.txt" about.hbs)
-# rust-toolchain.toml の toolchain の物を取るため、repo の folder で rustc を引く（打った所の toolchain でなく）。
-cp "$(cd "$here/.." && rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" "$stage/rust-std-COPYRIGHT.html"
-cp "$here/../licenses/third-party-holders.txt" "$stage/third-party-holders.txt"
-"$here/check-licenses.sh" "$stage"
+"$here/about-cli.sh" "$stage"
 chmod 755 "$stage/pagetray"
 chmod 644 "$stage/LICENSE" "$stage/pagetray.third-party.txt" "$stage/rust-std-COPYRIGHT.html" "$stage/third-party-holders.txt"
 mkdir -p "$out"

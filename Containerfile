@@ -7,7 +7,8 @@ FROM docker.io/library/rust:1.100.0-alpine@sha256:8d0e82abfdf9a38071e07cabc5afba
 RUN apk add --no-cache musl-dev curl
 # cargo-about（第三者の許しの文の一覧を作る道具）の release の binary。digest を確かめてから置く。
 # 版を上げる時は、版と 2 つの digest（release の *.sha256 の字）を一緒に替える（CLI の tar の分は、
-# ci.yml と release.yml の CARGO_ABOUT_VERSION・CARGO_ABOUT_DARWIN_SHA256）。
+# ci.yml と release.yml の CARGO_ABOUT_VERSION・CARGO_ABOUT_DARWIN_SHA256。aarch64 の値は、ci.yml の
+# CARGO_ABOUT_LINUX_SHA256 と同じ値にする）。
 RUN set -eu; arch="$(uname -m)"; \
     case "$arch" in \
       aarch64) sum=eb4d9ff6ebd2518152a8308729431a04b3836e71d2bd5ead7aea69f91a71162e ;; \

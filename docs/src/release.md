@@ -2,7 +2,7 @@
 
 image と、release に付ける CLI の binary は public で、だれでも取って中を見られる。**出すのは release の workflow（`.github/workflows/release.yml`）だけ**で、手元から `push` せず、release に file を手で付けない（手元の build には、commit していない file と、自分の home の path が入りうる）。
 
-1. `Cargo.toml` の `[workspace.package]` の `version` を上げ、`CHANGELOG.md` に節を足す PR を merge する。
+1. 毎日の CI の `cli-macos`（macOS で CLI をみな確かめる）が落ちていないこと（label `ci-macos` の issue が開いていないこと）を見る。開いていれば、先に直す（`check-cli` も同じ所で落ちる）。`Cargo.toml` の `[workspace.package]` の `version` を上げ、`CHANGELOG.md` に節を足す PR を merge する。
 2. main のその commit に tag を打って push する: `git tag v<version>` を打ち、別の回に `roster push --tag v<version>` で push する（roster の担当は素の `git push` を打たない。`roster push --tag` は tag の commit が origin の main に在る時だけ push する）。Product Manager が自分の terminal で打つ時は `git push origin v<version>`。
 3. workflow の `check` が、tag と版が合うか・image の中身の一覧・設定・秘密の走査（下の「image に入る物」）・動くかを見る。`check-cli` が、CLI の binary の形・つながる library・版・秘密の走査（下の「release に付ける CLI に入る物」）・動くかを見る。**1 つでも落ちれば、`push` は動かず、image も CLI も出ない。**
 4. `push` が、確かめたその image（作り直さない）を `ghcr.io/uraitakahito/pagetray:v<version>` に置き、release に digest と中身の一覧を書き、確かめたその CLI の tar と checksum を付ける。同じ tag がもうあれば置かない。
@@ -50,14 +50,14 @@ image は外に出す物なので、入ってよい物を決めてあり、CI（
 
 ## release に付ける CLI に入る物
 
-CLI（`pagetray`。macOS の arm64 用）も外に出す物なので、image と同じに、入ってよい物を決めてある。CI の job `cli` が PR ごとに、release の `check-cli` が出す前に、同じ script で確かめる。1 つでも違えば落ちる。
+CLI（`pagetray`。macOS の arm64 用）も外に出す物なので、image と同じに、入ってよい物を決めてある。release の `check-cli` が出す前に、みな確かめる。1 つでも違えば落ちて、出ない。CI では、job `cli` が PR ごとに Linux で、macOS でなくても見られる物（build・版・binary の中の字・許しの文・動くか）を見て、job `cli-macos` が毎日 1 度、macOS で `check-cli` と同じ段をみな見る。
 
 | 見る物 | 決まり | 書いてある所 |
 |---|---|---|
 | build | home と repo の path を、決まった名に付け替えて作る（Rust は source の path を binary に埋め込むので、そのままだと build した人の home の path が出る）。秘密は渡さない | `ci/build-cli.sh` |
 | binary の形 | macOS の arm64 の実行 file。つながる library は OS の物だけ。`--version` が `Cargo.toml` の版と同じ | `ci/check-cli.sh`・`ci/cli-libs.txt` |
 | binary の中の字 | image の binary と同じ決まり（home の path・mail の形・秘密の鍵や token の頭が無い。gitleaks も掛ける）。同じ script を使う | `ci/scan-binary.sh`・`ci/strings-deny.txt`・`ci/strings-allow.txt` |
-| tar の中身 | `pagetray`・`LICENSE`・許しの文（第三者の crate の一覧 `pagetray.third-party.txt`・`rust-std-COPYRIGHT.html`・`third-party-holders.txt`。image と同じ作り方。macOS の binary は musl を入れないので、musl の COPYRIGHT は無い）だけ。持ち主は `root`/`wheel` に固定し、macOS が足す付け足しの file を入れない | `ci/pack-cli.sh`・`ci/cli-contents.txt` |
+| tar の中身 | `pagetray`・`LICENSE`・許しの文（第三者の crate の一覧 `pagetray.third-party.txt`・`rust-std-COPYRIGHT.html`・`third-party-holders.txt`。image と同じ作り方。macOS の binary は musl を入れないので、musl の COPYRIGHT は無い）だけ。持ち主は `root`/`wheel` に固定し、macOS が足す付け足しの file を入れない | `ci/pack-cli.sh`・`ci/cli-contents.txt`・`ci/about-cli.sh` |
 | 動くか | その binary を、同じ commit の新しい server に向けて打つ（CLI の試験。`PAGETRAY_TEST_BIN` に出す binary を渡す） | `crates/cli/tests/` |
 
 - `check-cli` は、書き込みの権限も秘密も持たない。`push` は、渡された tar の checksum を見てから、作り直さずに release に付ける。
