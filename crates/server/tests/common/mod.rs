@@ -89,10 +89,10 @@ impl App {
         self.app = pagetray_server::app(self.db.clone());
     }
 
-    /// 送り手の行（id の順。付随する id を出した物・付随する id・castlist のアクターの id・名・種類・答えた時刻）。
+    /// 送り手の行（id の順。付随する id を出した物・付随する id・castlist のセッションの id・名・種類・答えた時刻）。
     pub async fn senders(&self) -> Vec<Sender> {
         sqlx::query_as(
-            "select actor_issuer, actor_ref, actor_id, actor_name, actor_kind, resolved_at
+            "select session_issuer, session_ref, session_id, session_name, session_kind, resolved_at
              from senders order by id",
         )
         .fetch_all(self.db.read())

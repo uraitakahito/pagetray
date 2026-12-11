@@ -140,21 +140,6 @@ pub(crate) fn sender_correct_errors(
     builder
 }
 
-pub(crate) fn actor_summary_correct_errors(
-    mut builder: crate::types::builders::ActorSummaryBuilder,
-) -> crate::types::builders::ActorSummaryBuilder {
-    if builder.id.is_none() {
-        builder.id = Some(Default::default())
-    }
-    if builder.name.is_none() {
-        builder.name = Some(Default::default())
-    }
-    if builder.kind.is_none() {
-        builder.kind = Some(Default::default())
-    }
-    builder
-}
-
 pub(crate) fn facet_count_correct_errors(
     mut builder: crate::types::builders::FacetCountBuilder,
 ) -> crate::types::builders::FacetCountBuilder {
@@ -199,6 +184,21 @@ pub(crate) fn message_correct_errors(
     }
     if builder.updated_at.is_none() {
         builder.updated_at = Some(::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64))
+    }
+    builder
+}
+
+pub(crate) fn session_summary_correct_errors(
+    mut builder: crate::types::builders::SessionSummaryBuilder,
+) -> crate::types::builders::SessionSummaryBuilder {
+    if builder.id.is_none() {
+        builder.id = Some(Default::default())
+    }
+    if builder.name.is_none() {
+        builder.name = Some(Default::default())
+    }
+    if builder.kind.is_none() {
+        builder.kind = Some(Default::default())
     }
     builder
 }

@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use axum::body::Body;
 use axum::http::{HeaderMap, Request, StatusCode, header};
-use common::castlist::{ACTOR_A, AS_OF, AS_OF_STORED, Fake, NAME_A, closed_url};
+use common::castlist::{AS_OF, AS_OF_STORED, Fake, NAME_A, SESSION_A, closed_url};
 use common::{App, HOST, error_type, get, json_request, keys, message_uri, refused};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
@@ -396,7 +396,7 @@ async fn a_delivery_that_arrives_before_the_send_keeps_its_state_and_gets_the_se
     assert_eq!(second["via"], "prompt");
     assert_eq!(second["deliveries"], 2);
     assert_eq!(second["sender"]["ref"], "claude.session:a");
-    assert_eq!(second["sender"]["session"]["id"], ACTOR_A);
+    assert_eq!(second["sender"]["session"]["id"], SESSION_A);
     assert_eq!(fake.requests().len(), 1);
     assert_eq!(app.count("senders").await, 1);
     // まだ届いていない数は、順が入れ替わっても増えない。
@@ -1008,8 +1008,7 @@ async fn a_message_from_a_known_sender_keeps_the_first_answer() {
     let sender = json!({
         "issuer": "tpm",
         "ref": "claude.session:a",
-        "session": { "id": ACTOR_A, "name": NAME_A, "kind": "ai" },
-        "actor": { "id": ACTOR_A, "name": NAME_A, "kind": "ai" },
+        "session": { "id": SESSION_A, "name": NAME_A, "kind": "ai" },
         "resolvedAt": AS_OF,
     });
     assert_eq!(made["sender"], sender);
@@ -1018,7 +1017,7 @@ async fn a_message_from_a_known_sender_keeps_the_first_answer() {
         [(
             "tpm".to_owned(),
             "claude.session:a".to_owned(),
-            Some(ACTOR_A.to_owned()),
+            Some(SESSION_A.to_owned()),
             Some(NAME_A.to_owned()),
             Some("ai".to_owned()),
             Some(AS_OF_STORED.to_owned()),
@@ -1153,19 +1152,19 @@ async fn without_castlist_only_the_attached_ids_are_kept() {
 /// 付随する id は両方書くか両方書かないかで、形も見る。合わなければ castlist に聞かずに 400。
 /// 本文が断られる時も、castlist には聞かない（検査の順: 引数と本文 → 付随する id → castlist → DB）。
 #[tokio::test]
-async fn actor_params_must_come_together_and_in_shape() {
+async fn session_params_must_come_together_and_in_shape() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
-    for actor in [
+    for sender in [
         "sessionIssuer=tpm",
         "sessionRef=claude.session%3Aa",
         "sessionIssuer=TPM&sessionRef=claude.session%3Aa",
         "sessionIssuer=tpm&sessionRef=claude.session",
         "sessionIssuer=tpm&sessionRef=",
     ] {
-        let (status, headers, json) = put(&app, "p", "m-1", actor, waiting()).await;
-        assert_eq!(status, StatusCode::BAD_REQUEST, "{actor}: {json}");
-        assert_eq!(error_type(&headers), "ValidationException", "{actor}");
+        let (status, headers, json) = put(&app, "p", "m-1", sender, waiting()).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{sender}: {json}");
+        assert_eq!(error_type(&headers), "ValidationException", "{sender}");
     }
     let (_, _, json) = put(&app, "p", "m-1", "sessionIssuer=tpm", waiting()).await;
     assert!(
@@ -1173,7 +1172,7 @@ async fn actor_params_must_come_together_and_in_shape() {
         "{json}"
     );
     // 渡した側の書き込み（castlist に聞かない）でも、組と形は見る。
-    for actor in [
+    for sender in [
         "sessionIssuer=tpm",
         "sessionIssuer=TPM&sessionRef=claude.session%3Aa",
     ] {
@@ -1181,11 +1180,11 @@ async fn actor_params_must_come_together_and_in_shape() {
             &app,
             "p",
             "m-1",
-            actor,
+            sender,
             with(waiting(), json!({ "state": "delivered" })),
         )
         .await;
-        assert_eq!(status, StatusCode::BAD_REQUEST, "{actor}: {json}");
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{sender}: {json}");
     }
     for (project, change) in [
         ("p", json!({ "text": "" })),

@@ -104,8 +104,6 @@ fn sender_json(sender: &Sender) -> Result<Value, String> {
         .session
         .as_ref()
         .map(|a| json!({ "id": a.id, "name": a.name, "kind": a.kind }));
-    // 古い名 `actor` にも同じ物を載せる（4.0.0 で落とす）。
-    put(&mut object, "actor", session.clone());
     put(&mut object, "session", session);
     put(
         &mut object,

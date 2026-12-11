@@ -7,7 +7,7 @@ pub struct GetHealthOutput {
     pub status: ::std::string::String,
     /// pagetray の版。
     pub version: ::std::string::String,
-    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来て、断った要求の数（4.0.0 から断る。3.x では受けた数）。
     pub legacy_sender_queries: i64,
 }
 impl GetHealthOutput {
@@ -21,7 +21,7 @@ impl GetHealthOutput {
         use std::ops::Deref;
         self.version.deref()
     }
-    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来て、断った要求の数（4.0.0 から断る。3.x では受けた数）。
     pub fn legacy_sender_queries(&self) -> i64 {
         self.legacy_sender_queries
     }
@@ -74,18 +74,18 @@ impl GetHealthOutputBuilder {
     pub fn get_version(&self) -> &::std::option::Option<::std::string::String> {
         &self.version
     }
-    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来て、断った要求の数（4.0.0 から断る。3.x では受けた数）。
     /// This field is required.
     pub fn legacy_sender_queries(mut self, input: i64) -> Self {
         self.legacy_sender_queries = ::std::option::Option::Some(input);
         self
     }
-    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来て、断った要求の数（4.0.0 から断る。3.x では受けた数）。
     pub fn set_legacy_sender_queries(mut self, input: ::std::option::Option<i64>) -> Self {
         self.legacy_sender_queries = input;
         self
     }
-    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+    /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来て、断った要求の数（4.0.0 から断る。3.x では受けた数）。
     pub fn get_legacy_sender_queries(&self) -> &::std::option::Option<i64> {
         &self.legacy_sender_queries
     }

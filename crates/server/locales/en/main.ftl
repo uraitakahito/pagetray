@@ -24,8 +24,8 @@ busy = Busy. Wait a moment and send again
 project-reserved = project cannot be ., .. or api
 key-dots = key cannot be . or ..
 id-dots = id cannot be . or ..
-session-pair = Give both sessionIssuer and sessionRef (the sender), or neither (the same for the old names actorIssuer and actorRef)
-session-mismatch = sessionIssuer and sessionRef differ from the old names actorIssuer and actorRef. Give only sessionIssuer and sessionRef
+session-pair = Give both sessionIssuer and sessionRef (the sender), or neither
+session-legacy = The old names actorIssuer and actorRef are refused from 4.0.0. Use sessionIssuer and sessionRef
 time-milliseconds = { $name } must not be finer than milliseconds
 time-range = { $name } must be a time between year 0001 and year 9999
 

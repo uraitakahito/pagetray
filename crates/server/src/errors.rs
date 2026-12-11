@@ -10,7 +10,6 @@ use pagetray_sdk::model::ValidationExceptionField;
 
 use crate::db::WriteError;
 use crate::i18n::text;
-use crate::legacy::Name;
 
 /// server の中の失敗（DB の誤りなど）。訳は記録に書き、答えは決まった字にする（中の誤りの字を外に出さない）。
 pub fn internal(operation: &str, error: &dyn std::fmt::Display) -> InternalError {
@@ -105,8 +104,9 @@ from_failure!(ListMessagesError, GetMessageFacetsError);
 /// 混んでいる（503）・castlist に聞けない（503）・中の失敗（500）。
 pub enum PutFailure {
     Invalid(String),
-    /// 欄の path は要求が使った名（`/sessionRef` か古い名 `/actorRef`）。
-    UnknownSender(String, Name),
+    /// 欄の誤り（400）。`fieldList` の path は 2 つ目（castlist に登録の無い送り手は `/sessionRef`、断った古い名は
+    /// `/actorRef`・`/actorIssuer`）。
+    Field(String, &'static str),
     Conflict(String),
     Busy,
     Unreachable(String),
@@ -125,12 +125,12 @@ impl PutFailure {
 }
 
 impl PutFailure {
-    /// 引数の誤り（400）と送り手の誤り（400。`sender` は要求が使った名）の答え。
-    fn validation(message: String, sender: Option<Name>) -> ValidationException {
+    /// 引数の誤り（400）と欄の誤り（400。`path` は欄の path）の答え。
+    fn validation(message: String, path: Option<&str>) -> ValidationException {
         ValidationException {
-            field_list: sender.map(|name| {
+            field_list: path.map(|path| {
                 vec![ValidationExceptionField {
-                    path: name.ref_path().to_owned(),
+                    path: path.to_owned(),
                     message: message.clone(),
                 }]
             }),
@@ -145,9 +145,7 @@ impl From<PutFailure> for PutMessageError {
     fn from(failure: PutFailure) -> Self {
         match failure {
             PutFailure::Invalid(message) => PutFailure::validation(message, None).into(),
-            PutFailure::UnknownSender(message, name) => {
-                PutFailure::validation(message, Some(name)).into()
-            }
+            PutFailure::Field(message, path) => PutFailure::validation(message, Some(path)).into(),
             PutFailure::Conflict(message) => internal("PutMessage", &message).into(),
             PutFailure::Busy => busy().into(),
             PutFailure::Unreachable(message) => Unavailable { message }.into(),

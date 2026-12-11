@@ -762,13 +762,13 @@ impl<Body, L, HttpPl, ModelPl> PagetrayBuilder<Body, L, HttpPl, ModelPl> {
             crate::model::Segment::compile_regex();
             crate::model::MessageId::compile_regex();
             crate::model::Issuer::compile_regex();
-            crate::model::ActorRef::compile_regex();
+            crate::model::SessionRef::compile_regex();
             crate::model::MessageHeading::compile_regex();
             crate::model::MessageState::compile_regex();
             crate::model::MessageVia::compile_regex();
             crate::model::MessageSort::compile_regex();
-            crate::model::ActorId::compile_regex();
-            crate::model::ActorKind::compile_regex();
+            crate::model::SessionId::compile_regex();
+            crate::model::SessionKind::compile_regex();
 
             ::aws_smithy_http_server::protocol::rest::router::RestRouter::from_iter([
                 (

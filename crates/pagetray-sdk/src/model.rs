@@ -293,16 +293,16 @@ mod test_issuer {
 /// 付随する id を指す参照: `種類:値`。初めの `:` で分ける（種類は `:` を持たないので、値に `:` があってよい）。 種類は英小文字・数字・`-`・`.` で 64 字まで。値は空でなく、制御文字（Unicode の Cc）の無い、256 字まで。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
-/// [constraint traits]. Use [`ActorRef::try_from`] to construct values of this type.
+/// [constraint traits]. Use [`SessionRef::try_from`] to construct values of this type.
 ///
 /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
 ///
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub(crate) struct ActorRef(pub(crate) ::std::string::String);
+pub(crate) struct SessionRef(pub(crate) ::std::string::String);
 #[allow(dead_code)]
-impl ActorRef {
+impl SessionRef {
     /// Extracts a string slice containing the entire underlying `String`.
     pub fn as_str(&self) -> &str {
         &self.0
@@ -318,19 +318,19 @@ impl ActorRef {
         self.0
     }
 }
-impl ActorRef {
+impl SessionRef {
     fn check_pattern(
         string: ::std::string::String,
     ) -> ::std::result::Result<
         ::std::string::String,
-        crate::model::actor_ref_internal::ConstraintViolation,
+        crate::model::session_ref_internal::ConstraintViolation,
     > {
         let regex = Self::compile_regex();
 
         if regex.is_match(&string) {
             Ok(string)
         } else {
-            Err(crate::model::actor_ref_internal::ConstraintViolation::Pattern(string))
+            Err(crate::model::session_ref_internal::ConstraintViolation::Pattern(string))
         }
     }
 
@@ -344,45 +344,45 @@ impl ActorRef {
         &REGEX
     }
 }
-impl ::std::convert::TryFrom<::std::string::String> for ActorRef {
-    type Error = crate::model::actor_ref_internal::ConstraintViolation;
+impl ::std::convert::TryFrom<::std::string::String> for SessionRef {
+    type Error = crate::model::session_ref_internal::ConstraintViolation;
 
-    /// Constructs a `ActorRef` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    /// Constructs a `SessionRef` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
     fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
         let value = Self::check_pattern(value)?;
 
         Ok(Self(value))
     }
 }
-impl crate::constrained::Constrained for ActorRef {
+impl crate::constrained::Constrained for SessionRef {
     type Unconstrained = ::std::string::String;
 }
 
 impl ::std::convert::From<::std::string::String>
-    for crate::constrained::MaybeConstrained<crate::model::ActorRef>
+    for crate::constrained::MaybeConstrained<crate::model::SessionRef>
 {
     fn from(value: ::std::string::String) -> Self {
         Self::Unconstrained(value)
     }
 }
 
-impl ::std::fmt::Display for ActorRef {
+impl ::std::fmt::Display for SessionRef {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl ::std::convert::From<ActorRef> for ::std::string::String {
-    fn from(value: ActorRef) -> Self {
+impl ::std::convert::From<SessionRef> for ::std::string::String {
+    fn from(value: SessionRef) -> Self {
         value.into_inner()
     }
 }
 
 #[cfg(test)]
-mod test_actor_ref {
+mod test_session_ref {
     #[test]
     fn regex_compiles() {
-        crate::model::ActorRef::compile_regex();
+        crate::model::SessionRef::compile_regex();
     }
 }
 
@@ -903,13 +903,10 @@ pub struct Sender {
     pub issuer: ::std::string::String,
     /// 付随する id。
     pub r#ref: ::std::string::String,
-    /// 古い名（`session` と同じ物。4.0.0 で落とす）。
-    #[deprecated(note = "session を使う", since = "3.1.0")]
-    pub actor: ::std::option::Option<crate::model::ActorSummary>,
     /// castlist が答えた時刻（答えの `asOf`）。`session` と一緒にだけある。
     pub resolved_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
-    pub session: ::std::option::Option<crate::model::ActorSummary>,
+    pub session: ::std::option::Option<crate::model::SessionSummary>,
 }
 impl Sender {
     /// 付随する id を出した物。
@@ -922,17 +919,12 @@ impl Sender {
         use std::ops::Deref;
         self.r#ref.deref()
     }
-    /// 古い名（`session` と同じ物。4.0.0 で落とす）。
-    #[deprecated(note = "session を使う", since = "3.1.0")]
-    pub fn actor(&self) -> ::std::option::Option<&crate::model::ActorSummary> {
-        self.actor.as_ref()
-    }
     /// castlist が答えた時刻（答えの `asOf`）。`session` と一緒にだけある。
     pub fn resolved_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.resolved_at.as_ref()
     }
     /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
-    pub fn session(&self) -> ::std::option::Option<&crate::model::ActorSummary> {
+    pub fn session(&self) -> ::std::option::Option<&crate::model::SessionSummary> {
         self.session.as_ref()
     }
 }
@@ -1185,7 +1177,7 @@ impl ::std::convert::From<NextToken> for ::std::string::String {
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub struct ActorSummary {
+pub struct SessionSummary {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub id: ::std::string::String,
     /// `&lt;接頭辞&gt;.&lt;番号&gt;`（番号は出し手と接頭辞ごとに 1 から）。
@@ -1193,7 +1185,7 @@ pub struct ActorSummary {
     /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::string::String,
 }
-impl ActorSummary {
+impl SessionSummary {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
@@ -1210,10 +1202,10 @@ impl ActorSummary {
         self.kind.deref()
     }
 }
-impl ActorSummary {
-    /// Creates a new builder-style object to manufacture [`ActorSummary`](crate::model::ActorSummary).
-    pub fn builder() -> crate::model::actor_summary::Builder {
-        crate::model::actor_summary::Builder::default()
+impl SessionSummary {
+    /// Creates a new builder-style object to manufacture [`SessionSummary`](crate::model::SessionSummary).
+    pub fn builder() -> crate::model::session_summary::Builder {
+        crate::model::session_summary::Builder::default()
     }
 }
 
@@ -1401,16 +1393,16 @@ impl FacetCount {
 /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
-/// [constraint traits]. Use [`ActorId::try_from`] to construct values of this type.
+/// [constraint traits]. Use [`SessionId::try_from`] to construct values of this type.
 ///
 /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
 ///
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub(crate) struct ActorId(pub(crate) ::std::string::String);
+pub(crate) struct SessionId(pub(crate) ::std::string::String);
 #[allow(dead_code)]
-impl ActorId {
+impl SessionId {
     /// Extracts a string slice containing the entire underlying `String`.
     pub fn as_str(&self) -> &str {
         &self.0
@@ -1426,19 +1418,19 @@ impl ActorId {
         self.0
     }
 }
-impl ActorId {
+impl SessionId {
     fn check_pattern(
         string: ::std::string::String,
     ) -> ::std::result::Result<
         ::std::string::String,
-        crate::model::actor_id_internal::ConstraintViolation,
+        crate::model::session_id_internal::ConstraintViolation,
     > {
         let regex = Self::compile_regex();
 
         if regex.is_match(&string) {
             Ok(string)
         } else {
-            Err(crate::model::actor_id_internal::ConstraintViolation::Pattern(string))
+            Err(crate::model::session_id_internal::ConstraintViolation::Pattern(string))
         }
     }
 
@@ -1452,61 +1444,61 @@ impl ActorId {
         &REGEX
     }
 }
-impl ::std::convert::TryFrom<::std::string::String> for ActorId {
-    type Error = crate::model::actor_id_internal::ConstraintViolation;
+impl ::std::convert::TryFrom<::std::string::String> for SessionId {
+    type Error = crate::model::session_id_internal::ConstraintViolation;
 
-    /// Constructs a `ActorId` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    /// Constructs a `SessionId` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
     fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
         let value = Self::check_pattern(value)?;
 
         Ok(Self(value))
     }
 }
-impl crate::constrained::Constrained for ActorId {
+impl crate::constrained::Constrained for SessionId {
     type Unconstrained = ::std::string::String;
 }
 
 impl ::std::convert::From<::std::string::String>
-    for crate::constrained::MaybeConstrained<crate::model::ActorId>
+    for crate::constrained::MaybeConstrained<crate::model::SessionId>
 {
     fn from(value: ::std::string::String) -> Self {
         Self::Unconstrained(value)
     }
 }
 
-impl ::std::fmt::Display for ActorId {
+impl ::std::fmt::Display for SessionId {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl ::std::convert::From<ActorId> for ::std::string::String {
-    fn from(value: ActorId) -> Self {
+impl ::std::convert::From<SessionId> for ::std::string::String {
+    fn from(value: SessionId) -> Self {
         value.into_inner()
     }
 }
 
 #[cfg(test)]
-mod test_actor_id {
+mod test_session_id {
     #[test]
     fn regex_compiles() {
-        crate::model::ActorId::compile_regex();
+        crate::model::SessionId::compile_regex();
     }
 }
 
 /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
-/// [constraint traits]. Use [`ActorKind::try_from`] to construct values of this type.
+/// [constraint traits]. Use [`SessionKind::try_from`] to construct values of this type.
 ///
 /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
 ///
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub(crate) struct ActorKind(pub(crate) ::std::string::String);
+pub(crate) struct SessionKind(pub(crate) ::std::string::String);
 #[allow(dead_code)]
-impl ActorKind {
+impl SessionKind {
     /// Extracts a string slice containing the entire underlying `String`.
     pub fn as_str(&self) -> &str {
         &self.0
@@ -1522,19 +1514,19 @@ impl ActorKind {
         self.0
     }
 }
-impl ActorKind {
+impl SessionKind {
     fn check_pattern(
         string: ::std::string::String,
     ) -> ::std::result::Result<
         ::std::string::String,
-        crate::model::actor_kind_internal::ConstraintViolation,
+        crate::model::session_kind_internal::ConstraintViolation,
     > {
         let regex = Self::compile_regex();
 
         if regex.is_match(&string) {
             Ok(string)
         } else {
-            Err(crate::model::actor_kind_internal::ConstraintViolation::Pattern(string))
+            Err(crate::model::session_kind_internal::ConstraintViolation::Pattern(string))
         }
     }
 
@@ -1548,45 +1540,45 @@ impl ActorKind {
         &REGEX
     }
 }
-impl ::std::convert::TryFrom<::std::string::String> for ActorKind {
-    type Error = crate::model::actor_kind_internal::ConstraintViolation;
+impl ::std::convert::TryFrom<::std::string::String> for SessionKind {
+    type Error = crate::model::session_kind_internal::ConstraintViolation;
 
-    /// Constructs a `ActorKind` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    /// Constructs a `SessionKind` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
     fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
         let value = Self::check_pattern(value)?;
 
         Ok(Self(value))
     }
 }
-impl crate::constrained::Constrained for ActorKind {
+impl crate::constrained::Constrained for SessionKind {
     type Unconstrained = ::std::string::String;
 }
 
 impl ::std::convert::From<::std::string::String>
-    for crate::constrained::MaybeConstrained<crate::model::ActorKind>
+    for crate::constrained::MaybeConstrained<crate::model::SessionKind>
 {
     fn from(value: ::std::string::String) -> Self {
         Self::Unconstrained(value)
     }
 }
 
-impl ::std::fmt::Display for ActorKind {
+impl ::std::fmt::Display for SessionKind {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl ::std::convert::From<ActorKind> for ::std::string::String {
-    fn from(value: ActorKind) -> Self {
+impl ::std::convert::From<SessionKind> for ::std::string::String {
+    fn from(value: SessionKind) -> Self {
         value.into_inner()
     }
 }
 
 #[cfg(test)]
-mod test_actor_kind {
+mod test_session_kind {
     #[test]
     fn regex_compiles() {
-        crate::model::ActorKind::compile_regex();
+        crate::model::SessionKind::compile_regex();
     }
 }
 pub(crate) mod segment_internal {
@@ -1706,7 +1698,7 @@ pub(crate) mod issuer_internal {
         }
     }
 }
-pub(crate) mod actor_ref_internal {
+pub(crate) mod session_ref_internal {
 
     #[derive(Debug, PartialEq)]
     pub enum ConstraintViolation {
@@ -1720,7 +1712,7 @@ pub(crate) mod actor_ref_internal {
             let message = match self {
                 Self::Pattern(_) => {
                     format!(
-                        r#"Value provided for `ai.common#ActorRef` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"Value provided for `ai.common#SessionRef` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
                         r#"^[a-z0-9.-]{1,64}:[^\x00-\x1F\x7F-\x9F]{1,256}$"#
                     )
                 }
@@ -1997,9 +1989,8 @@ pub mod sender {
     pub struct Builder {
         pub(crate) issuer: ::std::option::Option<::std::string::String>,
         pub(crate) r#ref: ::std::option::Option<::std::string::String>,
-        pub(crate) actor: ::std::option::Option<crate::model::ActorSummary>,
         pub(crate) resolved_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-        pub(crate) session: ::std::option::Option<crate::model::ActorSummary>,
+        pub(crate) session: ::std::option::Option<crate::model::SessionSummary>,
     }
     impl Builder {
         /// 付随する id を出した物。
@@ -2012,12 +2003,6 @@ pub mod sender {
             self.r#ref = Some(input);
             self
         }
-        /// 古い名（`session` と同じ物。4.0.0 で落とす）。
-        #[deprecated(note = "session を使う", since = "3.1.0")]
-        pub fn actor(mut self, input: ::std::option::Option<crate::model::ActorSummary>) -> Self {
-            self.actor = input;
-            self
-        }
         /// castlist が答えた時刻（答えの `asOf`）。`session` と一緒にだけある。
         pub fn resolved_at(
             mut self,
@@ -2027,7 +2012,10 @@ pub mod sender {
             self
         }
         /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
-        pub fn session(mut self, input: ::std::option::Option<crate::model::ActorSummary>) -> Self {
+        pub fn session(
+            mut self,
+            input: ::std::option::Option<crate::model::SessionSummary>,
+        ) -> Self {
             self.session = input;
             self
         }
@@ -2044,7 +2032,6 @@ pub mod sender {
             Ok(crate::model::Sender {
                 issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
                 r#ref: self.r#ref.ok_or(ConstraintViolation::MissingRef)?,
-                actor: self.actor,
                 resolved_at: self.resolved_at,
                 session: self.session,
             })
@@ -2152,18 +2139,18 @@ pub(crate) mod next_token_internal {
         }
     }
 }
-/// See [`ActorSummary`](crate::model::ActorSummary).
-pub mod actor_summary {
+/// See [`SessionSummary`](crate::model::SessionSummary).
+pub mod session_summary {
 
     #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
     /// Holds one variant for each of the ways the builder can fail.
     #[allow(clippy::enum_variant_names)]
     pub enum ConstraintViolation {
-        /// `id` was not provided but it is required when building `ActorSummary`.
+        /// `id` was not provided but it is required when building `SessionSummary`.
         MissingId,
-        /// `name` was not provided but it is required when building `ActorSummary`.
+        /// `name` was not provided but it is required when building `SessionSummary`.
         MissingName,
-        /// `kind` was not provided but it is required when building `ActorSummary`.
+        /// `kind` was not provided but it is required when building `SessionSummary`.
         MissingKind,
     }
     impl ::std::fmt::Display for ConstraintViolation {
@@ -2171,28 +2158,28 @@ pub mod actor_summary {
             match self {
                 ConstraintViolation::MissingId => write!(
                     f,
-                    "`id` was not provided but it is required when building `ActorSummary`"
+                    "`id` was not provided but it is required when building `SessionSummary`"
                 ),
                 ConstraintViolation::MissingName => write!(
                     f,
-                    "`name` was not provided but it is required when building `ActorSummary`"
+                    "`name` was not provided but it is required when building `SessionSummary`"
                 ),
                 ConstraintViolation::MissingKind => write!(
                     f,
-                    "`kind` was not provided but it is required when building `ActorSummary`"
+                    "`kind` was not provided but it is required when building `SessionSummary`"
                 ),
             }
         }
     }
     impl ::std::error::Error for ConstraintViolation {}
-    impl ::std::convert::TryFrom<Builder> for crate::model::ActorSummary {
+    impl ::std::convert::TryFrom<Builder> for crate::model::SessionSummary {
         type Error = ConstraintViolation;
 
         fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
             builder.build()
         }
     }
-    /// A builder for [`ActorSummary`](crate::model::ActorSummary).
+    /// A builder for [`SessionSummary`](crate::model::SessionSummary).
     #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
     pub struct Builder {
         pub(crate) id: ::std::option::Option<::std::string::String>,
@@ -2215,17 +2202,17 @@ pub mod actor_summary {
             self.kind = Some(input);
             self
         }
-        /// Consumes the builder and constructs a [`ActorSummary`](crate::model::ActorSummary).
+        /// Consumes the builder and constructs a [`SessionSummary`](crate::model::SessionSummary).
         ///
-        /// The builder fails to construct a [`ActorSummary`](crate::model::ActorSummary) if you do not provide a value for all non-`Option`al members.
+        /// The builder fails to construct a [`SessionSummary`](crate::model::SessionSummary) if you do not provide a value for all non-`Option`al members.
         ///
-        pub fn build(self) -> Result<crate::model::ActorSummary, ConstraintViolation> {
+        pub fn build(self) -> Result<crate::model::SessionSummary, ConstraintViolation> {
             self.build_enforcing_required_and_enum_traits()
         }
         fn build_enforcing_required_and_enum_traits(
             self,
-        ) -> Result<crate::model::ActorSummary, ConstraintViolation> {
-            Ok(crate::model::ActorSummary {
+        ) -> Result<crate::model::SessionSummary, ConstraintViolation> {
+            Ok(crate::model::SessionSummary {
                 id: self.id.ok_or(ConstraintViolation::MissingId)?,
                 name: self.name.ok_or(ConstraintViolation::MissingName)?,
                 kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
@@ -2591,7 +2578,7 @@ pub mod facet_count {
         }
     }
 }
-pub(crate) mod actor_id_internal {
+pub(crate) mod session_id_internal {
 
     #[derive(Debug, PartialEq)]
     pub enum ConstraintViolation {
@@ -2605,7 +2592,7 @@ pub(crate) mod actor_id_internal {
             let message = match self {
                 Self::Pattern(_) => {
                     format!(
-                        r#"Value provided for `ai.common#ActorId` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"Value provided for `ai.common#SessionId` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
                         r#"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"#
                     )
                 }
@@ -2630,7 +2617,7 @@ pub(crate) mod actor_id_internal {
         }
     }
 }
-pub(crate) mod actor_kind_internal {
+pub(crate) mod session_kind_internal {
 
     #[derive(Debug, PartialEq)]
     pub enum ConstraintViolation {
@@ -2644,7 +2631,7 @@ pub(crate) mod actor_kind_internal {
             let message = match self {
                 Self::Pattern(_) => {
                     format!(
-                        r#"Value provided for `ai.common#ActorKind` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"Value provided for `ai.common#SessionKind` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
                         r#"^(ai|human)$"#
                     )
                 }

@@ -50,15 +50,6 @@ where
                                     .transpose()?,
                                 );
                             }
-                            "actor" => {
-                                builder = builder.set_actor(
-                                    crate::protocol_serde::shape_actor_summary::de_actor_summary(
-                                        tokens,
-                                        _value,
-                                        depth + 1,
-                                    )?,
-                                );
-                            }
                             "resolvedAt" => {
                                 builder = builder.set_resolved_at(
                                     ::aws_smithy_json::deserialize::token::expect_timestamp_or_null(tokens.next(), ::aws_smithy_types::date_time::Format::DateTimeWithOffset)?
@@ -66,11 +57,7 @@ where
                             }
                             "session" => {
                                 builder = builder.set_session(
-                                    crate::protocol_serde::shape_actor_summary::de_actor_summary(
-                                        tokens,
-                                        _value,
-                                        depth + 1,
-                                    )?,
+                                    crate::protocol_serde::shape_session_summary::de_session_summary(tokens, _value, depth + 1)?
                                 );
                             }
                             _ => ::aws_smithy_json::deserialize::token::skip_value(tokens)?,

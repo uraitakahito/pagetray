@@ -68,10 +68,10 @@ pub(crate) mod shape_sender;
 
 pub(crate) mod shape_validation_exception_field_list;
 
-pub(crate) mod shape_actor_summary;
-
 pub(crate) mod shape_facet_count;
 
 pub(crate) mod shape_message;
+
+pub(crate) mod shape_session_summary;
 
 pub(crate) mod shape_validation_exception_field;

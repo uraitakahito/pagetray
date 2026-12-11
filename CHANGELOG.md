@@ -2,6 +2,17 @@
 
 版ごとに、API の形（[docs/src/api.md](docs/src/api.md)）が替わったかを書く。0.8.x までは、API の版の数も書いた。
 
+## 4.0.0
+
+API の版: 無い。**壊す変わり**: 送り手の古い名（「アクター」）を落とした（t-2gjz。artifact-shelf 2.0.0 と同じ決まり。[API](docs/src/api.md) の「送り手の古い名」）。新しい名（`sessionIssuer`・`sessionRef`・`sender.session`）だけを使う呼び手は、そのまま動く。
+
+- **`PutMessage` の古い名 `actorIssuer`・`actorRef` を断る**: 1 つでもあれば（新しい名と同じ値でも）、何も置かず castlist にも聞かずに 400 `ValidationException`。`message` は「古い名 actorIssuer・actorRef は、4.0.0 から受けない。sessionIssuer と sessionRef を使う」（英語の訳もある）、`fieldList` の path は `/actorRef`（無ければ `/actorIssuer`）。定義には、断るために形だけ `@deprecated` のまま残した。
+- **答えの `sender.actor` を落とした**: 送り手は `sender.session`（`ai.common#SessionSummary`）だけ。一覧（`ListMessages`）の行と、新着の知らせ（SSE）の送り手も同じ。`sender.ref` の型は `ai.common#SessionRef`（形は同じ）。
+- 断った古い名の要求は、今までどおり `logs/server.log` に `legacy-sender-query` の warn の行を書き、`/healthz` の `legacySenderQueries` を 1 足す（3.x では受けた数、4.0.0 からは断った数）。
+- 片方だけの組の 400 の文（`session-pair`）から、古い名の話を外した。castlist に登録の無い送り手の 400 の `fieldList` は、いつも `/sessionRef`。
+- **DB の移行 `0004_rename_session.sql` を足した**: `senders` の列 `actor_issuer`・`actor_ref`・`actor_id`・`actor_name`・`actor_kind` を `session_*` に替え、索引 `senders_actor` を `senders_session` に作り直す。行の中身は替えない。書き換えと消しを断る trigger は列を名指さないので、そのまま残る。**当てた後は 3.x の image で開けない**（3.x は自分の知らない移行 4 を当てた DB を断る）。戻すなら、上げる前に `GET /api/backup` で写しを取っておく。
+- docs（API・DB・用語集・CLI）を 4.0.0 の形にした。
+
 ## 3.1.0
 
 API の版: 無い（3.0.0 に、引数と答えの欄を足し、古い名に `@deprecated` を付けた。前からある引数・欄は替えず、今までの呼び手はそのまま動く。定義の release の tag との `smithy diff`（`ci/gen.sh --diff`）は、壊す変わり無しで通る）。

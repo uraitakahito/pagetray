@@ -1,12 +1,13 @@
-//! 送り手の新しい名（`sessionIssuer`・`sessionRef`）と、古い名（`actorIssuer`・`actorRef`）。3.1.0 は両方を受け、古い名で
-//! 来た要求を数えて（`/healthz` の `legacySenderQueries`）server.log に `legacy-sender-query` の行を書く。答えと新着の知らせの
-//! `sender` には `session` と古い名 `actor` の両方を載せる。古い名は 4.0.0 で断る（artifact-shelf 1.1.0 と同じ決まり）。
+//! 送り手の新しい名（`sessionIssuer`・`sessionRef`）と、古い名（`actorIssuer`・`actorRef`）。3.1.0 は両方を受けた。4.0.0 は
+//! 古い名が 1 つでもあれば 400 で断り（何も置かず、castlist にも聞かない）、断った要求を数えて（`/healthz` の
+//! `legacySenderQueries`）server.log に `legacy-sender-query` の行を書く。答えと新着の知らせの `sender` は `session` だけを載せる
+//! （古い名 `actor` は落とした）。artifact-shelf 2.0.0 と同じ決まり。
 mod common;
 
 use std::time::Duration;
 
 use axum::http::StatusCode;
-use common::castlist::{ACTOR_A, Fake, NAME_A};
+use common::castlist::{Fake, NAME_A, SESSION_A};
 use common::server::Server;
 use common::{App, error_type, get, message, remove_db, temp_db};
 use http_body_util::BodyExt;
@@ -15,7 +16,8 @@ use tower::ServiceExt;
 
 const NEW_A: &str = "sessionIssuer=tpm&sessionRef=claude.session%3Aa";
 const OLD_A: &str = "actorIssuer=tpm&actorRef=claude.session%3Aa";
-const OLD_PM: &str = "actorIssuer=tpm&actorRef=tpm.person%3Apm";
+const REFUSED: &str =
+    "古い名 actorIssuer・actorRef は、4.0.0 から受けない。sessionIssuer と sessionRef を使う";
 
 async fn legacy_count(app: &App) -> i64 {
     let (status, _, json) = app.json("/healthz").await;
@@ -25,91 +27,59 @@ async fn legacy_count(app: &App) -> i64 {
         .unwrap_or_else(|| panic!("{json}"))
 }
 
-/// 新しい名だけ・古い名だけ・両方（同じ値）で置けて、どれも同じ送り手になる。古い名を使った要求だけを数える。
+/// 新しい名で置けば、答えの `sender` は `session` だけを持つ（古い名 `actor` は無い）。一覧の行も同じ。数は足さない。
 #[tokio::test]
-async fn new_old_and_both_names_place_the_same_sender() {
+async fn the_new_names_place_a_sender_without_the_old_field() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
-    let both = format!("{NEW_A}&{OLD_A}");
-    for (n, (sender, counted)) in [(NEW_A, 0), (OLD_A, 1), (&*both, 2)]
-        .into_iter()
-        .enumerate()
-    {
-        let (status, _, json) = app
-            .put_message("p", &format!("m-{n}"), sender, message())
-            .await;
-        assert_eq!(status, StatusCode::CREATED, "{sender}: {json}");
-        assert_eq!(json["sender"]["ref"], "claude.session:a", "{json}");
-        assert_eq!(json["sender"]["session"]["id"], ACTOR_A, "{json}");
-        assert_eq!(json["sender"]["actor"], json["sender"]["session"], "{json}");
-        assert_eq!(legacy_count(&app).await, counted, "{sender}");
-    }
-    let senders = app.senders().await;
-    assert_eq!(senders.len(), 3);
-    assert!(senders.iter().all(|s| s == &senders[0]), "{senders:?}");
-    // 一覧の行にも両方が載る。
+    let (status, _, json) = app.put_message("p", "m-1", NEW_A, message()).await;
+    assert_eq!(status, StatusCode::CREATED, "{json}");
+    assert_eq!(json["sender"]["ref"], "claude.session:a", "{json}");
+    assert_eq!(json["sender"]["session"]["id"], SESSION_A, "{json}");
+    assert!(json["sender"].get("actor").is_none(), "{json}");
     let (_, _, json) = app.json("/api/messages").await;
     let sender = &json["messages"][0]["sender"];
     assert_eq!(sender["session"]["name"], NAME_A, "{json}");
-    assert_eq!(sender["actor"], sender["session"], "{json}");
+    assert!(sender.get("actor").is_none(), "{json}");
+    assert_eq!(legacy_count(&app).await, 0);
 }
 
-/// 新旧で値が違う・片方の組が欠けた要求は 400 で、何も置かない（castlist にも聞かない）。
+/// 古い名が 1 つでもあれば（古い名だけ・新しい名と同じ値で並べても・片方だけでも）400 `ValidationException` で、
+/// `fieldList` の path は古い名（`actorRef` があれば `/actorRef`、無ければ `/actorIssuer`）。何も置かず、castlist にも聞かない。
+/// 断った要求は、みな数える。
 #[tokio::test]
-async fn mismatched_or_half_pairs_are_refused() {
+async fn any_old_name_is_refused_without_placing_anything() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
-    for (sender, text) in [
-        (
-            format!("{NEW_A}&{OLD_PM}"),
-            "sessionIssuer・sessionRef と、古い名 actorIssuer・actorRef の値が違う",
-        ),
-        (
-            "sessionIssuer=tpm".to_owned(),
-            "sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない",
-        ),
-        (
-            "actorRef=claude.session%3Aa".to_owned(),
-            "sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない",
-        ),
-    ] {
-        let (status, headers, json) = app.put_message("p", "m-1", &sender, message()).await;
+    let cases = [
+        (OLD_A.to_owned(), "/actorRef"),
+        (format!("{NEW_A}&{OLD_A}"), "/actorRef"),
+        ("actorRef=claude.session%3Aa".to_owned(), "/actorRef"),
+        ("actorIssuer=tpm".to_owned(), "/actorIssuer"),
+        (format!("{NEW_A}&actorIssuer=tpm"), "/actorIssuer"),
+    ];
+    for (n, (sender, path)) in cases.iter().enumerate() {
+        let (status, headers, json) = app.put_message("p", "m-1", sender, message()).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{sender}: {json}");
         assert_eq!(error_type(&headers), "ValidationException", "{json}");
-        assert!(
-            json["message"].as_str().unwrap_or("").starts_with(text),
-            "{sender}: {json}"
-        );
+        assert_eq!(json["message"], REFUSED, "{sender}: {json}");
+        assert_eq!(json["fieldList"][0]["path"], *path, "{sender}: {json}");
+        assert_eq!(json["fieldList"][0]["message"], REFUSED, "{sender}: {json}");
+        assert_eq!(legacy_count(&app).await, n as i64 + 1, "{sender}");
     }
+    // 渡した側の書き込み（castlist に聞かない状態）でも断る。
+    let mut delivered = message();
+    delivered["state"] = json!("delivered");
+    let (status, _, json) = app.put_message("p", "m-1", OLD_A, delivered).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{json}");
     assert!(fake.requests().is_empty());
     assert_eq!(app.count("messages").await, 0);
     assert_eq!(app.count("senders").await, 0);
 }
 
-/// castlist に無い送り手の 400 は、`fieldList` の path が要求の使った名になる。
+/// 新着の知らせ（SSE）の `sender` も、`session` だけを載せる。
 #[tokio::test]
-async fn an_unknown_sender_points_at_the_name_used() {
-    let fake = Fake::start().await;
-    let app = App::with_castlist(&fake.url).await;
-    for (sender, path) in [
-        (
-            "sessionIssuer=tpm&sessionRef=claude.session%3Anobody",
-            "/sessionRef",
-        ),
-        (
-            "actorIssuer=tpm&actorRef=claude.session%3Anobody",
-            "/actorRef",
-        ),
-    ] {
-        let (status, _, json) = app.put_message("p", "m-1", sender, message()).await;
-        assert_eq!(status, StatusCode::BAD_REQUEST, "{json}");
-        assert_eq!(json["fieldList"][0]["path"], path, "{json}");
-    }
-}
-
-/// 新着の知らせ（SSE）の `sender` にも、`session` と `actor` の両方が載る。
-#[tokio::test]
-async fn the_event_carries_both_names() {
+async fn the_event_carries_only_the_session() {
     let fake = Fake::start().await;
     let app = App::with_castlist(&fake.url).await;
     let response = app
@@ -119,7 +89,7 @@ async fn the_event_carries_both_names() {
         .await
         .expect("oneshot");
     let mut body = response.into_body();
-    app.place_message("p", "m-1", OLD_A).await;
+    app.place_message("p", "m-1", NEW_A).await;
     let json: Value = loop {
         let frame = tokio::time::timeout(Duration::from_secs(5), body.frame())
             .await
@@ -134,12 +104,12 @@ async fn the_event_carries_both_names() {
             break serde_json::from_str(v).expect("JSON");
         }
     };
-    let expected = json!({ "id": ACTOR_A, "name": NAME_A, "kind": "ai" });
+    let expected = json!({ "id": SESSION_A, "name": NAME_A, "kind": "ai" });
     assert_eq!(json["sender"]["session"], expected, "{json}");
-    assert_eq!(json["sender"]["actor"], expected, "{json}");
+    assert!(json["sender"].get("actor").is_none(), "{json}");
 }
 
-/// 古い名で来た要求は、server.log に `legacy-sender-query` の行を 1 行残す（操作と issuer。ref の値は書かない）。
+/// 古い名で来て断った要求は、server.log に `legacy-sender-query` の行を 1 行残す（操作と issuer。ref の値は書かない）。
 /// 新しい名の要求は、行も数も足さない。
 #[test]
 fn a_legacy_query_leaves_a_warn_line_and_is_counted() {
@@ -157,7 +127,7 @@ fn a_legacy_query_leaves_a_warn_line_and_is_counted() {
     };
     assert_eq!(put("m-1", NEW_A), 201);
     assert_eq!(server.get("/healthz").json()["legacySenderQueries"], 0);
-    assert_eq!(put("m-2", OLD_A), 201);
+    assert_eq!(put("m-2", OLD_A), 400);
     assert_eq!(server.get("/healthz").json()["legacySenderQueries"], 1);
     let log =
         std::fs::read_to_string(db.with_file_name("logs").join("server.log")).unwrap_or_default();
