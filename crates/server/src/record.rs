@@ -1,15 +1,13 @@
 //! DB のメッセージの記録の行（[`crate::db::MessageRow`]）を、定義の `Message` にする（ListMessages の行・PutMessage の答え・
 //! 新着の知らせで同じ形。[`message`]・[`put_message_output`]）。送り手の欄は、ある時だけ。
-use pagetray_sdk::model::{ActorSummary, Message, Sender};
+use pagetray_sdk::model::{Message, Sender, SessionSummary};
 use pagetray_sdk::output::PutMessageOutput;
 
 use crate::datetime;
 use crate::db::MessageRow;
 
 /// 送り手の列（senders を left join した物）を、答えの送り手の欄にする。付随する id が無ければ無い。
-/// castlist の答え（セッションと答えた時刻）は、ある時だけ。答えは `session` と古い名 `actor` の両方に載せる（4.0.0 で
-/// `actor` を落とす）。
-#[allow(deprecated)]
+/// castlist の答え（セッションと答えた時刻）は、ある時だけ（古い名 `actor` は 4.0.0 で落とした）。
 fn sender(
     issuer: Option<String>,
     r#ref: Option<String>,
@@ -20,14 +18,13 @@ fn sender(
         return Ok(None);
     };
     let session = match session {
-        (Some(id), Some(name), Some(kind)) => Some(ActorSummary { id, name, kind }),
+        (Some(id), Some(name), Some(kind)) => Some(SessionSummary { id, name, kind }),
         _ => None,
     };
     Ok(Some(Sender {
         issuer,
         r#ref,
         resolved_at: session.as_ref().and(resolved_at.map(datetime).transpose()?),
-        actor: session.clone(),
         session,
     }))
 }
@@ -41,9 +38,9 @@ pub fn message(r: MessageRow) -> Result<Message, String> {
         created_at: datetime(&r.created_at)?,
         updated_at: datetime(&r.updated_at)?,
         sender: sender(
-            r.actor_issuer,
-            r.actor_ref,
-            (r.actor_id, r.actor_name, r.actor_kind),
+            r.session_issuer,
+            r.session_ref,
+            (r.session_id, r.session_name, r.session_kind),
             r.resolved_at.as_deref(),
         )?,
         project: r.project,

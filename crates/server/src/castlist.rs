@@ -27,9 +27,9 @@ pub struct Castlist {
     client: Client,
 }
 
-/// castlist が答えたアクター（形は見てある）。
+/// castlist が答えたセッション（形は見てある）。
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Actor {
+pub struct Session {
     pub id: String,
     pub name: String,
     pub kind: String,
@@ -38,7 +38,7 @@ pub struct Actor {
 /// castlist の答え（登録のある送り手）。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Answer {
-    pub actor: Actor,
+    pub session: Session,
     /// castlist が答えた時刻（答えの `asOf`。[`crate::db::stamp`] の字）。
     pub as_of: String,
 }
@@ -128,13 +128,13 @@ impl Castlist {
     pub async fn resolve(
         &self,
         issuer: &str,
-        actor_ref: &str,
+        session_ref: &str,
     ) -> Result<Option<Answer>, Unreachable> {
         let output = self
             .client
             .resolve_sessions()
             .issuer(issuer)
-            .refs(actor_ref)
+            .refs(session_ref)
             .customize()
             .mutate_request(|request| {
                 request.headers_mut().insert("host", "127.0.0.1");
@@ -160,13 +160,13 @@ impl Castlist {
         let found = output
             .results()
             .iter()
-            .find(|r| r.r#ref() == actor_ref)
+            .find(|r| r.r#ref() == session_ref)
             .ok_or(Unreachable::Missing)?;
         let as_of = as_of(output.as_of()).ok_or_else(unreadable)?;
         let Some(session) = found.session() else {
             return Ok(None);
         };
-        let ok = is_actor_id(session.id())
+        let ok = is_session_id(session.id())
             && matches!(session.kind(), "ai" | "human")
             && (1..=128).contains(&session.name().chars().count())
             && !session.name().chars().any(char::is_control);
@@ -174,7 +174,7 @@ impl Castlist {
             return Err(unreadable());
         }
         Ok(Some(Answer {
-            actor: Actor {
+            session: Session {
                 id: session.id().to_owned(),
                 name: session.name().to_owned(),
                 kind: session.kind().to_owned(),
@@ -196,8 +196,8 @@ fn as_of(t: &aws_smithy_types::DateTime) -> Option<String> {
         .map(crate::db::stamp)
 }
 
-/// castlist のアクターの id の形（`ai.common#ActorId`: 小文字の 16 進の UUID の字）。答えに入れて返すので見る。
-pub(crate) fn is_actor_id(s: &str) -> bool {
+/// castlist のセッションの id の形（`ai.common#SessionId`: 小文字の 16 進の UUID の字）。答えに入れて返すので見る。
+pub(crate) fn is_session_id(s: &str) -> bool {
     let groups: Vec<&str> = s.split('-').collect();
     groups.len() == 5
         && groups.iter().zip([8, 4, 4, 4, 12]).all(|(g, len)| {
@@ -230,8 +230,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn actor_ids_are_lowercase_uuids() {
-        assert!(is_actor_id("019a0000-0000-7000-8000-00000000000a"));
+    fn session_ids_are_lowercase_uuids() {
+        assert!(is_session_id("019a0000-0000-7000-8000-00000000000a"));
         for ng in [
             "",
             "019A0000-0000-7000-8000-00000000000a",
@@ -240,7 +240,7 @@ mod tests {
             "../0000-0000-7000-8000-00000000000a",
             "019a00000000-7000-8000-00000000000a",
         ] {
-            assert!(!is_actor_id(ng), "{ng}");
+            assert!(!is_session_id(ng), "{ng}");
         }
     }
 

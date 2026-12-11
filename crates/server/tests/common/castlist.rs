@@ -9,9 +9,9 @@ use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
-/// castlist が知っている送り手（付随する id → アクター）。ほかの付随する id は、答えに `session` が無い。
-pub const ACTOR_A: &str = "019a0000-0000-7000-8000-00000000000a";
-pub const ACTOR_B: &str = "019a0000-0000-7000-8000-00000000000b";
+/// castlist が知っている送り手（付随する id → セッション）。ほかの付随する id は、答えに `session` が無い。
+pub const SESSION_A: &str = "019a0000-0000-7000-8000-00000000000a";
+pub const SESSION_B: &str = "019a0000-0000-7000-8000-00000000000b";
 pub const NAME_A: &str = "t-23zs.swe.1";
 pub const NAME_B: &str = "pm.1";
 /// 偽の castlist が答えの `asOf` に書く時刻。
@@ -19,23 +19,23 @@ pub const AS_OF: &str = "2026-11-22T04:00:02Z";
 /// `AS_OF` を pagetray が残す字（UTC・ミリ秒まで・24 字）。
 pub const AS_OF_STORED: &str = "2026-11-22T04:00:02.000Z";
 
-/// 知っている送り手のアクター（知らなければ無い）。
-pub fn actor(actor_ref: &str) -> Option<Value> {
-    match actor_ref {
-        "claude.session:a" => Some(json!({ "id": ACTOR_A, "name": NAME_A, "kind": "ai" })),
-        "tpm.person:pm" => Some(json!({ "id": ACTOR_B, "name": NAME_B, "kind": "human" })),
+/// 知っている送り手のセッション（知らなければ無い）。
+pub fn session(session_ref: &str) -> Option<Value> {
+    match session_ref {
+        "claude.session:a" => Some(json!({ "id": SESSION_A, "name": NAME_A, "kind": "ai" })),
+        "tpm.person:pm" => Some(json!({ "id": SESSION_B, "name": NAME_B, "kind": "human" })),
         _ => None,
     }
 }
 
-/// 要求の本文の `refs` ごとに、知っているアクターを入れた答え（知らない物は `session` が無い）。
+/// 要求の本文の `refs` ごとに、知っているセッションを入れた答え（知らない物は `session` が無い）。
 pub fn answer(asked: &Value) -> Value {
     let results: Vec<Value> = asked["refs"]
         .as_array()
         .cloned()
         .unwrap_or_default()
         .iter()
-        .map(|r| match actor(r.as_str().unwrap_or("")) {
+        .map(|r| match session(r.as_str().unwrap_or("")) {
             Some(session) => json!({ "ref": r, "session": session }),
             None => json!({ "ref": r }),
         })

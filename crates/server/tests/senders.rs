@@ -1,5 +1,5 @@
 //! 送り手の記録（処理より先に書く）。メッセージの記録を「送った側」が置く時（状態が `waiting`・`carried`）に、
-//! 付随する id（`sessionIssuer`・`sessionRef`。古い名 `actorIssuer`・`actorRef` は tests/legacy.rs）で castlist に送り手を聞き（生成した castlist の client。TLS の無い HTTP/1.1・1 秒・
+//! 付随する id（`sessionIssuer`・`sessionRef`。断る古い名 `actorIssuer`・`actorRef` は tests/legacy.rs）で castlist に送り手を聞き（生成した castlist の client。TLS の無い HTTP/1.1・1 秒・
 //! 送り直さない）、その答えを残す。castlist は、試験の中で待ち受ける偽物（common/castlist.rs）。
 //! 決まりは docs/src/api.md の「送り手」。書き足しと送り手の決まり（送った側の書き込みだけ）は tests/messages.rs が見る。
 //! 2.x では、ページと file を置く時にも同じ決まりで聞いていた（3.0.0 で artifact-shelf に移した）。
@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 
 use axum::http::StatusCode;
 use common::castlist::{
-    ACTOR_A, ACTOR_B, AS_OF, AS_OF_STORED, Fake, NAME_A, NAME_B, Reply, answer, closed_url,
+    AS_OF, AS_OF_STORED, Fake, NAME_A, NAME_B, Reply, SESSION_A, SESSION_B, answer, closed_url,
 };
 use common::{App, error_type, json_request, message, message_uri, scalar};
 use http_body_util::BodyExt;
@@ -28,8 +28,8 @@ async fn nothing_stored(app: &App) {
 }
 
 /// 送った側の記録を置く（id `m-1`。`project` と付随する id は引数）。
-async fn put(app: &App, project: &str, actor: &str) -> (StatusCode, axum::http::HeaderMap, Value) {
-    app.put_message(project, "m-1", actor, message()).await
+async fn put(app: &App, project: &str, sender: &str) -> (StatusCode, axum::http::HeaderMap, Value) {
+    app.put_message(project, "m-1", sender, message()).await
 }
 
 /// 聞けない時の答え: 503 `Unavailable`。`message` は「castlist に聞けない」で始まる。
@@ -56,8 +56,7 @@ async fn a_message_from_a_known_sender_keeps_the_answer() {
         json!({
             "issuer": "tpm",
             "ref": "claude.session:a",
-            "session": { "id": ACTOR_A, "name": NAME_A, "kind": "ai" },
-            "actor": { "id": ACTOR_A, "name": NAME_A, "kind": "ai" },
+            "session": { "id": SESSION_A, "name": NAME_A, "kind": "ai" },
             "resolvedAt": AS_OF,
         })
     );
@@ -67,7 +66,7 @@ async fn a_message_from_a_known_sender_keeps_the_answer() {
         [(
             "tpm".to_owned(),
             "claude.session:a".to_owned(),
-            Some(ACTOR_A.to_owned()),
+            Some(SESSION_A.to_owned()),
             Some(NAME_A.to_owned()),
             Some("ai".to_owned()),
             Some(AS_OF_STORED.to_owned()),
@@ -86,7 +85,7 @@ async fn a_message_from_a_known_sender_keeps_the_answer() {
 
     let (status, _, json) = app.put_message("p", "m-2", AS_PM, message()).await;
     assert_eq!(status, StatusCode::CREATED, "{json}");
-    assert_eq!(json["sender"]["session"]["id"], ACTOR_B);
+    assert_eq!(json["sender"]["session"]["id"], SESSION_B);
     assert_eq!(json["sender"]["session"]["name"], NAME_B);
     assert_eq!(json["sender"]["session"]["kind"], "human");
     assert_eq!(fake.requests().len(), 2);
@@ -273,7 +272,7 @@ async fn a_sender_castlist_does_not_know_is_refused() {
 
 /// 付随する id を書かなければ、送り手の行を作らず、答えに `sender` は出ない（castlist にも聞かない）。
 #[tokio::test]
-async fn without_actor_params_nothing_about_the_sender_is_kept() {
+async fn without_session_params_nothing_about_the_sender_is_kept() {
     let app = App::with_castlist(&closed_url()).await;
     let (status, _, json) = put(&app, "p", "").await;
     assert_eq!(status, StatusCode::CREATED, "{json}");

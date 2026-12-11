@@ -54,8 +54,7 @@ pub async fn put_message(
         input.key.as_deref(),
         (input.session_issuer.as_ref(), input.session_ref.as_ref()),
         actor,
-    )
-    .map_err(PutFailure::Invalid)?;
+    )?;
     if is_dot(&input.id) {
         return Err(PutFailure::Invalid(text("id-dots")).into());
     }

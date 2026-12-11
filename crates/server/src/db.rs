@@ -51,7 +51,7 @@ pub struct Db {
 /// 足す送り手の行: 付随する id と、castlist の答え（castlist に聞かなかった時は無い）。
 pub struct NewSender {
     pub issuer: String,
-    pub actor_ref: String,
+    pub session_ref: String,
     pub answer: Option<crate::castlist::Answer>,
 }
 
@@ -96,18 +96,18 @@ pub struct MessageRow {
     pub reply_to: Option<String>,
     pub created_at: String,
     pub updated_at: String,
-    pub actor_issuer: Option<String>,
-    pub actor_ref: Option<String>,
-    pub actor_id: Option<String>,
-    pub actor_name: Option<String>,
-    pub actor_kind: Option<String>,
+    pub session_issuer: Option<String>,
+    pub session_ref: Option<String>,
+    pub session_id: Option<String>,
+    pub session_name: Option<String>,
+    pub session_kind: Option<String>,
     pub resolved_at: Option<String>,
 }
 
 /// [`MessageRow`] を読む select（`messages m` と `senders s`。後ろに where を繋ぐ）。
 pub const MESSAGE_ROW: &str = "select m.id, m.project, m.message_id, m.key, m.heading, m.from_name, m.to_name, m.text,
         m.sent_at, m.state, m.delivered_at, m.via, m.deliveries, m.reply_to, m.created_at, m.updated_at,
-        s.actor_issuer, s.actor_ref, s.actor_id, s.actor_name, s.actor_kind, s.resolved_at
+        s.session_issuer, s.session_ref, s.session_id, s.session_name, s.session_kind, s.resolved_at
  from messages m left join senders s on s.id = m.sender_id";
 
 /// メッセージの状態の強さ。書き足しは、今より強い状態の時だけ替える（状態は前へだけ進む）:
@@ -210,15 +210,15 @@ pub fn now() -> String {
 async fn add_sender(tx: &mut SqliteConnection, sender: &NewSender) -> Result<i64, sqlx::Error> {
     let answer = sender.answer.as_ref();
     sqlx::query_scalar(
-        "insert into senders(actor_issuer, actor_ref, actor_id, actor_name, actor_kind, resolved_at, created_at)
+        "insert into senders(session_issuer, session_ref, session_id, session_name, session_kind, resolved_at, created_at)
          values(?1, ?2, ?3, ?4, ?5, ?6, ?7)
          returning id",
     )
     .bind(&sender.issuer)
-    .bind(&sender.actor_ref)
-    .bind(answer.map(|a| a.actor.id.as_str()))
-    .bind(answer.map(|a| a.actor.name.as_str()))
-    .bind(answer.map(|a| a.actor.kind.as_str()))
+    .bind(&sender.session_ref)
+    .bind(answer.map(|a| a.session.id.as_str()))
+    .bind(answer.map(|a| a.session.name.as_str()))
+    .bind(answer.map(|a| a.session.kind.as_str()))
     .bind(answer.map(|a| a.as_of.as_str()))
     .bind(now())
     .fetch_one(tx)

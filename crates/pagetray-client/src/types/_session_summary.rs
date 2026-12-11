@@ -3,7 +3,7 @@
 /// セッションを指す時の短い形。
 #[non_exhaustive]
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
-pub struct ActorSummary {
+pub struct SessionSummary {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub id: ::std::string::String,
     /// `&lt;接頭辞&gt;.&lt;番号&gt;`（番号は出し手と接頭辞ごとに 1 から）。
@@ -11,7 +11,7 @@ pub struct ActorSummary {
     /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::string::String,
 }
-impl ActorSummary {
+impl SessionSummary {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
@@ -28,24 +28,24 @@ impl ActorSummary {
         self.kind.deref()
     }
 }
-impl ActorSummary {
-    /// Creates a new builder-style object to manufacture [`ActorSummary`](crate::types::ActorSummary).
-    pub fn builder() -> crate::types::builders::ActorSummaryBuilder {
-        crate::types::builders::ActorSummaryBuilder::default()
+impl SessionSummary {
+    /// Creates a new builder-style object to manufacture [`SessionSummary`](crate::types::SessionSummary).
+    pub fn builder() -> crate::types::builders::SessionSummaryBuilder {
+        crate::types::builders::SessionSummaryBuilder::default()
     }
 }
 
-/// A builder for [`ActorSummary`](crate::types::ActorSummary).
+/// A builder for [`SessionSummary`](crate::types::SessionSummary).
 #[derive(
     ::std::clone::Clone, ::std::cmp::PartialEq, ::std::default::Default, ::std::fmt::Debug,
 )]
 #[non_exhaustive]
-pub struct ActorSummaryBuilder {
+pub struct SessionSummaryBuilder {
     pub(crate) id: ::std::option::Option<::std::string::String>,
     pub(crate) name: ::std::option::Option<::std::string::String>,
     pub(crate) kind: ::std::option::Option<::std::string::String>,
 }
-impl ActorSummaryBuilder {
+impl SessionSummaryBuilder {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     /// This field is required.
     pub fn id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
@@ -91,34 +91,34 @@ impl ActorSummaryBuilder {
     pub fn get_kind(&self) -> &::std::option::Option<::std::string::String> {
         &self.kind
     }
-    /// Consumes the builder and constructs a [`ActorSummary`](crate::types::ActorSummary).
+    /// Consumes the builder and constructs a [`SessionSummary`](crate::types::SessionSummary).
     /// This method will fail if any of the following fields are not set:
-    /// - [`id`](crate::types::builders::ActorSummaryBuilder::id)
-    /// - [`name`](crate::types::builders::ActorSummaryBuilder::name)
-    /// - [`kind`](crate::types::builders::ActorSummaryBuilder::kind)
+    /// - [`id`](crate::types::builders::SessionSummaryBuilder::id)
+    /// - [`name`](crate::types::builders::SessionSummaryBuilder::name)
+    /// - [`kind`](crate::types::builders::SessionSummaryBuilder::kind)
     pub fn build(
         self,
     ) -> ::std::result::Result<
-        crate::types::ActorSummary,
+        crate::types::SessionSummary,
         ::aws_smithy_types::error::operation::BuildError,
     > {
-        ::std::result::Result::Ok(crate::types::ActorSummary {
+        ::std::result::Result::Ok(crate::types::SessionSummary {
             id: self.id.ok_or_else(|| {
                 ::aws_smithy_types::error::operation::BuildError::missing_field(
                     "id",
-                    "id was not specified but it is required when building ActorSummary",
+                    "id was not specified but it is required when building SessionSummary",
                 )
             })?,
             name: self.name.ok_or_else(|| {
                 ::aws_smithy_types::error::operation::BuildError::missing_field(
                     "name",
-                    "name was not specified but it is required when building ActorSummary",
+                    "name was not specified but it is required when building SessionSummary",
                 )
             })?,
             kind: self.kind.ok_or_else(|| {
                 ::aws_smithy_types::error::operation::BuildError::missing_field(
                     "kind",
-                    "kind was not specified but it is required when building ActorSummary",
+                    "kind was not specified but it is required when building SessionSummary",
                 )
             })?,
         })

@@ -5,14 +5,14 @@ $version: "2"
 // 例（@httpRequestTests・@httpResponseTests）の id は、castlist の定義と 1 つの model に入って重なれないので、頭に Pagetray を付ける。
 namespace ai.pagetray
 
-use ai.common#ActorRef
-use ai.common#ActorSummary
 use ai.common#DateTime
 use ai.common#Forbidden
 use ai.common#InternalError
 use ai.common#MaxResults
 use ai.common#NextToken
 use ai.common#PayloadTooLarge
+use ai.common#SessionRef
+use ai.common#SessionSummary
 use ai.common#Unavailable
 use aws.protocols#restJson1
 use smithy.framework#ValidationException
@@ -75,7 +75,7 @@ operation GetHealth {
         @required
         version: String
 
-        /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来た要求の数。
+        /// 起きてから、送り手の古い名（`actorIssuer`・`actorRef`）で来て、断った要求の数（4.0.0 から断る。3.x では受けた数）。
         @required
         legacySenderQueries: Long = 0
     }
@@ -91,9 +91,10 @@ operation GetHealth {
 /// - `key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo` は、初めに置いた値を保つ（違う値が来ても変えず、
 ///   誤りにもしない）。形は、書き足す時も見る。
 /// - 送り手として残すのは、「送った側」の書き込み（`state` が `waiting` か `carried`）の物だけ。その書き込みに付随する id
-///   （`sessionIssuer`・`sessionRef`。古い名 `actorIssuer`・`actorRef` も 4.0.0 まで受ける）があれば、castlist に聞き（書く前に。1 秒・送り直さない）、登録の無い送り手は 400、聞けなければ 503
+///   （`sessionIssuer`・`sessionRef`）があれば、castlist に聞き（書く前に。1 秒・送り直さない）、登録の無い送り手は 400、聞けなければ 503
 ///   （どちらも何も替えない）。記録の送り手がまだ空なら入れ、もう入っていれば替えない。ほかの `state` の書き込みは、
 ///   付随する id が付いていても castlist に聞かず、送り手として残さない（組と形は見る。片方だけは 400）。
+/// - 送り手の古い名（`actorIssuer`・`actorRef`）は、4.0.0 から 1 つでもあれば 400 で断る（何も替えない）。
 /// - 時刻（`sentAt`・`deliveredAt`）は UTC・ミリ秒まで（細かい時刻は 400）。
 @idempotent
 @http(method: "PUT", uri: "/api/projects/{project}/messages/{id}")
@@ -140,30 +141,6 @@ operation GetHealth {
             id: "m-1"
             sessionIssuer: "tpm"
             sessionRef: "claude.session:s-1"
-            heading: "request"
-            from: "t-1.swe.1"
-            to: "tpm"
-            text: "本文"
-            sentAt: 1795478400
-            state: "waiting"
-        }
-    }
-    {
-        id: "PagetrayPutMessageSenderRequest"
-        documentation: "古い名（actorIssuer・actorRef。4.0.0 で断る）も受ける"
-        protocol: restJson1
-        method: "PUT"
-        uri: "/api/projects/ai/messages/m-1"
-        queryParams: ["actorIssuer=tpm", "actorRef=claude.session%3As-1"]
-        headers: { "Content-Type": "application/json" }
-        body: """
-            {"heading":"request","from":"t-1.swe.1","to":"tpm","text":"本文","sentAt":"2026-11-24T00:00:00Z","state":"waiting"}"""
-        bodyMediaType: "application/json"
-        params: {
-            project: "ai"
-            id: "m-1"
-            actorIssuer: "tpm"
-            actorRef: "claude.session:s-1"
             heading: "request"
             from: "t-1.swe.1"
             to: "tpm"
@@ -239,15 +216,15 @@ operation PutMessage {
         @httpLabel
         id: MessageId
 
-        /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        /// 古い名（今の `sessionIssuer`）。4.0.0 から、あれば 400 で断る（断るために形だけ残す）。
         @deprecated(message: "sessionIssuer を使う", since: "3.1.0")
         @httpQuery("actorIssuer")
         actorIssuer: Issuer
 
-        /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+        /// 古い名（今の `sessionRef`）。4.0.0 から、あれば 400 で断る（断るために形だけ残す）。
         @deprecated(message: "sessionRef を使う", since: "3.1.0")
         @httpQuery("actorRef")
-        actorRef: ActorRef
+        actorRef: SessionRef
 
         /// Key（課題の名）。`.`・`..` は置けない（server が 400）。
         key: Segment
@@ -294,7 +271,7 @@ operation PutMessage {
 
         /// 付随する id（`種類:値`。`sessionIssuer` と組。片方だけは 400）。
         @httpQuery("sessionRef")
-        sessionRef: ActorRef
+        sessionRef: SessionRef
     }
 
     output := with [MessageFields] {
@@ -545,17 +522,13 @@ structure Sender {
 
     /// 付随する id。
     @required
-    ref: ActorRef
-
-    /// 古い名（`session` と同じ物。4.0.0 で落とす）。
-    @deprecated(message: "session を使う", since: "3.1.0")
-    actor: ActorSummary
+    ref: SessionRef
 
     /// castlist が答えた時刻（答えの `asOf`）。`session` と一緒にだけある。
     resolvedAt: DateTime
 
     /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
-    session: ActorSummary
+    session: SessionSummary
 }
 
 /// メッセージの記録の欄。

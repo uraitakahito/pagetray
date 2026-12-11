@@ -25,11 +25,11 @@ async fn fresh_pool(path: &Path) -> SqlitePool {
 async fn senders_refuse_update_and_delete() {
     let app = App::start().await;
     app.execute(
-        "insert into senders(actor_issuer, actor_ref, created_at) values('tpm', 'claude.session:s-1', '2026-11-24T00:00:00.000Z')",
+        "insert into senders(session_issuer, session_ref, created_at) values('tpm', 'claude.session:s-1', '2026-11-24T00:00:00.000Z')",
     )
     .await;
     for sql in [
-        "update senders set actor_ref = 'x' where id = 1",
+        "update senders set session_ref = 'x' where id = 1",
         "delete from senders where id = 1",
         "insert or replace into senders select * from senders where id = 1",
         "replace into senders select * from senders where id = 1",
@@ -100,7 +100,7 @@ async fn every_connection_has_foreign_keys_wal_busy_timeout_and_recursive_trigge
     }
     // 読む接続は書けない。
     let refused = sqlx::query(
-        "insert into senders(actor_issuer, actor_ref, created_at) values('a', 'b:c', 'd')",
+        "insert into senders(session_issuer, session_ref, created_at) values('a', 'b:c', 'd')",
     )
     .execute(&mut *held[0])
     .await
@@ -153,8 +153,9 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
         .fetch_one(db.read())
         .await
         .unwrap();
-    // 移行は 3 つ（0001・メッセージの記録の表の 0002・ページと file の表を落とす 0003）。開き直しても増えない。
-    assert_eq!((messages, migrations), (1, 3));
+    // 移行は 4 つ（0001・メッセージの記録の表の 0002・ページと file の表を落とす 0003・送り手の列の名を替える 0004）。
+    // 開き直しても増えない。
+    assert_eq!((messages, migrations), (1, 4));
     db.close().await;
 }
 

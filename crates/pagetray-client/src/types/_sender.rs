@@ -8,13 +8,10 @@ pub struct Sender {
     pub issuer: ::std::string::String,
     /// 付随する id。
     pub r#ref: ::std::string::String,
-    /// 古い名（`session` と同じ物。4.0.0 で落とす）。
-    #[deprecated(note = "session を使う", since = "3.1.0")]
-    pub actor: ::std::option::Option<crate::types::ActorSummary>,
     /// castlist が答えた時刻（答えの `asOf`）。`session` と一緒にだけある。
     pub resolved_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
-    pub session: ::std::option::Option<crate::types::ActorSummary>,
+    pub session: ::std::option::Option<crate::types::SessionSummary>,
 }
 impl Sender {
     /// 付随する id を出した物。
@@ -27,17 +24,12 @@ impl Sender {
         use std::ops::Deref;
         self.r#ref.deref()
     }
-    /// 古い名（`session` と同じ物。4.0.0 で落とす）。
-    #[deprecated(note = "session を使う", since = "3.1.0")]
-    pub fn actor(&self) -> ::std::option::Option<&crate::types::ActorSummary> {
-        self.actor.as_ref()
-    }
     /// castlist が答えた時刻（答えの `asOf`）。`session` と一緒にだけある。
     pub fn resolved_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.resolved_at.as_ref()
     }
     /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
-    pub fn session(&self) -> ::std::option::Option<&crate::types::ActorSummary> {
+    pub fn session(&self) -> ::std::option::Option<&crate::types::SessionSummary> {
         self.session.as_ref()
     }
 }
@@ -56,9 +48,8 @@ impl Sender {
 pub struct SenderBuilder {
     pub(crate) issuer: ::std::option::Option<::std::string::String>,
     pub(crate) r#ref: ::std::option::Option<::std::string::String>,
-    pub(crate) actor: ::std::option::Option<crate::types::ActorSummary>,
     pub(crate) resolved_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-    pub(crate) session: ::std::option::Option<crate::types::ActorSummary>,
+    pub(crate) session: ::std::option::Option<crate::types::SessionSummary>,
 }
 impl SenderBuilder {
     /// 付随する id を出した物。
@@ -91,23 +82,6 @@ impl SenderBuilder {
     pub fn get_ref(&self) -> &::std::option::Option<::std::string::String> {
         &self.r#ref
     }
-    /// 古い名（`session` と同じ物。4.0.0 で落とす）。
-    #[deprecated(note = "session を使う", since = "3.1.0")]
-    pub fn actor(mut self, input: crate::types::ActorSummary) -> Self {
-        self.actor = ::std::option::Option::Some(input);
-        self
-    }
-    /// 古い名（`session` と同じ物。4.0.0 で落とす）。
-    #[deprecated(note = "session を使う", since = "3.1.0")]
-    pub fn set_actor(mut self, input: ::std::option::Option<crate::types::ActorSummary>) -> Self {
-        self.actor = input;
-        self
-    }
-    /// 古い名（`session` と同じ物。4.0.0 で落とす）。
-    #[deprecated(note = "session を使う", since = "3.1.0")]
-    pub fn get_actor(&self) -> &::std::option::Option<crate::types::ActorSummary> {
-        &self.actor
-    }
     /// castlist が答えた時刻（答えの `asOf`）。`session` と一緒にだけある。
     pub fn resolved_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
         self.resolved_at = ::std::option::Option::Some(input);
@@ -126,17 +100,20 @@ impl SenderBuilder {
         &self.resolved_at
     }
     /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
-    pub fn session(mut self, input: crate::types::ActorSummary) -> Self {
+    pub fn session(mut self, input: crate::types::SessionSummary) -> Self {
         self.session = ::std::option::Option::Some(input);
         self
     }
     /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
-    pub fn set_session(mut self, input: ::std::option::Option<crate::types::ActorSummary>) -> Self {
+    pub fn set_session(
+        mut self,
+        input: ::std::option::Option<crate::types::SessionSummary>,
+    ) -> Self {
         self.session = input;
         self
     }
     /// castlist が答えたセッション。castlist の無い pagetray が置いた物には無い。
-    pub fn get_session(&self) -> &::std::option::Option<crate::types::ActorSummary> {
+    pub fn get_session(&self) -> &::std::option::Option<crate::types::SessionSummary> {
         &self.session
     }
     /// Consumes the builder and constructs a [`Sender`](crate::types::Sender).
@@ -160,7 +137,6 @@ impl SenderBuilder {
                     "r#ref was not specified but it is required when building Sender",
                 )
             })?,
-            actor: self.actor,
             resolved_at: self.resolved_at,
             session: self.session,
         })

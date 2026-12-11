@@ -491,104 +491,6 @@ mod put_message_test {
         );
     }
 
-    /// 古い名（actorIssuer・actorRef。4.0.0 で断る）も受ける
-    /// Test ID: PagetrayPutMessageSenderRequest
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn pagetray_put_message_sender_request_request() {
-        #[allow(unused_mut)]
-                    let mut http_request = ::http_1x::Request::builder()
-                        .uri("/api/projects/ai/messages/m-1")
-                        .method("PUT")
-        .header("Content-Type", "application/json")
-        .body(::aws_smithy_http_server::body::boxed(::http_body_util::Full::new(
-                            ::bytes::Bytes::copy_from_slice(
-                                &::aws_smithy_protocol_test::decode_body_data("{\"heading\":\"request\",\"from\":\"t-1.swe.1\",\"to\":\"tpm\",\"text\":\"本文\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"state\":\"waiting\"}".as_bytes(), ::aws_smithy_protocol_test::MediaType::from("application/json"))
-                            )
-                        ))).unwrap();
-        *http_request.uri_mut() =
-            "/api/projects/ai/messages/m-1?actorIssuer=tpm&actorRef=claude.session%3As-1"
-                .parse()
-                .unwrap();
-        #[allow(unused_mut)]
-        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
-        let config = crate::service::PagetrayConfig::builder().build();
-        let service = crate::service::Pagetray::builder::<
-            ::aws_smithy_http_server::body::BoxBody,
-            _,
-            _,
-            _,
-        >(config)
-        .put_message(
-            // Rust 1.94+ flags the moved `sender` as "value captured is never read"
-            // since `send()` only borrows it.
-            #[allow(unused_assignments)]
-            move |input: crate::input::PutMessageInput| {
-                let sender = sender.clone();
-                async move {
-                    let result = {
-                        let expected = crate::input::PutMessageInput {
-                            project: "ai".to_owned(),
-                            id: "m-1".to_owned(),
-                            actor_issuer: ::std::option::Option::Some("tpm".to_owned()),
-                            actor_ref: ::std::option::Option::Some("claude.session:s-1".to_owned()),
-                            heading: "request".to_owned(),
-                            from: "t-1.swe.1".to_owned(),
-                            to: "tpm".to_owned(),
-                            text: "本文".to_owned(),
-                            sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(
-                                1795478400, 0_f64,
-                            ),
-                            state: "waiting".to_owned(),
-                            key: ::std::option::Option::None,
-                            delivered_at: ::std::option::Option::None,
-                            via: ::std::option::Option::None,
-                            deliveries: ::std::option::Option::None,
-                            reply_to: ::std::option::Option::None,
-                            session_issuer: ::std::option::Option::None,
-                            session_ref: ::std::option::Option::None,
-                        };
-                        ::pretty_assertions::assert_eq!(input, expected);
-                        let output = crate::output::PutMessageOutput {
-                            project: "".to_owned(),
-                            id: "".to_owned(),
-                            heading: "".to_owned(),
-                            from: "".to_owned(),
-                            to: "".to_owned(),
-                            text: "".to_owned(),
-                            sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
-                            state: "".to_owned(),
-                            created_at: ::aws_smithy_types::DateTime::from_fractional_secs(
-                                0, 0_f64,
-                            ),
-                            updated_at: ::aws_smithy_types::DateTime::from_fractional_secs(
-                                0, 0_f64,
-                            ),
-                            status: 0,
-                            key: ::std::option::Option::None,
-                            delivered_at: ::std::option::Option::None,
-                            via: ::std::option::Option::None,
-                            deliveries: ::std::option::Option::None,
-                            reply_to: ::std::option::Option::None,
-                            sender: ::std::option::Option::None,
-                        };
-                        Ok(output)
-                    };
-                    sender.send(()).await.expect("receiver dropped early");
-                    result
-                }
-            },
-        )
-        .build_unchecked();
-        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
-            .await
-            .expect("unable to make an HTTP request");
-        assert!(
-            receiver.recv().await.is_some(),
-            "we expected operation handler to be invoked but it was not entered"
-        );
-    }
-
     /// 初めての id なら 201 で、その記録（任意の欄は、ある時だけ）
     /// Test ID: PagetrayPutMessageCreated
     #[::tokio::test]
@@ -663,7 +565,6 @@ mod put_message_test {
             sender: ::std::option::Option::Some(crate::model::Sender {
                 issuer: "tpm".to_owned(),
                 r#ref: "claude.session:s-1".to_owned(),
-                actor: ::std::option::Option::None,
                 resolved_at: ::std::option::Option::None,
                 session: ::std::option::Option::None,
             }),

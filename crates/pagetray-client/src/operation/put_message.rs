@@ -588,62 +588,6 @@ mod put_message_test {
         );
     }
 
-    /// 古い名（actorIssuer・actorRef。4.0.0 で断る）も受ける
-    /// Test ID: PagetrayPutMessageSenderRequest
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn pagetray_put_message_sender_request_request() {
-        let (http_client, request_receiver) =
-            ::aws_smithy_http_client::test_util::capture_request(None);
-        let config_builder = crate::config::Config::builder()
-            .with_test_defaults()
-            // TODO(https://github.com/smithy-lang/smithy-rs/issues/4177):
-            //  Until the incorrect separation is addressed, we need to rely on this workaround.
-            .allow_no_auth()
-            .endpoint_url("https://example.com");
-
-        let client = crate::Client::from_conf(config_builder.http_client(http_client).build());
-        let result = client
-            .put_message()
-            .set_project(::std::option::Option::Some("ai".to_owned()))
-            .set_id(::std::option::Option::Some("m-1".to_owned()))
-            .set_actor_issuer(::std::option::Option::Some("tpm".to_owned()))
-            .set_actor_ref(::std::option::Option::Some("claude.session:s-1".to_owned()))
-            .set_heading(::std::option::Option::Some("request".to_owned()))
-            .set_from(::std::option::Option::Some("t-1.swe.1".to_owned()))
-            .set_to(::std::option::Option::Some("tpm".to_owned()))
-            .set_text(::std::option::Option::Some("本文".to_owned()))
-            .set_sent_at(::std::option::Option::Some(
-                ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-            ))
-            .set_state(::std::option::Option::Some("waiting".to_owned()))
-            .send()
-            .await;
-        let _ = dbg!(result);
-        let http_request = request_receiver.expect_request();
-        let expected_query_params = &["actorIssuer=tpm", "actorRef=claude.session%3As-1"];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_query_string(
-            &http_request,
-            expected_query_params,
-        ));
-        let expected_headers = [("Content-Type", "application/json")];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
-            http_request.headers(),
-            expected_headers,
-        ));
-        let body = http_request.body().bytes().expect("body should be strict");
-        ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(body, "{\"heading\":\"request\",\"from\":\"t-1.swe.1\",\"to\":\"tpm\",\"text\":\"本文\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"state\":\"waiting\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
-        );
-        let uri: ::http_1x::Uri = http_request.uri().parse().expect("invalid URI sent");
-        ::pretty_assertions::assert_eq!(http_request.method(), "PUT", "method was incorrect");
-        ::pretty_assertions::assert_eq!(
-            uri.path(),
-            "/api/projects/ai/messages/m-1",
-            "path was incorrect"
-        );
-    }
-
     /// 初めての id なら 201 で、その記録（任意の欄は、ある時だけ）
     /// Test ID: PagetrayPutMessageCreated
     #[::tokio::test]

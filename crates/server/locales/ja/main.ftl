@@ -24,8 +24,8 @@ busy = 混んでいる。少し待ってから送り直す
 project-reserved = project に .・..・api は使えない
 key-dots = key に . と .. は使えない
 id-dots = id に . と .. は使えない
-session-pair = sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない（古い名 actorIssuer と actorRef も同じ）
-session-mismatch = sessionIssuer・sessionRef と、古い名 actorIssuer・actorRef の値が違う。sessionIssuer と sessionRef だけを書く
+session-pair = sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない
+session-legacy = 古い名 actorIssuer・actorRef は、4.0.0 から受けない。sessionIssuer と sessionRef を使う
 time-milliseconds = { $name } はミリ秒まで
 time-range = { $name } は 0001 年から 9999 年までの時刻
 

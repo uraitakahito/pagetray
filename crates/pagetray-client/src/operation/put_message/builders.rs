@@ -22,7 +22,7 @@ impl crate::operation::put_message::builders::PutMessageInputBuilder {
 }
 /// Fluent builder constructing a request to `PutMessage`.
 ///
-/// メッセージの記録を 1 件置く・書き足す（同じ project と id に、何度打ってもよい）。pagetray は、ほかの道具（roster）が配った メッセージの記録を写して見せるだけで、配らず、状態を自分で決めず、期限を持たない。 - 初めての id なら作る（201。状態は来たまま）。もうある id なら書き足す（200）。書き足しは、届く順に依らない （「渡した」の記録が「送った」の記録より先に届いても、同じ記録になる）: - `state` は前へだけ進む。強さは `waiting`＝`carried` ＜ `expired`＝`undeliverable` ＜ `delivered` で、今より強い時だけ替える。 - `deliveries` は大きい方を保つ。`via` は、`state` を替えた時か、今が空の時だけ入れる（どちらも、書かなければ前のまま）。 - `deliveredAt` は、まだ無い時だけ入れる（初めの時刻を保つ）。 - `key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo` は、初めに置いた値を保つ（違う値が来ても変えず、 誤りにもしない）。形は、書き足す時も見る。 - 送り手として残すのは、「送った側」の書き込み（`state` が `waiting` か `carried`）の物だけ。その書き込みに付随する id （`sessionIssuer`・`sessionRef`。古い名 `actorIssuer`・`actorRef` も 4.0.0 まで受ける）があれば、castlist に聞き（書く前に。1 秒・送り直さない）、登録の無い送り手は 400、聞けなければ 503 （どちらも何も替えない）。記録の送り手がまだ空なら入れ、もう入っていれば替えない。ほかの `state` の書き込みは、 付随する id が付いていても castlist に聞かず、送り手として残さない（組と形は見る。片方だけは 400）。 - 時刻（`sentAt`・`deliveredAt`）は UTC・ミリ秒まで（細かい時刻は 400）。
+/// メッセージの記録を 1 件置く・書き足す（同じ project と id に、何度打ってもよい）。pagetray は、ほかの道具（roster）が配った メッセージの記録を写して見せるだけで、配らず、状態を自分で決めず、期限を持たない。 - 初めての id なら作る（201。状態は来たまま）。もうある id なら書き足す（200）。書き足しは、届く順に依らない （「渡した」の記録が「送った」の記録より先に届いても、同じ記録になる）: - `state` は前へだけ進む。強さは `waiting`＝`carried` ＜ `expired`＝`undeliverable` ＜ `delivered` で、今より強い時だけ替える。 - `deliveries` は大きい方を保つ。`via` は、`state` を替えた時か、今が空の時だけ入れる（どちらも、書かなければ前のまま）。 - `deliveredAt` は、まだ無い時だけ入れる（初めの時刻を保つ）。 - `key`・`heading`・`from`・`to`・`text`・`sentAt`・`replyTo` は、初めに置いた値を保つ（違う値が来ても変えず、 誤りにもしない）。形は、書き足す時も見る。 - 送り手として残すのは、「送った側」の書き込み（`state` が `waiting` か `carried`）の物だけ。その書き込みに付随する id （`sessionIssuer`・`sessionRef`）があれば、castlist に聞き（書く前に。1 秒・送り直さない）、登録の無い送り手は 400、聞けなければ 503 （どちらも何も替えない）。記録の送り手がまだ空なら入れ、もう入っていれば替えない。ほかの `state` の書き込みは、 付随する id が付いていても castlist に聞かず、送り手として残さない（組と形は見る。片方だけは 400）。 - 送り手の古い名（`actorIssuer`・`actorRef`）は、4.0.0 から 1 つでもあれば 400 で断る（何も替えない）。 - 時刻（`sentAt`・`deliveredAt`）は UTC・ミリ秒まで（細かい時刻は 400）。
 #[derive(::std::clone::Clone, ::std::fmt::Debug)]
 pub struct PutMessageFluentBuilder {
     handle: ::std::sync::Arc<crate::client::Handle>,
@@ -142,36 +142,36 @@ impl PutMessageFluentBuilder {
     pub fn get_id(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_id()
     }
-    /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionIssuer`）。4.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionIssuer を使う", since = "3.1.0")]
     pub fn actor_issuer(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.actor_issuer(input.into());
         self
     }
-    /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionIssuer`）。4.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionIssuer を使う", since = "3.1.0")]
     pub fn set_actor_issuer(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_actor_issuer(input);
         self
     }
-    /// 古い名（`sessionIssuer` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionIssuer`）。4.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionIssuer を使う", since = "3.1.0")]
     pub fn get_actor_issuer(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_actor_issuer()
     }
-    /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionRef`）。4.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionRef を使う", since = "3.1.0")]
     pub fn actor_ref(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.inner = self.inner.actor_ref(input.into());
         self
     }
-    /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionRef`）。4.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionRef を使う", since = "3.1.0")]
     pub fn set_actor_ref(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.inner = self.inner.set_actor_ref(input);
         self
     }
-    /// 古い名（`sessionRef` と同じ。4.0.0 で断る）。新しい名と両方あって値が違えば 400。
+    /// 古い名（今の `sessionRef`）。4.0.0 から、あれば 400 で断る（断るために形だけ残す）。
     #[deprecated(note = "sessionRef を使う", since = "3.1.0")]
     pub fn get_actor_ref(&self) -> &::std::option::Option<::std::string::String> {
         self.inner.get_actor_ref()

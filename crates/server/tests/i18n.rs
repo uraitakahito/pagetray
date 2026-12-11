@@ -213,8 +213,14 @@ async fn 引数を断る文も_頼みの言語で返す() {
         // 付随する id の片方だけ。
         (
             put("p", "sessionIssuer=tpm"),
-            "Give both sessionIssuer and sessionRef (the sender), or neither (the same for the old names actorIssuer and actorRef)",
-            "sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない（古い名 actorIssuer と actorRef も同じ）",
+            "Give both sessionIssuer and sessionRef (the sender), or neither",
+            "sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない",
+        ),
+        // 送り手の古い名（4.0.0 から断る）。
+        (
+            put("p", "actorIssuer=tpm&actorRef=claude.session%3Aa"),
+            "The old names actorIssuer and actorRef are refused from 4.0.0. Use sessionIssuer and sessionRef",
+            "古い名 actorIssuer・actorRef は、4.0.0 から受けない。sessionIssuer と sessionRef を使う",
         ),
     ] {
         let (parts, body) = request.into_parts();

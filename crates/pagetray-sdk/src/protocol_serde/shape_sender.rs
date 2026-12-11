@@ -9,22 +9,16 @@ pub fn ser_sender(
     {
         object.key("ref").string(input.r#ref.as_str());
     }
-    if let Some(var_1) = &input.actor {
-        #[allow(unused_mut)]
-        let mut object_2 = object.key("actor").start_object();
-        crate::protocol_serde::shape_actor_summary::ser_actor_summary(&mut object_2, var_1)?;
-        object_2.finish();
-    }
-    if let Some(var_3) = &input.resolved_at {
+    if let Some(var_1) = &input.resolved_at {
         object
             .key("resolvedAt")
-            .date_time(var_3, ::aws_smithy_types::date_time::Format::DateTime)?;
+            .date_time(var_1, ::aws_smithy_types::date_time::Format::DateTime)?;
     }
-    if let Some(var_4) = &input.session {
+    if let Some(var_2) = &input.session {
         #[allow(unused_mut)]
-        let mut object_5 = object.key("session").start_object();
-        crate::protocol_serde::shape_actor_summary::ser_actor_summary(&mut object_5, var_4)?;
-        object_5.finish();
+        let mut object_3 = object.key("session").start_object();
+        crate::protocol_serde::shape_session_summary::ser_session_summary(&mut object_3, var_2)?;
+        object_3.finish();
     }
     Ok(())
 }

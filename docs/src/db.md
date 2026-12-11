@@ -29,26 +29,27 @@ erDiagram
 
 ## `senders` — 送り手
 
-メッセージの記録に送り手を入れた時の送り手 1 つが 1 行（0.6.0 から。2.x では、ページか file を置いた時にも足していた）。「送った側」の書き込みに、呼ぶ側が付随する id（`actor_issuer`・`actor_ref`）を書けば、記録の送り手が空の時に 1 行足す。置き場に castlist の URL（[動かす](run.md) の表の「設定」）があれば、その時に castlist に聞いた答え（セッションの id・名・種類）も残す。
+メッセージの記録に送り手を入れた時の送り手 1 つが 1 行（0.6.0 から。2.x では、ページか file を置いた時にも足していた）。「送った側」の書き込みに、呼ぶ側が付随する id（`session_issuer`・`session_ref`）を書けば、記録の送り手が空の時に 1 行足す。置き場に castlist の URL（[動かす](run.md) の表の「設定」）があれば、その時に castlist に聞いた答え（セッションの id・名・種類）も残す。
 
 | 列 | 型 | 空 | 意味 |
 |---|---|---|---|
 | `id` | integer | 不可 | 行の番号。`messages.sender_id` が指す（2.x では `pages.sender_id`・`files.sender_id` も） |
-| `actor_issuer` | text | 不可 | 付随する id を出した物（`tpm` など） |
-| `actor_ref` | text | 不可 | 付随する id（`<種類>:<値>`。`claude.session:…` など） |
-| `actor_id` | text | 可 | castlist のセッションの id。castlist に聞かなかった（置き場に castlist の URL が無かった）時は空 |
-| `actor_name` | text | 可 | castlist のセッションの名（その時の物）。聞かなかった時は空 |
-| `actor_kind` | text | 可 | castlist のセッションの種類（`ai`・`human`）。聞かなかった時は空 |
+| `session_issuer` | text | 不可 | 付随する id を出した物（`tpm` など） |
+| `session_ref` | text | 不可 | 付随する id（`<種類>:<値>`。`claude.session:…` など） |
+| `session_id` | text | 可 | castlist のセッションの id。castlist に聞かなかった（置き場に castlist の URL が無かった）時は空 |
+| `session_name` | text | 可 | castlist のセッションの名（その時の物）。聞かなかった時は空 |
+| `session_kind` | text | 可 | castlist のセッションの種類（`ai`・`human`）。聞かなかった時は空 |
 | `resolved_at` | text | 可 | castlist が答えた時刻（答えの `as_of`）。聞かなかった時は空 |
 | `created_at` | text | 不可 | 行を足した時刻 |
 
 - 主キー: `(id)`
-- 索引: `senders_actor` `(actor_id)`
+- 索引: `senders_session` `(session_id)`
 - 書く所: `Db::put_message`（メッセージの記録と同じ取引）。読む所: `Db::put_message`・`Db::list_messages`（記録に添える）。
 - **足すだけ**: trigger `senders_no_update`・`senders_no_delete` が、書き換えと消しを `append-only: senders` で断る。
 - **2.x の行**: 2.x でページと file を置いた時に足した行は、3.0.0 の移行（`0003_drop_artifacts.sql`）でページと file の表を落とした後も残る（どこからも指されない行になる。足すだけの表なので消さない）。
-- **聞けた・聞かなかった**: `actor_id`・`actor_name`・`actor_kind`・`resolved_at` が空の行は、castlist に聞かなかった送り手（「未確認」）。castlist に聞けなかった時・castlist が知らない送り手の時は、記録も送り手の行も、何も替えない（[API の仕様](api.md) の「送り手」）。
-- `actor_id` に外部キーは無い（セッションは castlist の DB にある）。
+- **列の名（4.0.0）**: 3.x までの列の名は `actor_issuer`・`actor_ref`・`actor_id`・`actor_name`・`actor_kind`、索引は `senders_actor`。4.0.0 の移行 `0004_rename_session.sql` が、行の中身を替えずに `session_*` に替え、索引を `senders_session` に作り直した（trigger は列を名指さないので、そのまま）。当てた後の DB は、3.x の image では開かない（3.x の server は、自分の知らない移行 4 を当てた DB を断る）。
+- **聞けた・聞かなかった**: `session_id`・`session_name`・`session_kind`・`resolved_at` が空の行は、castlist に聞かなかった送り手（「未確認」）。castlist に聞けなかった時・castlist が知らない送り手の時は、記録も送り手の行も、何も替えない（[API の仕様](api.md) の「送り手」）。
+- `session_id` に外部キーは無い（セッションは castlist の DB にある）。
 
 ## `messages` — メッセージの記録
 

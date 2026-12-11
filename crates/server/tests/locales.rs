@@ -149,12 +149,12 @@ const JA: &[Copied] = &[
     (
         "session-pair",
         &[],
-        "sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない（古い名 actorIssuer と actorRef も同じ）",
+        "sessionIssuer と sessionRef（送り手）は、両方書くか、両方書かない",
     ),
     (
-        "session-mismatch",
+        "session-legacy",
         &[],
-        "sessionIssuer・sessionRef と、古い名 actorIssuer・actorRef の値が違う。sessionIssuer と sessionRef だけを書く",
+        "古い名 actorIssuer・actorRef は、4.0.0 から受けない。sessionIssuer と sessionRef を使う",
     ),
     (
         "time-milliseconds",

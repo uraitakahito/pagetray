@@ -12,9 +12,8 @@ pub(crate) fn is_dot(s: &str) -> bool {
     s == "." || s == ".."
 }
 
-/// project・key と付随する id の組の、定義の形では言えない決まりを見る。合えば送り手の付随する id（出した物・参照・
-/// 要求が使った名）、合わなければ、その訳。付随する id の形（`Issuer`・`ActorRef`）は、定義が見てある。新旧の名は
-/// [`legacy::pair`]。
+/// project・key と付随する id の組の、定義の形では言えない決まりを見る。合えば送り手の付随する id（出した物・参照）、
+/// 合わなければ、その誤り。付随する id の形（`Issuer`・`SessionRef`）は、定義が見てある。古い名は [`legacy::pair`] が断る。
 pub(crate) fn check(
     operation: &str,
     legacy: &Legacy,
@@ -22,12 +21,12 @@ pub(crate) fn check(
     key: Option<&str>,
     session: (Option<&String>, Option<&String>),
     actor: (Option<&String>, Option<&String>),
-) -> Result<Option<SenderQuery>, String> {
+) -> Result<Option<SenderQuery>, PutFailure> {
     if is_dot(project) || project == "api" {
-        return Err(text("project-reserved"));
+        return Err(PutFailure::Invalid(text("project-reserved")));
     }
     if key.is_some_and(is_dot) {
-        return Err(text("key-dots"));
+        return Err(PutFailure::Invalid(text("key-dots")));
     }
     legacy::pair(operation, legacy, session, actor)
 }
@@ -40,33 +39,32 @@ pub(crate) async fn ask(
 ) -> Result<Option<NewSender>, PutFailure> {
     let Some(SenderQuery {
         issuer,
-        r#ref: actor_ref,
-        name,
+        r#ref: session_ref,
     }) = query
     else {
         return Ok(None);
     };
     let answer = match castlist {
         None => None,
-        Some(castlist) => match castlist.resolve(&issuer, &actor_ref).await {
+        Some(castlist) => match castlist.resolve(&issuer, &session_ref).await {
             Ok(Some(answer)) => Some(answer),
             Ok(None) => {
                 // roster が、この文の日本語の字の頭で見分けている（locales/ja/main.ftl の注）。
-                return Err(PutFailure::UnknownSender(
-                    text_with("sender-unregistered", &[("ref", &actor_ref)]),
-                    name,
+                return Err(PutFailure::Field(
+                    text_with("sender-unregistered", &[("ref", &session_ref)]),
+                    "/sessionRef",
                 ));
             }
             Err(why) => {
                 // 記録には決まった字（頼みの言語で揺れない）、答えには頼みの言語の文。
-                tracing::warn!("castlist: {} ref={actor_ref}", why.log());
+                tracing::warn!("castlist: {} ref={session_ref}", why.log());
                 return Err(PutFailure::Unreachable(why.message()));
             }
         },
     };
     Ok(Some(NewSender {
         issuer,
-        actor_ref,
+        session_ref,
         answer,
     }))
 }
