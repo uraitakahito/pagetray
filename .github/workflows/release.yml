@@ -77,7 +77,8 @@ jobs:
           retention-days: 7
           if-no-files-found: error
   check-cli:
-    # 出す CLI は macOS の arm64 用。CI の job `cli` と同じ script で作って確かめる（PR で動いた物が、そのまま動く）。
+    # 出す CLI は macOS の arm64 用。CI の job `cli-macos`（毎日）と同じ script で作って確かめる。
+    # PR の CI の job `cli` は Linux で、形・つながる library・tar の中身は見ていないので、ここが出す前の必ずの確かめになる。
     runs-on: macos-15
     outputs:
       sha256: ${{ steps.pack.outputs.sha256 }}
