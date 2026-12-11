@@ -64,7 +64,9 @@ jobs:
             !~/.cache/pagetray-smithy/*/smithy-cli-*
           key: smithy-${{ runner.os }}-${{ runner.arch }}-${{ steps.smithy.outputs.version }}-${{ hashFiles('ci/gen.sh', 'model/smithy-build.json', 'model/smithy-lock.json') }}
           # key が当たらない時（ci/gen.sh を変えた時。castlist の tag を上げるたびに当たる）は、同じ Smithy の版の前の cache から戻す。
-          # 無いと、みなを取り直して Maven Central などが 429 で断り、落ちる（台帳 #1288。61a2a00 で castlist の tag を上げた時）。
+          # 無いと、みなを取り直して 429 で断られ、落ちる（台帳 #1288。61a2a00 で castlist の tag を上げた時。log に host は出ないが、step の
+          # 始めから 0.75 秒なので Smithy の CLI の zip の取りと見る）。zip は今は CI の token を付けて取る（下の ci/gen.sh --check の段。t-24ys）が、
+          # Maven Central（pom・jar）は token で上限が上がらないので、cache が要る。
           # 前の cache の物を使ってよい: 置き場は Smithy の版と機械ごと（<版>-<機械>/）で、その下も依存の座標ごとに分かれ
           # （maven-aged-<決まりの秒>/<依存>・jars/<Maven の path>）、gen.sh が毎回 zip の digest と jar の sha1 を見る。公開から 2 日の印は古くならない（決まりを変えれば置き場が替わる）。
           # Smithy の版を上げた時は戻さない（置き場が替わり、前の物は使えないのに、zip で 70 MB ほどを運ぶことになる）。

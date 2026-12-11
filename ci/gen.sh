@@ -120,11 +120,20 @@ smithy="$cli/bin/smithy"
 # 認証の無い github.com への要求は出どころの IP で数えられ、runner は IP を分け合うので、混むと 429 で断られる（#1288）。
 # token は命令の行に書かず、$work（終わりに消す）の中の file から -H @ で渡す（ps にも log にも出さない）。API が返す
 # asset の転送先（置き場の host）へは、host が替わるので curl が Authorization を送らない（--location-trusted は使わない）。
-# token が無い時（手元）は、認証なしで取る。取った後の digest の確かめは、どちらの道でも同じ。
+# token が無い時（手元）は、認証なしで取る。token を API が断った時は、認証なしへ戻さずに落とす（黙って戻すと、CI の token の
+# 道が壊れても気づかない）。取った後の digest の確かめは、どちらの道でも同じ。
+# zip を取り損ねた時は、最後に答えた host と状態の code を出す（429 を返したのが github.com・api.github.com か、転送先の
+# 置き場か、を次に見分けるため。転送先の URL は署名の query を持つので、全体は出さない）。
+curl_zip() {
+  local where
+  where=$(curl -fsSL $CURL_RETRY -w '%{urle.host} %{http_code}' "$@") ||
+    ng "Smithy の CLI の zip を取れない（最後に答えた host と code: ${where:-無し}）"
+}
 fetch_smithy_cli() {
   local out=$1 token=${GITHUB_TOKEN:-${GH_TOKEN:-}} auth asset
+  local unset_hint="手元なら GITHUB_TOKEN・GH_TOKEN を外せば認証なしで取る"
   if [ -z "$token" ]; then
-    curl -fsSL $CURL_RETRY -o "$out" "https://github.com/smithy-lang/smithy/releases/download/$SMITHY_VERSION/smithy-cli-$platform.zip"
+    curl_zip -o "$out" "https://github.com/smithy-lang/smithy/releases/download/$SMITHY_VERSION/smithy-cli-$platform.zip"
     return
   fi
   auth="$work/github-auth"
@@ -132,13 +141,13 @@ fetch_smithy_cli() {
   asset=$(curl -fsSL $CURL_RETRY -H "@$auth" -H 'Accept: application/vnd.github+json' \
     "https://api.github.com/repos/smithy-lang/smithy/releases/tags/$SMITHY_VERSION" |
     jq -r --arg name "smithy-cli-$platform.zip" '[.assets[] | select(.name == $name) | .url] | if length == 1 then .[0] else "" end') ||
-    ng "Smithy の $SMITHY_VERSION の release を GitHub の API で読めない"
+    ng "Smithy の $SMITHY_VERSION の release を GitHub の API で読めない（token が断られたなら、${unset_hint}）"
   # token を渡すのは GitHub の API の asset だけ（API の答えが思わぬ URL を返しても、そこへは送らない）。
   case "$asset" in
     https://api.github.com/repos/smithy-lang/smithy/releases/assets/*) ;;
     *) ng "Smithy の $SMITHY_VERSION の release に smithy-cli-$platform.zip の asset が無い" ;;
   esac
-  curl -fsSL $CURL_RETRY -H "@$auth" -H 'Accept: application/octet-stream' -o "$out" "$asset"
+  curl_zip -H "@$auth" -H 'Accept: application/octet-stream' -o "$out" "$asset"
   rm -f "$auth"
 }
 # cache（手元の folder と、CI の actions/cache）には、取った zip を残す。毎回 zip の digest を見てから、zip から開き直す
