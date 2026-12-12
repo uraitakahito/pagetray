@@ -35,7 +35,7 @@ pagetray status
 pagetray status
 pagetray api /api/messages -f to=tpm -f state=waiting       # まだ届いていない、tpm 宛ての記録
 pagetray api /api/messages/facets
-pagetray backup -o ~/pagetray-$(date +%Y%m%d-%H%M).db
+pagetray backup -o ~/pagetray-backups/pagetray-$(date +%Y%m%d-%H%M).db    # 4.0.1 より後の版は 600 で作る。置き場は run.md の「DB の写しを取る」
 ```
 
 ### DB の写し（`backup`）

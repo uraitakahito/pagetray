@@ -69,9 +69,14 @@ container run -d --name pagetray.box \
 **版を上げる前と、volume に触る前**に取る。動かしたまま取れる。
 
 ```sh
-curl -fsS -o ~/pagetray-$(date +%Y%m%d-%H%M).db http://127.0.0.1:8806/api/backup
-sqlite3 ~/pagetray-<timestamp>.db 'select count(*) from messages'    # 開けて、件数が合うか
+mkdir -p -m 700 ~/pagetray-backups
+B=~/pagetray-backups/pagetray-$(date +%Y%m%d-%H%M).db
+(umask 077 && curl -fsS -o "$B" http://127.0.0.1:8806/api/backup)
+sqlite3 "$B" 'select count(*) from messages'    # 開けて、件数が合うか
 ```
+
+- 置き場は `~/pagetray-backups/`（無ければ本人だけが入れる 700 で作る）。file は `umask 077` で、作る時から本人だけが読める 600 にする（中身はメッセージの記録の本文）。CLI の `pagetray backup -o <file>` も、4.0.1 より後の版は file を作る時から 600 にする（4.0.1 までは umask のままの mode なので、`(umask 077 && pagetray backup -o "$B")` と打つ）。CLI は folder を作らないので、先に上の `mkdir` を打つ。
+- 名に日時を入れるのは、写しを取り直した時に前の物を上書きしないため。
 
 写しには、メッセージの記録の本文がみな入っている。この repo にも CI にも置かない。
 
@@ -149,8 +154,9 @@ container run --rm -v pagetray-data-v2:/data docker.io/library/rust:1.100.0-alpi
 1. 戻すための控えに、2.x が動いている間に写しを取る（`8801` の 2.x。移すのには使わない。止めるまでに置かれた物が入らないため）:
 
    ```sh
-   curl -fsS -o ~/pagetray-v2-switch.db http://127.0.0.1:8801/api/backup
-   sqlite3 ~/pagetray-v2-switch.db 'select count(*) from messages'
+   mkdir -p -m 700 ~/pagetray-backups
+   (umask 077 && curl -fsS -o ~/pagetray-backups/pagetray-v2-switch.db http://127.0.0.1:8801/api/backup)
+   sqlite3 ~/pagetray-backups/pagetray-v2-switch.db 'select count(*) from messages'
    ```
 
 2. 2.x を止めて消す（`container stop pagetray.box`・`container delete pagetray.box`）。volume `pagetray-data-v1` は消さない。ここから、ページは置けず、メッセージの記録の写しも入らない。
