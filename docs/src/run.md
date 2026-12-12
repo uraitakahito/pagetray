@@ -89,9 +89,9 @@ volume を失った・DB が壊れた時。戻す間、メッセージの記録�
 ```sh
 container stop pagetray.box
 container run --rm \
-  -v pagetray-data-v2:/data -v "<backup-dir>:/in:ro" \
+  -v pagetray-data-v2:/data -v "$HOME/pagetray-backups:/in:ro" \
   docker.io/library/rust:1.100.0-alpine \
-  sh -c 'rm -f /data/pages.db-wal /data/pages.db-shm && cp /in/<backup-file> /data/pages.db'
+  sh -c 'rm -f /data/pages.db-wal /data/pages.db-shm && cp /in/pagetray-<日時>.db /data/pages.db'
 container start pagetray.box
 ```
 
