@@ -125,10 +125,12 @@ fetch_first() {
   return 1
 }
 # common.smithy（$1）から、形 $2 の定義の字を出す（前に付いた trait の行と、{ } の中まで。doc の行（///）は除く）。無ければ何も出さない。
+# trait の行と形の行の間の空の行は飛ばす（trait を拾い、空の行の有る無しでは差にしない。t-4qug）。
 common_shape() {
   awk -v name="$2" '
     /^[[:space:]]*\/\/\// { next }
     inblock { print; if ($0 ~ /^}/) exit; next }
+    /^[[:space:]]*$/ { next }
     /^@/ { pend = pend $0 "\n"; next }
     /^(structure|string|list|map|integer|long|short|byte|float|double|bigInteger|bigDecimal|timestamp|boolean|blob|document|enum|intEnum|union) / {
       n = $2; sub(/\{$/, "", n)
@@ -145,7 +147,15 @@ shape_refs() {
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 sha1() { if command -v sha1sum >/dev/null; then sha1sum "$1" | cut -d' ' -f1; else shasum -a 1 "$1" | cut -d' ' -f1; fi; }
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+# 終わりに $work を消す。macOS の bash 3.2 は、set -u の誤り（未定義の変数）で止まると、EXIT の trap を持つ script を
+# 0 で終わらせる（trap の $? も 0。t-4qug で手元で確かめた）。落ちたのに通ったと見えないよう、finish で終えた時のほかは、
+# 0 を 1 に替える（0 で終わる所は、みな finish を使う）。
+finished=false
+trap 'status=$?; rm -rf "$work"; if [ "$status" = 0 ] && ! $finished; then echo "NG: 途中で止まった（上の誤りを見る）" >&2; exit 1; fi' EXIT
+finish() {
+  finished=true
+  exit 0
+}
 
 # 1. castlist から取った定義（model/castlist/）。--check は入れてある物を digest で見るだけ。ほかは tag から取り直してから見る。
 copies="$root/model/castlist"
@@ -270,7 +280,7 @@ if $lock_mode; then
   # smithy lock は Maven で依存を解き、jar の一覧と sha1 を model/smithy-lock.json に書く。
   (cd "$root/model" && "$smithy" lock --quiet) || ng "smithy lock が落ちた"
   echo "作り直した: model/smithy-lock.json"
-  exit 0
+  finish
 fi
 
 # 4. 生成器とその依存の jar を、model/smithy-lock.json の一覧のとおりに取り、sha1 を見て、classpath にする。
@@ -351,7 +361,7 @@ if $diff_mode; then
   done
   if [ -z "$base" ]; then
     echo "定義の入った release の tag がまだ無いので、比べない"
-    exit 0
+    finish
   fi
   # わざと入れる壊す変わりは、版（Cargo.toml の初めの version）の大きい数を、比べる tag から上げて通す（比べない）。
   # 大きい数は、1.0.0 からは 1 つ目の数、0.x の間は 2 つ目の数（semver）。版を上げずに壊すと、下で落ちる。
@@ -362,7 +372,7 @@ if $diff_mode; then
   if { [ "$old_major" = 0 ] && { [ "$new_major" -gt 0 ] || [ "$new_minor" -gt "$old_minor" ]; }; } ||
     { [ "$old_major" != 0 ] && [ "$new_major" -gt "$old_major" ]; }; then
     echo "版の大きい数を上げた（${base#v} → ${now_version}）ので、壊す変わりを許し、$base と比べない"
-    exit 0
+    finish
   fi
   # 古い定義は tag の model/ を一時の folder に取り出し、--mode project で比べる。--mode git は tag を repo の根に取り出し、
   # 設定（smithy-build.json）をそこで探すため、model/ の下に置いた設定が見つからず、古い定義を空として読んでいた
@@ -398,7 +408,7 @@ if $diff_mode; then
   fi
   smithy_cp diff --mode project --old "$old/model" --severity DANGER || ng "定義が $base から壊す形に変わった（上の DANGER・ERROR）"
   echo "定義は $base から壊す形に変わっていない"
-  exit 0
+  finish
 fi
 
 # 6. 作る（repo の中の model/build で。git は無視する）。
@@ -465,3 +475,4 @@ for pair in $crates; do
   fi
 done
 [ "$bad" = 0 ] || exit 1
+finish
