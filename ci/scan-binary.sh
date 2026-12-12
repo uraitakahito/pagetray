@@ -11,7 +11,14 @@ binary=${1:?使い方: ci/scan-binary.sh <binary>}
 here=$(cd "$(dirname "$0")" && pwd)
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+# macOS の bash 3.2 は、set -u の誤り（未定義の変数）で止まると、EXIT の trap を持つ script を 0 で終わらせる
+# （trap の $? も 0）。落ちたのに通ったと見えないよう、finish で終えた時のほかは 0 を 1 に替える（ci/gen.sh と同じ形。t-4qug）。
+finished=false
+finish() {
+  finished=true
+  exit 0
+}
+trap 'status=$?; rm -rf "$work"; if [ "$status" = 0 ] && ! $finished; then echo "NG: 途中で止まった（上の誤りを見る）" >&2; exit 1; fi' EXIT
 fail=0
 ng() {
   echo "NG: $*" >&2
@@ -50,3 +57,4 @@ if [ "$fail" -ne 0 ]; then
   exit 1
 fi
 echo "binary の走査: 通った（$(wc -l <"$work/strings.txt" | tr -d ' ') 行の字を見た）"
+finish

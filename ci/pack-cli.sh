@@ -14,7 +14,14 @@ here=$(cd "$(dirname "$0")" && pwd)
 name="pagetray-${tag}-aarch64-apple-darwin.tar.gz"
 
 stage=$(mktemp -d)
-trap 'rm -rf "$stage"' EXIT
+# macOS の bash 3.2 は、set -u の誤り（未定義の変数）で止まると、EXIT の trap を持つ script を 0 で終わらせる
+# （trap の $? も 0）。落ちたのに通ったと見えないよう、finish で終えた時のほかは 0 を 1 に替える（ci/gen.sh と同じ形。t-4qug）。
+finished=false
+finish() {
+  finished=true
+  exit 0
+}
+trap 'status=$?; rm -rf "$stage"; if [ "$status" = 0 ] && ! $finished; then echo "NG: 途中で止まった（上の誤りを見る）" >&2; exit 1; fi' EXIT
 cp "$binary" "$stage/pagetray"
 cp "$here/../LICENSE" "$stage/LICENSE"
 "$here/about-cli.sh" "$stage"
@@ -50,3 +57,4 @@ fi
 (cd "$out" && shasum -a 256 "$name" >"$name.sha256")
 echo "作った: ${out}/${name}（$(wc -c <"$out/$name" | tr -d ' ') bytes）"
 cat "$out/$name.sha256"
+finish
