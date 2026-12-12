@@ -32,7 +32,14 @@ cleanup() {
   done
   docker volume rm "$name-data" "$name-prev-data" >/dev/null 2>&1 || true
 }
-trap cleanup EXIT
+# macOS の bash 3.2 は、set -u の誤り（未定義の変数）で止まると、EXIT の trap を持つ script を 0 で終わらせる
+# （trap の $? も 0）。落ちたのに通ったと見えないよう、finish で終えた時のほかは 0 を 1 に替える（ci/gen.sh と同じ形。t-4qug）。
+finished=false
+finish() {
+  finished=true
+  exit 0
+}
+trap 'status=$?; cleanup; if [ "$status" = 0 ] && ! $finished; then echo "NG: 途中で止まった（上の誤りを見る）" >&2; exit 1; fi' EXIT
 
 # メッセージの記録の本文（要る欄だけ）。
 message() {
@@ -121,3 +128,4 @@ curl -fsS -X PUT "${json[@]}" --data-binary "$(message '前の版の DB に置�
   | jq -e '.id == "m-1"' >/dev/null
 test "$(curl -fsS "$url/api/messages?project=ci" | jq -r '[.messages[].id] | join(" ")')" = 'm-1'
 echo "image は動く: ${image}"
+finish

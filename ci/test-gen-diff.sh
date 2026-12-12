@@ -11,7 +11,14 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+# macOS の bash 3.2 は、set -u の誤り（未定義の変数）で止まると、EXIT の trap を持つ script を 0 で終わらせる
+# （trap の $? も 0）。落ちたのに通ったと見えないよう、finish で終えた時のほかは 0 を 1 に替える（ci/gen.sh と同じ形。t-4qug）。
+finished=false
+finish() {
+  finished=true
+  exit 0
+}
+trap 'status=$?; rm -rf "$work"; if [ "$status" = 0 ] && ! $finished; then echo "NG: 途中で止まった（上の誤りを見る）" >&2; exit 1; fi' EXIT
 # repo ごとに違う所: 書き替える定義の file と、壊す変わり 3 つの書き替え（perl の s///。1 つ目に当たった所だけ替える）。
 model=model/model/pagetray.smithy
 add_required='s/(\noperation GetHealth \{\n    input := \{)\}/$1\n        \@required\n        addedForTest: String\n    }/'
@@ -123,3 +130,4 @@ run_case "CASTLIST_TAG を上げ、use する形が参照する ai.common の形
 echo "ci/gen.sh --diff は、壊す変わり 3 つを止め、変えない定義と版の大きい数を上げた壊す変わりを通し、小さい数だけを上げた壊す変わりを止めた"
 echo "castlist から取った定義は、ai.castlist の項目の並べ替えだけを通し、ai.castlist の型の替えと ai.common の並べ替えを止めた"
 echo "CASTLIST_TAG を上げた時は、castlist の定義の差を比べず、use する ai.common の形（と参照する形）の中身の替わりを止め、trait の後の空の行では止めなかった"
+finish

@@ -4,6 +4,13 @@
 # --no-index: 検索の索引（pagefind）だけを作らず、その検査も飛ばす（pagefind の無い手元で、roster push が push の前に流すため。CI は付けない）。
 # 版は .github/workflows/docs.yml の env。手元での入れ方は docs/src/development.md の「この本を直す」。
 set -euo pipefail
+# macOS の bash 3.2 は、set -u の誤り（未定義の変数）で止まると、EXIT の trap を持つ script を 0 で終わらせる
+# （trap の $? も 0）。落ちたのに通ったと見えないよう、finish で終えた時のほかは 0 を 1 に替える（ci/gen.sh と同じ形。t-4qug）。
+finished=false
+finish() {
+  finished=true
+  exit 0
+}
 index=1
 if [ "${1:-}" = "--no-index" ]; then index=0; fi
 cd "$(dirname "$0")/../docs"
@@ -22,7 +29,7 @@ if [ "$index" = 1 ]; then
     exit 1
   }
   aside=$(mktemp -d)
-  trap 'rm -rf "$aside"' EXIT
+  trap 'status=$?; rm -rf "$aside"; if [ "$status" = 0 ] && ! $finished; then echo "NG: 途中で止まった（上の誤りを見る）" >&2; exit 1; fi' EXIT
   for dir in . en; do
     mkdir -p "$aside/$dir"
     mv book/"$dir"/{print,toc,404}.html "$aside/$dir/"
@@ -55,3 +62,4 @@ if perl -CSD -0777 -ne '
   exit 1
 fi
 echo "docs/book に作った"
+finish
