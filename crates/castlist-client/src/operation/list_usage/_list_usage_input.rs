@@ -9,14 +9,11 @@ pub struct ListUsageInput {
     pub to: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
     pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    /// そのセッションの行。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub actor_id: ::std::option::Option<::std::string::String>,
     /// 1 頁の数（既定 100）。
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
-    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    /// そのセッションの行。
     pub session_id: ::std::option::Option<::std::string::String>,
 }
 impl ListUsageInput {
@@ -34,11 +31,6 @@ impl ListUsageInput {
     pub fn label(&self) -> &[::std::string::String] {
         self.label.as_deref().unwrap_or_default()
     }
-    /// そのセッションの行。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(&self) -> ::std::option::Option<&str> {
-        self.actor_id.as_deref()
-    }
     /// 1 頁の数（既定 100）。
     pub fn max_results(&self) -> ::std::option::Option<i32> {
         self.max_results
@@ -47,7 +39,7 @@ impl ListUsageInput {
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
-    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    /// そのセッションの行。
     pub fn session_id(&self) -> ::std::option::Option<&str> {
         self.session_id.as_deref()
     }
@@ -68,7 +60,6 @@ pub struct ListUsageInputBuilder {
     pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    pub(crate) actor_id: ::std::option::Option<::std::string::String>,
     pub(crate) max_results: ::std::option::Option<i32>,
     pub(crate) next_token: ::std::option::Option<::std::string::String>,
     pub(crate) session_id: ::std::option::Option<::std::string::String>,
@@ -127,23 +118,6 @@ impl ListUsageInputBuilder {
     pub fn get_label(&self) -> &::std::option::Option<::std::vec::Vec<::std::string::String>> {
         &self.label
     }
-    /// そのセッションの行。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
-        self.actor_id = ::std::option::Option::Some(input.into());
-        self
-    }
-    /// そのセッションの行。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-        self.actor_id = input;
-        self
-    }
-    /// そのセッションの行。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
-        &self.actor_id
-    }
     /// 1 頁の数（既定 100）。
     pub fn max_results(mut self, input: i32) -> Self {
         self.max_results = ::std::option::Option::Some(input);
@@ -172,17 +146,17 @@ impl ListUsageInputBuilder {
     pub fn get_next_token(&self) -> &::std::option::Option<::std::string::String> {
         &self.next_token
     }
-    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    /// そのセッションの行。
     pub fn session_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.session_id = ::std::option::Option::Some(input.into());
         self
     }
-    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    /// そのセッションの行。
     pub fn set_session_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.session_id = input;
         self
     }
-    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    /// そのセッションの行。
     pub fn get_session_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.session_id
     }
@@ -197,7 +171,6 @@ impl ListUsageInputBuilder {
             from: self.from,
             to: self.to,
             label: self.label,
-            actor_id: self.actor_id,
             max_results: self.max_results,
             next_token: self.next_token,
             session_id: self.session_id,

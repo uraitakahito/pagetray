@@ -428,9 +428,6 @@ mod get_session_test {
             .set_events(::std::option::Option::Some(vec![
                 crate::types::Event::builder()
                     .set_id(::std::option::Option::Some("e-1".to_owned()))
-                    .set_actor_id(::std::option::Option::Some(
-                        "019abcde-0000-7000-8000-000000000001".to_owned(),
-                    ))
                     .set_session_id(::std::option::Option::Some(
                         "019abcde-0000-7000-8000-000000000001".to_owned(),
                     ))
@@ -457,9 +454,6 @@ mod get_session_test {
             ]))
             .set_settings(::std::option::Option::Some(vec![
                 crate::types::Setting::builder()
-                    .set_actor_id(::std::option::Option::Some(
-                        "019abcde-0000-7000-8000-000000000001".to_owned(),
-                    ))
                     .set_session_id(::std::option::Option::Some(
                         "019abcde-0000-7000-8000-000000000001".to_owned(),
                     ))
@@ -478,9 +472,6 @@ mod get_session_test {
             ]))
             .set_current_settings(::std::option::Option::Some(
                 crate::types::Setting::builder()
-                    .set_actor_id(::std::option::Option::Some(
-                        "019abcde-0000-7000-8000-000000000001".to_owned(),
-                    ))
                     .set_session_id(::std::option::Option::Some(
                         "019abcde-0000-7000-8000-000000000001".to_owned(),
                     ))
@@ -537,7 +528,7 @@ mod get_session_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"bindings\":[{\"issuer\":\"tpm\",\"type\":\"claude.session\",\"value\":\"s-1\",\"isKey\":true,\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\"}],\"currentBindings\":[{\"issuer\":\"tpm\",\"type\":\"claude.session\",\"value\":\"s-1\",\"isKey\":true,\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\"}],\"events\":[{\"id\":\"e-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"closed\",\"detail\":{\"inferred\":true,\"reason\":\"workspace_gone\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"settings\":[{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"currentSettings\":{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false},\"linksIn\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"linksOut\":[],\"state\":{\"presence\":\"closed\",\"present\":false,\"inferred\":true,\"exitedAt\":\"2026-11-24T00:00:01Z\"},\"asOf\":\"2026-11-24T00:00:02Z\"}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"bindings\":[{\"issuer\":\"tpm\",\"type\":\"claude.session\",\"value\":\"s-1\",\"isKey\":true,\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\"}],\"currentBindings\":[{\"issuer\":\"tpm\",\"type\":\"claude.session\",\"value\":\"s-1\",\"isKey\":true,\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\"}],\"events\":[{\"id\":\"e-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"closed\",\"detail\":{\"inferred\":true,\"reason\":\"workspace_gone\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"settings\":[{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"currentSettings\":{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false},\"linksIn\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"linksOut\":[],\"state\":{\"presence\":\"closed\",\"present\":false,\"inferred\":true,\"exitedAt\":\"2026-11-24T00:00:01Z\"},\"asOf\":\"2026-11-24T00:00:02Z\"}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;

@@ -31,7 +31,6 @@ impl super::Client {
     ///   - [`sent_at(DateTime)`](crate::operation::put_usage::builders::PutUsageFluentBuilder::sent_at) / [`set_sent_at(Option<DateTime>)`](crate::operation::put_usage::builders::PutUsageFluentBuilder::set_sent_at):<br>required: **true**<br>送り手の時刻。<br>
     /// - On success, responds with [`PutUsageOutput`](crate::operation::put_usage::PutUsageOutput) with field(s):
     ///   - [`id(String)`](crate::operation::put_usage::PutUsageOutput::id): 送り手の id。
-    ///   - [`actor_id(String)`](crate::operation::put_usage::PutUsageOutput::actor_id): セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     ///   - [`model(String)`](crate::operation::put_usage::PutUsageOutput::model): 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     ///   - [`agent(Option<String>)`](crate::operation::put_usage::PutUsageOutput::agent): subagent の agent type。main の API リクエストなら無い。
     ///   - [`speed(String)`](crate::operation::put_usage::PutUsageOutput::speed): 値: 空でなく、制御文字（Unicode の Cc）の無い、256 字までの字。
@@ -59,7 +58,7 @@ impl super::Client {
     ///   - [`clock_skew(bool)`](crate::operation::put_usage::PutUsageOutput::clock_skew): (undocumented)
     ///   - [`status(i32)`](crate::operation::put_usage::PutUsageOutput::status): 新しく足せば 201、同じ id で同じ本文なら 200。
     ///   - [`total_input_tokens(Option<i64>)`](crate::operation::put_usage::PutUsageOutput::total_input_tokens): 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
-    ///   - [`session_id(Option<String>)`](crate::operation::put_usage::PutUsageOutput::session_id): 行のセッションの id。actorId と同じ物
+    ///   - [`session_id(Option<String>)`](crate::operation::put_usage::PutUsageOutput::session_id): 行のセッションの id。
     /// - On failure, responds with [`SdkError<PutUsageError>`](crate::operation::put_usage::PutUsageError)
     pub fn put_usage(&self) -> crate::operation::put_usage::builders::PutUsageFluentBuilder {
         crate::operation::put_usage::builders::PutUsageFluentBuilder::new(self.handle.clone())

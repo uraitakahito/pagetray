@@ -18,8 +18,8 @@ pub struct GraphNode {
     pub received_at: ::aws_smithy_types::DateTime,
     /// 送り手の時刻と受けた時刻が 5 分より離れていたか。
     pub clock_skew: bool,
-    /// 今の状態（GetActor の state と同じ形）。
-    pub state: crate::types::ActorState,
+    /// 今の状態（GetSession の state と同じ形）。
+    pub state: crate::types::SessionState,
     /// model と effort の最新（受けた順で）。1 つも無ければ無い。
     pub current_settings: ::std::option::Option<crate::types::Setting>,
 }
@@ -56,8 +56,8 @@ impl GraphNode {
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
     }
-    /// 今の状態（GetActor の state と同じ形）。
-    pub fn state(&self) -> &crate::types::ActorState {
+    /// 今の状態（GetSession の state と同じ形）。
+    pub fn state(&self) -> &crate::types::SessionState {
         &self.state
     }
     /// model と effort の最新（受けた順で）。1 つも無ければ無い。
@@ -85,7 +85,7 @@ pub struct GraphNodeBuilder {
     pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) clock_skew: ::std::option::Option<bool>,
-    pub(crate) state: ::std::option::Option<crate::types::ActorState>,
+    pub(crate) state: ::std::option::Option<crate::types::SessionState>,
     pub(crate) current_settings: ::std::option::Option<crate::types::Setting>,
 }
 impl GraphNodeBuilder {
@@ -200,19 +200,19 @@ impl GraphNodeBuilder {
     pub fn get_clock_skew(&self) -> &::std::option::Option<bool> {
         &self.clock_skew
     }
-    /// 今の状態（GetActor の state と同じ形）。
+    /// 今の状態（GetSession の state と同じ形）。
     /// This field is required.
-    pub fn state(mut self, input: crate::types::ActorState) -> Self {
+    pub fn state(mut self, input: crate::types::SessionState) -> Self {
         self.state = ::std::option::Option::Some(input);
         self
     }
-    /// 今の状態（GetActor の state と同じ形）。
-    pub fn set_state(mut self, input: ::std::option::Option<crate::types::ActorState>) -> Self {
+    /// 今の状態（GetSession の state と同じ形）。
+    pub fn set_state(mut self, input: ::std::option::Option<crate::types::SessionState>) -> Self {
         self.state = input;
         self
     }
-    /// 今の状態（GetActor の state と同じ形）。
-    pub fn get_state(&self) -> &::std::option::Option<crate::types::ActorState> {
+    /// 今の状態（GetSession の state と同じ形）。
+    pub fn get_state(&self) -> &::std::option::Option<crate::types::SessionState> {
         &self.state
     }
     /// model と effort の最新（受けた順で）。1 つも無ければ無い。

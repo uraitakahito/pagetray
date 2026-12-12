@@ -7,10 +7,6 @@ pub use crate::types::_setting::Setting;
 
 pub use crate::types::_session_state::SessionState;
 
-pub use crate::types::_actor_summary::ActorSummary;
-
-pub use crate::types::_actor_state::ActorState;
-
 pub use crate::types::_frame_source::FrameSource;
 
 pub use crate::types::_tool_use_notes::ToolUseNotes;
@@ -29,12 +25,6 @@ pub use crate::types::_session_row::SessionRow;
 
 pub use crate::types::_session_resolution::SessionResolution;
 
-pub use crate::types::_actor_binding::ActorBinding;
-
-pub use crate::types::_actor_row::ActorRow;
-
-pub use crate::types::_resolution::Resolution;
-
 pub use crate::types::_event_row::EventRow;
 
 pub use crate::types::_setting_row::SettingRow;
@@ -47,27 +37,15 @@ pub use crate::types::_usage_bucket::UsageBucket;
 
 pub use crate::types::_usage::Usage;
 
-pub use crate::types::_usage_actor::UsageActor;
-
 pub use crate::types::_usage_session::UsageSession;
 
 pub use crate::types::_work::Work;
-
-pub use crate::types::_work_actor::WorkActor;
 
 pub use crate::types::_work_session::WorkSession;
 
 pub use crate::types::_frame_text::FrameText;
 
 pub use crate::types::_frame_field::FrameField;
-
-mod _actor_binding;
-
-mod _actor_row;
-
-mod _actor_state;
-
-mod _actor_summary;
 
 mod _binding;
 
@@ -86,8 +64,6 @@ mod _graph_node;
 mod _link;
 
 mod _requested_settings;
-
-mod _resolution;
 
 mod _session_binding;
 
@@ -109,8 +85,6 @@ mod _tool_use_notes;
 
 mod _usage;
 
-mod _usage_actor;
-
 mod _usage_bucket;
 
 mod _usage_session;
@@ -118,8 +92,6 @@ mod _usage_session;
 mod _validation_exception_field;
 
 mod _work;
-
-mod _work_actor;
 
 mod _work_session;
 

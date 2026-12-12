@@ -176,11 +176,6 @@ impl ::aws_smithy_runtime_api::client::interceptors::Intercept
         };
 
         let mut captured = ::aws_smithy_types::telemetry::CapturedTelemetryAttributes::default();
-        if requested.should_capture("actor") {
-            if let ::std::option::Option::Some(value) = input.actor.as_deref() {
-                captured.insert("actor", value);
-            }
-        }
         if requested.should_capture("reason") {
             if let ::std::option::Option::Some(value) = input.reason.as_deref() {
                 captured.insert("reason", value);
@@ -282,15 +277,21 @@ impl ::aws_smithy_runtime_api::client::ser_de::SerializeRequest for ListEventsRe
                         }
                     }
                 }
-                if let ::std::option::Option::Some(inner_3) = &_input.actor {
-                    {
-                        query.push_kv("actor", &::aws_smithy_http::query::fmt_string(inner_3));
-                    }
-                }
-                if let ::std::option::Option::Some(inner_4) = &_input.from {
+                if let ::std::option::Option::Some(inner_3) = &_input.from {
                     {
                         query.push_kv(
                             "from",
+                            &::aws_smithy_http::query::fmt_timestamp(
+                                inner_3,
+                                ::aws_smithy_types::date_time::Format::DateTime,
+                            )?,
+                        );
+                    }
+                }
+                if let ::std::option::Option::Some(inner_4) = &_input.to {
+                    {
+                        query.push_kv(
+                            "to",
                             &::aws_smithy_http::query::fmt_timestamp(
                                 inner_4,
                                 ::aws_smithy_types::date_time::Format::DateTime,
@@ -298,51 +299,40 @@ impl ::aws_smithy_runtime_api::client::ser_de::SerializeRequest for ListEventsRe
                         );
                     }
                 }
-                if let ::std::option::Option::Some(inner_5) = &_input.to {
+                if let ::std::option::Option::Some(inner_5) = &_input.reason {
                     {
-                        query.push_kv(
-                            "to",
-                            &::aws_smithy_http::query::fmt_timestamp(
-                                inner_5,
-                                ::aws_smithy_types::date_time::Format::DateTime,
-                            )?,
-                        );
+                        query.push_kv("reason", &::aws_smithy_http::query::fmt_string(inner_5));
                     }
                 }
-                if let ::std::option::Option::Some(inner_6) = &_input.reason {
+                if let ::std::option::Option::Some(inner_6) = &_input.source {
                     {
-                        query.push_kv("reason", &::aws_smithy_http::query::fmt_string(inner_6));
+                        query.push_kv("source", &::aws_smithy_http::query::fmt_string(inner_6));
                     }
                 }
-                if let ::std::option::Option::Some(inner_7) = &_input.source {
-                    {
-                        query.push_kv("source", &::aws_smithy_http::query::fmt_string(inner_7));
-                    }
-                }
-                if let ::std::option::Option::Some(inner_8) = &_input.skewed {
+                if let ::std::option::Option::Some(inner_7) = &_input.skewed {
                     {
                         query.push_kv(
                             "skewed",
+                            ::aws_smithy_types::primitive::Encoder::from(*inner_7).encode(),
+                        );
+                    }
+                }
+                if let ::std::option::Option::Some(inner_8) = &_input.max_results {
+                    {
+                        query.push_kv(
+                            "maxResults",
                             ::aws_smithy_types::primitive::Encoder::from(*inner_8).encode(),
                         );
                     }
                 }
-                if let ::std::option::Option::Some(inner_9) = &_input.max_results {
+                if let ::std::option::Option::Some(inner_9) = &_input.next_token {
                     {
-                        query.push_kv(
-                            "maxResults",
-                            ::aws_smithy_types::primitive::Encoder::from(*inner_9).encode(),
-                        );
+                        query.push_kv("nextToken", &::aws_smithy_http::query::fmt_string(inner_9));
                     }
                 }
-                if let ::std::option::Option::Some(inner_10) = &_input.next_token {
+                if let ::std::option::Option::Some(inner_10) = &_input.session {
                     {
-                        query.push_kv("nextToken", &::aws_smithy_http::query::fmt_string(inner_10));
-                    }
-                }
-                if let ::std::option::Option::Some(inner_11) = &_input.session {
-                    {
-                        query.push_kv("session", &::aws_smithy_http::query::fmt_string(inner_11));
+                        query.push_kv("session", &::aws_smithy_http::query::fmt_string(inner_10));
                     }
                 }
                 ::std::result::Result::Ok(())
@@ -438,7 +428,7 @@ mod list_events_test {
                 "model_unreadable".to_owned(),
                 "closed".to_owned(),
             ]))
-            .set_actor(::std::option::Option::Some(
+            .set_session(::std::option::Option::Some(
                 "019abcde-0000-7000-8000-000000000001".to_owned(),
             ))
             .set_from(::std::option::Option::Some(
@@ -459,7 +449,7 @@ mod list_events_test {
         let expected_query_params = &[
             "type=model_unreadable",
             "type=closed",
-            "actor=019abcde-0000-7000-8000-000000000001",
+            "session=019abcde-0000-7000-8000-000000000001",
             "from=2026-11-24T00%3A00%3A00Z",
             "to=2026-11-25T00%3A00%3A00Z",
             "reason=timeout",
@@ -489,13 +479,9 @@ mod list_events_test {
             .set_events(::std::option::Option::Some(vec![
                 crate::types::EventRow::builder()
                     .set_id(::std::option::Option::Some("e-1".to_owned()))
-                    .set_actor_id(::std::option::Option::Some(
-                        "019abcde-0000-7000-8000-000000000001".to_owned(),
-                    ))
                     .set_session_id(::std::option::Option::Some(
                         "019abcde-0000-7000-8000-000000000001".to_owned(),
                     ))
-                    .set_actor_name(::std::option::Option::Some("se.1".to_owned()))
                     .set_session_name(::std::option::Option::Some("se.1".to_owned()))
                     .set_type(::std::option::Option::Some("model_unreadable".to_owned()))
                     .set_detail(::std::option::Option::Some({
@@ -522,7 +508,7 @@ mod list_events_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"events\":[{\"id\":\"e-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"actorName\":\"se.1\",\"sessionName\":\"se.1\",\"type\":\"model_unreadable\",\"detail\":{\"reason\":\"timeout\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"events\":[{\"id\":\"e-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionName\":\"se.1\",\"type\":\"model_unreadable\",\"detail\":{\"reason\":\"timeout\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;

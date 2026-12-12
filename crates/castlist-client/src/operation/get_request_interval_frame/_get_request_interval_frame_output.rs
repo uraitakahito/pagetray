@@ -22,7 +22,7 @@ pub struct GetRequestIntervalFrameOutput {
     pub truncated: bool,
     /// 切った訳（`size`）。切っていなければ無い。
     pub truncated_by: ::std::option::Option<::std::string::String>,
-    /// 画面の手がかり（既定の散布図の軸）。
+    /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
     pub hints: ::aws_smithy_types::Document,
 }
 impl GetRequestIntervalFrameOutput {
@@ -67,7 +67,7 @@ impl GetRequestIntervalFrameOutput {
     pub fn truncated_by(&self) -> ::std::option::Option<&str> {
         self.truncated_by.as_deref()
     }
-    /// 画面の手がかり（既定の散布図の軸）。
+    /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
     pub fn hints(&self) -> &::aws_smithy_types::Document {
         &self.hints
     }
@@ -260,18 +260,18 @@ impl GetRequestIntervalFrameOutputBuilder {
     pub fn get_truncated_by(&self) -> &::std::option::Option<::std::string::String> {
         &self.truncated_by
     }
-    /// 画面の手がかり（既定の散布図の軸）。
+    /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
     /// This field is required.
     pub fn hints(mut self, input: ::aws_smithy_types::Document) -> Self {
         self.hints = ::std::option::Option::Some(input);
         self
     }
-    /// 画面の手がかり（既定の散布図の軸）。
+    /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
     pub fn set_hints(mut self, input: ::std::option::Option<::aws_smithy_types::Document>) -> Self {
         self.hints = input;
         self
     }
-    /// 画面の手がかり（既定の散布図の軸）。
+    /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
     pub fn get_hints(&self) -> &::std::option::Option<::aws_smithy_types::Document> {
         &self.hints
     }

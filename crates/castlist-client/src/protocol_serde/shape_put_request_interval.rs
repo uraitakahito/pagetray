@@ -193,15 +193,6 @@ pub(crate) fn de_put_request_interval(
             Some(::aws_smithy_json::deserialize::Token::EndObject { .. }) => break,
             Some(::aws_smithy_json::deserialize::Token::ObjectKey { key, .. }) => {
                 match key.to_unescaped()?.as_ref() {
-                    "actorId" => {
-                        builder = builder.set_actor_id(
-                            ::aws_smithy_json::deserialize::token::expect_string_or_null(
-                                tokens.next(),
-                            )?
-                            .map(|s| s.to_unescaped().map(|u| u.into_owned()))
-                            .transpose()?,
-                        );
-                    }
                     "afterCompaction" => {
                         builder = builder.set_after_compaction(
                             ::aws_smithy_json::deserialize::token::expect_bool_or_null(

@@ -460,7 +460,8 @@ mod get_session_lineage_test {
                         .set_present(::std::option::Option::Some(false))
                         .set_inferred(::std::option::Option::Some(false))
                         .set_url(::std::option::Option::Some(
-                            "/graph/network?actor=019abcde-0000-7000-8000-000000000001".to_owned(),
+                            "/graph/network?session=019abcde-0000-7000-8000-000000000001"
+                                .to_owned(),
                         ))
                         .build()
                         .unwrap(),
@@ -490,7 +491,7 @@ mod get_session_lineage_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{},\"present\":false,\"inferred\":false,\"url\":\"/graph/network?actor=019abcde-0000-7000-8000-000000000001\"}],\"edges\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{},\"present\":false,\"inferred\":false,\"url\":\"/graph/network?session=019abcde-0000-7000-8000-000000000001\"}],\"edges\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;

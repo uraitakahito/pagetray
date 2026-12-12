@@ -26,7 +26,7 @@ pub struct FrameField {
     pub bucket: ::std::option::Option<::std::string::String>,
     /// `dimension` の列だけ。真なら、束ねる時の鍵。
     pub key: ::std::option::Option<bool>,
-    /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+    /// `dimension` の列の値が何の鍵か（例 `session`）。hexascope が同じ印の列どうしで表を結ぶ。
     pub entity: ::std::option::Option<::std::string::String>,
     /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。
     pub hidden: ::std::option::Option<bool>,
@@ -81,7 +81,7 @@ impl FrameField {
     pub fn key(&self) -> ::std::option::Option<bool> {
         self.key
     }
-    /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+    /// `dimension` の列の値が何の鍵か（例 `session`）。hexascope が同じ印の列どうしで表を結ぶ。
     pub fn entity(&self) -> ::std::option::Option<&str> {
         self.entity.as_deref()
     }
@@ -283,17 +283,17 @@ impl FrameFieldBuilder {
     pub fn get_key(&self) -> &::std::option::Option<bool> {
         &self.key
     }
-    /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+    /// `dimension` の列の値が何の鍵か（例 `session`）。hexascope が同じ印の列どうしで表を結ぶ。
     pub fn entity(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.entity = ::std::option::Option::Some(input.into());
         self
     }
-    /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+    /// `dimension` の列の値が何の鍵か（例 `session`）。hexascope が同じ印の列どうしで表を結ぶ。
     pub fn set_entity(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.entity = input;
         self
     }
-    /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+    /// `dimension` の列の値が何の鍵か（例 `session`）。hexascope が同じ印の列どうしで表を結ぶ。
     pub fn get_entity(&self) -> &::std::option::Option<::std::string::String> {
         &self.entity
     }

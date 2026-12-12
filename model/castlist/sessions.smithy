@@ -1,7 +1,6 @@
 $version: "2"
 
-// castlist 4.1.0 で足した、セッションの名の操作と型（t-2gjz）。前の名（「アクター」。`actor`）の操作（castlist.smithy）は @deprecated で残し、5.0.0 で消す。
-// 古い操作の写しなので、決まりは castlist.smithy の古い操作と同じ。5.0.0 で古い操作を消す時に、castlist.smithy へ戻してよい。
+// セッションの登録・読み・引き当ての操作と、その型（4.1.0 で、前の名「アクター」の操作に代えて足した。t-2gjz）。
 namespace ai.castlist
 
 use ai.common#DateTime
@@ -169,7 +168,7 @@ operation RegisterSession {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{"project":"castlist"},"bindings":[{"issuer":"tpm","type":"claude.session","value":"s-1","isKey":true,"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z"}],"currentBindings":[{"issuer":"tpm","type":"claude.session","value":"s-1","isKey":true,"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z"}],"events":[{"id":"e-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","type":"closed","detail":{"inferred":true,"reason":"workspace_gone"},"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"settings":[{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"currentSettings":{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false},"linksIn":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"linksOut":[],"state":{"presence":"closed","present":false,"inferred":true,"exitedAt":"2026-11-24T00:00:01Z"},"asOf":"2026-11-24T00:00:02Z"}"""
+            {"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{"project":"castlist"},"bindings":[{"issuer":"tpm","type":"claude.session","value":"s-1","isKey":true,"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z"}],"currentBindings":[{"issuer":"tpm","type":"claude.session","value":"s-1","isKey":true,"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z"}],"events":[{"id":"e-1","sessionId":"019abcde-0000-7000-8000-000000000001","type":"closed","detail":{"inferred":true,"reason":"workspace_gone"},"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"settings":[{"sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"currentSettings":{"sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false},"linksIn":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"linksOut":[],"state":{"presence":"closed","present":false,"inferred":true,"exitedAt":"2026-11-24T00:00:01Z"},"asOf":"2026-11-24T00:00:02Z"}"""
         bodyMediaType: "application/json"
         params: {
             id: "019abcde-0000-7000-8000-000000000001"
@@ -189,7 +188,6 @@ operation RegisterSession {
             events: [
                 {
                     id: "e-1"
-                    actorId: "019abcde-0000-7000-8000-000000000001"
                     sessionId: "019abcde-0000-7000-8000-000000000001"
                     type: "closed"
                     detail: { inferred: true, reason: "workspace_gone" }
@@ -200,7 +198,6 @@ operation RegisterSession {
             ]
             settings: [
                 {
-                    actorId: "019abcde-0000-7000-8000-000000000001"
                     sessionId: "019abcde-0000-7000-8000-000000000001"
                     model: "claude-opus-5-5"
                     effort: "high"
@@ -211,7 +208,6 @@ operation RegisterSession {
                 }
             ]
             currentSettings: {
-                actorId: "019abcde-0000-7000-8000-000000000001"
                 sessionId: "019abcde-0000-7000-8000-000000000001"
                 model: "claude-opus-5-5"
                 effort: "high"
@@ -387,7 +383,7 @@ operation GetSession {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","sessions":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{"project":"castlist"},"firstEnteredAt":"2026-11-24T00:00:01Z","lastExitedAt":"2026-11-24T00:00:02Z","lastExitType":"closed","present":false,"inferred":true,"model":"claude-opus-5-5","effort":"high","url":"/graph/network?actor=019abcde-0000-7000-8000-000000000001"}]}"""
+            {"asOf":"2026-11-24T00:00:02Z","sessions":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{"project":"castlist"},"firstEnteredAt":"2026-11-24T00:00:01Z","lastExitedAt":"2026-11-24T00:00:02Z","lastExitType":"closed","present":false,"inferred":true,"model":"claude-opus-5-5","effort":"high","url":"/graph/network?session=019abcde-0000-7000-8000-000000000001"}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
@@ -408,7 +404,7 @@ operation GetSession {
                     inferred: true
                     model: "claude-opus-5-5"
                     effort: "high"
-                    url: "/graph/network?actor=019abcde-0000-7000-8000-000000000001"
+                    url: "/graph/network?session=019abcde-0000-7000-8000-000000000001"
                 }
             ]
         }
@@ -535,7 +531,7 @@ operation ListSessions {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","sessionId":"019abcde-0000-7000-8000-000000000001","nodes":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{},"present":false,"inferred":false,"url":"/graph/network?actor=019abcde-0000-7000-8000-000000000001"}],"edges":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
+            {"asOf":"2026-11-24T00:00:02Z","sessionId":"019abcde-0000-7000-8000-000000000001","nodes":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{},"present":false,"inferred":false,"url":"/graph/network?session=019abcde-0000-7000-8000-000000000001"}],"edges":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
@@ -552,7 +548,7 @@ operation ListSessions {
                     labels: {}
                     present: false
                     inferred: false
-                    url: "/graph/network?actor=019abcde-0000-7000-8000-000000000001"
+                    url: "/graph/network?session=019abcde-0000-7000-8000-000000000001"
                 }
             ]
             edges: [
@@ -635,14 +631,13 @@ operation GetSessionLineage {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","sessionId":"019abcde-0000-7000-8000-000000000001","settings":[{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false},{"id":"t-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-sonnet-5","effort":"high","source":"observed","sentAt":"2026-11-24T00:00:01Z","receivedAt":"2026-11-24T00:00:02Z","clockSkew":false}]}"""
+            {"asOf":"2026-11-24T00:00:02Z","sessionId":"019abcde-0000-7000-8000-000000000001","settings":[{"sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false},{"id":"t-1","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-sonnet-5","effort":"high","source":"observed","sentAt":"2026-11-24T00:00:01Z","receivedAt":"2026-11-24T00:00:02Z","clockSkew":false}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
             sessionId: "019abcde-0000-7000-8000-000000000001"
             settings: [
                 {
-                    actorId: "019abcde-0000-7000-8000-000000000001"
                     sessionId: "019abcde-0000-7000-8000-000000000001"
                     model: "claude-opus-5-5"
                     effort: "high"
@@ -653,7 +648,6 @@ operation GetSessionLineage {
                 }
                 {
                     id: "t-1"
-                    actorId: "019abcde-0000-7000-8000-000000000001"
                     sessionId: "019abcde-0000-7000-8000-000000000001"
                     model: "claude-sonnet-5"
                     effort: "high"
@@ -717,14 +711,13 @@ operation ListSessionSettings {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","sessionId":"019abcde-0000-7000-8000-000000000001","at":"2026-11-24T00:00:01Z","setting":{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}}"""
+            {"asOf":"2026-11-24T00:00:02Z","sessionId":"019abcde-0000-7000-8000-000000000001","at":"2026-11-24T00:00:01Z","setting":{"sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
             sessionId: "019abcde-0000-7000-8000-000000000001"
             at: 1795478401
             setting: {
-                actorId: "019abcde-0000-7000-8000-000000000001"
                 sessionId: "019abcde-0000-7000-8000-000000000001"
                 model: "claude-opus-5-5"
                 effort: "high"
@@ -918,7 +911,7 @@ structure SessionRow {
     /// 最新の effort（受けた順で）。
     effort: Name
 
-    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     @required
     url: String
 }

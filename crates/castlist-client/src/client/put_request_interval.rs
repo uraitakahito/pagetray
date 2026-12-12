@@ -20,7 +20,6 @@ impl super::Client {
     ///   - [`sent_at(DateTime)`](crate::operation::put_request_interval::builders::PutRequestIntervalFluentBuilder::sent_at) / [`set_sent_at(Option<DateTime>)`](crate::operation::put_request_interval::builders::PutRequestIntervalFluentBuilder::set_sent_at):<br>required: **true**<br>送り手の時刻。<br>
     /// - On success, responds with [`PutRequestIntervalOutput`](crate::operation::put_request_interval::PutRequestIntervalOutput) with field(s):
     ///   - [`id(String)`](crate::operation::put_request_interval::PutRequestIntervalOutput::id): 送り手の id。
-    ///   - [`actor_id(String)`](crate::operation::put_request_interval::PutRequestIntervalOutput::actor_id): セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     ///   - [`issuer(String)`](crate::operation::put_request_interval::PutRequestIntervalOutput::issuer): 出し手。
     ///   - [`at(DateTime)`](crate::operation::put_request_interval::PutRequestIntervalOutput::at): リクエストの時刻（ミリ秒まで）。
     ///   - [`model(String)`](crate::operation::put_request_interval::PutRequestIntervalOutput::model): 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
@@ -37,7 +36,7 @@ impl super::Client {
     ///   - [`received_at(DateTime)`](crate::operation::put_request_interval::PutRequestIntervalOutput::received_at): 時刻（RFC 3339）。
     ///   - [`clock_skew(bool)`](crate::operation::put_request_interval::PutRequestIntervalOutput::clock_skew): (undocumented)
     ///   - [`status(i32)`](crate::operation::put_request_interval::PutRequestIntervalOutput::status): 新しく足せば 201、同じ id で同じ本文なら 200。
-    ///   - [`session_id(Option<String>)`](crate::operation::put_request_interval::PutRequestIntervalOutput::session_id): 行のセッションの id。actorId と同じ物
+    ///   - [`session_id(Option<String>)`](crate::operation::put_request_interval::PutRequestIntervalOutput::session_id): 行のセッションの id。
     /// - On failure, responds with [`SdkError<PutRequestIntervalError>`](crate::operation::put_request_interval::PutRequestIntervalError)
     pub fn put_request_interval(
         &self,

@@ -5,7 +5,6 @@ impl super::Client {
     ///
     /// - The fluent builder is configurable:
     ///   - [`r#type(impl Into<String>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::type) / [`set_type(Option<Vec::<String>>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::set_type):<br>required: **false**<br>出来事の種類。重ねれば、どれか。<br>
-    ///   - [`actor(impl Into<String>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::actor) / [`set_actor(Option<String>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::set_actor):<br>required: **false**<br>このセッションの出来事。<br>
     ///   - [`from(DateTime)`](crate::operation::list_events::builders::ListEventsFluentBuilder::from) / [`set_from(Option<DateTime>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::set_from):<br>required: **false**<br>受けた時刻の窓の始め（含む）。<br>
     ///   - [`to(DateTime)`](crate::operation::list_events::builders::ListEventsFluentBuilder::to) / [`set_to(Option<DateTime>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::set_to):<br>required: **false**<br>受けた時刻の窓の終わり（含む）。<br>
     ///   - [`reason(impl Into<String>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::reason) / [`set_reason(Option<String>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::set_reason):<br>required: **false**<br>`detail.reason` がこの字と等しい。<br>
@@ -13,7 +12,7 @@ impl super::Client {
     ///   - [`skewed(bool)`](crate::operation::list_events::builders::ListEventsFluentBuilder::skewed) / [`set_skewed(Option<bool>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::set_skewed):<br>required: **false**<br>時刻ずれの行（true だけ）。<br>
     ///   - [`max_results(i32)`](crate::operation::list_events::builders::ListEventsFluentBuilder::max_results) / [`set_max_results(Option<i32>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::set_max_results):<br>required: **false**<br>1 頁の数（既定 100）。<br>
     ///   - [`next_token(impl Into<String>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::next_token) / [`set_next_token(Option<String>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::set_next_token):<br>required: **false**<br>前の答えの `nextToken`。<br>
-    ///   - [`session(impl Into<String>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::session) / [`set_session(Option<String>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::set_session):<br>required: **false**<br>このセッションの出来事。actor と両方あって値が違えば 400。<br>
+    ///   - [`session(impl Into<String>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::session) / [`set_session(Option<String>)`](crate::operation::list_events::builders::ListEventsFluentBuilder::set_session):<br>required: **false**<br>このセッションの出来事。<br>
     /// - On success, responds with [`ListEventsOutput`](crate::operation::list_events::ListEventsOutput) with field(s):
     ///   - [`as_of(DateTime)`](crate::operation::list_events::ListEventsOutput::as_of): 読み始める前の castlist の時刻。
     ///   - [`events(Vec::<EventRow>)`](crate::operation::list_events::ListEventsOutput::events): 受けた順。

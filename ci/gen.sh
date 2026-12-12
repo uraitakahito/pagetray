@@ -11,12 +11,16 @@
 #                       定義の入った tag がまだ無ければ、比べずに通す。pre-release の間は、まだ誰も使っていない形なので比べない
 #                       service から操作を外すことも壊す変わりとして止める（RemovedOperationBinding）。3.0.0 で 11 の操作を外した時に通ったのは、
 #                       古い定義を空として読んでいたため（AI-70 で直した。ci/test-gen-diff.sh が見る）
-#                       castlist から取った定義（model/castlist/）も比べるので、CASTLIST_TAG を上げると castlist の定義の変わりも出る。
+#                       castlist から取った定義（model/castlist/）は、比べる tag と CASTLIST_TAG が同じなら比べる。
 #                       ai.common の変わりは pagetray の API にも出るので止まるのが正しいが、ai.castlist だけの変わりは pagetray の API の変わりではない。
 #                       ai.castlist の項目の並べ替え（DANGER の ChangedMemberOrder。restJson1 の JSON には効かない。v1.0.0 から v2.3.1 に
 #                       ai.castlist#ActorRow の物が 1 つある）は、model/model/diff-suppressions.smithy の suppressions で外す（t-9j3q）。
 #                       その file は消さない（tag に入った後に消すと RemovedMetadata の DANGER で落ちる。やめる時は空の配列にする）。
 #                       ai.castlist のほかの壊す変わりで止まったら、版の大きい数を上げて通さず、外すかを TPM 担当に聞く
+#                       CASTLIST_TAG を上げた時（比べる tag の CASTLIST_TAG と違う時）は、古い側の model/castlist/ を今の物に置き換えて比べ、
+#                       castlist の定義の差は比べない（castlist の版と review で見る。castlist 5.0.0 が消した操作や型は ERROR で、suppressions で外せない。t-2gjz）。
+#                       ただし、自分の定義が use する ai.common の形と、それが参照する形（1 段だけ）は、2 つの tag の common.smithy の
+#                       定義の字（doc の行を除く）を比べ、違えば落とす（置き換えで見えなくなる、pagetray の API に出る差を止める）
 #   ci/gen.sh --lock    生成器とその依存の jar の一覧（model/smithy-lock.json。smithy lock が書く）を作り直す。
 #                       model/smithy-build.json の Maven の依存か取り先（.maven.repositories）を変えたら流し、一緒に commit する
 #                       （Smithy の CLI が、取り先の並びの順に聞く）
@@ -46,12 +50,12 @@ sha_for() {
 }
 # castlist の定義（CASTLIST_FILES の file）を固める所。ここだけに書く。上げる時は tag と file ごとの digest を一緒に替え、
 # ci/gen.sh を流して取った定義と 3 つの crate を作り直し、同じ commit に入れる。
-CASTLIST_TAG=v4.1.0
+CASTLIST_TAG=v5.0.0
 castlist_sha_for() {
   case "$1" in
-    common.smithy) echo 83d057757319de160f6a3e429558b640a5316edf4bdc1443c00bb386dd484df1 ;;
-    castlist.smithy) echo 3ec3bb6e80a9553b5322f402129fec2f847d667b4f4fe9e50b36e2b7cfdfe975 ;;
-    sessions.smithy) echo ed594f7d4c658185a65f44f37eb8ce3a3c91eeec82ca08684ea27293ce7d29ed ;;
+    common.smithy) echo c6adf457af7fe18ce1a748ea23fe68a80b9ee46ceec7f263aa41e9911268e1f7 ;;
+    castlist.smithy) echo 6a2114348c167a625e4947de8fda481394cb995b8e2f1481cf48adaccdf5e0db ;;
+    sessions.smithy) echo 6e4f5716817879ab93e51c1964d06f49c1437eac7ac81c97d0ec34066b058777 ;;
     *) return 1 ;;
   esac
 }
@@ -119,6 +123,24 @@ fetch_first() {
     fi
   done
   return 1
+}
+# common.smithy（$1）から、形 $2 の定義の字を出す（前に付いた trait の行と、{ } の中まで。doc の行（///）は除く）。無ければ何も出さない。
+common_shape() {
+  awk -v name="$2" '
+    /^[[:space:]]*\/\/\// { next }
+    inblock { print; if ($0 ~ /^}/) exit; next }
+    /^@/ { pend = pend $0 "\n"; next }
+    /^(structure|string|list|map|integer|long|short|byte|float|double|bigInteger|bigDecimal|timestamp|boolean|blob|document|enum|intEnum|union) / {
+      n = $2; sub(/\{$/, "", n)
+      if (n == name) { printf "%s", pend; print; if ($0 ~ /\{/ && $0 !~ /\}/) inblock = 1; else exit }
+      pend = ""; next
+    }
+    { pend = "" }
+  ' "$1"
+}
+# 形の定義の字（標準入力）が参照する形の名（項目の型と with [...] の mixin）を 1 行ずつ出す。
+shape_refs() {
+  sed -n -e 's/^ *[A-Za-z0-9_]*: *\([A-Z][A-Za-z0-9_]*\).*$/\1/p' -e 's/^.* with \[\([^]]*\)\].*$/\1/p' | tr ', ' '\n\n' | grep -v '^$' || true
 }
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 sha1() { if command -v sha1sum >/dev/null; then sha1sum "$1" | cut -d' ' -f1; else shasum -a 1 "$1" | cut -d' ' -f1; fi; }
@@ -350,6 +372,30 @@ if $diff_mode; then
   git -C "$root" archive "$base" model | tar -x -C "$old" || ng "$base の model/ を取り出せない"
   # 設定が無いと、Smithy は古い定義を空として読み、何でも通す（この欠陥に黙って戻る）ので、先に断る。
   [ -f "$old/model/smithy-build.json" ] || ng "$base の model/ に smithy-build.json が無い（古い定義を読めない）"
+  # castlist から取った定義（model/castlist/）は、比べる tag の CASTLIST_TAG が今と違えば、今の物に置き換えて比べる（t-2gjz）。
+  # castlist の定義の差（castlist が消した操作や型など。ERROR の事は suppressions で外せない）は castlist の版と review で見て、
+  # ここでは自分の namespace の差だけを見る。置き換えで見えなくなる ai.common の差のうち、自分の定義が use する形と、
+  # その形が参照する形（1 段だけ）は、2 つの tag の common.smithy の定義の字（doc の行を除く）を比べ、違えば落とす
+  # （前の tag に無かった形は比べない。その形を使い始めた差は、自分の namespace の差として下の diff に出る）。
+  old_castlist_tag=$(git -C "$root" show "$base:ci/gen.sh" | sed -n 's/^CASTLIST_TAG=//p' | head -1)
+  [ -n "$old_castlist_tag" ] || ng "$base の ci/gen.sh に CASTLIST_TAG の行が無い"
+  if [ "$old_castlist_tag" != "$CASTLIST_TAG" ]; then
+    old_common="$old/model/castlist/common.smithy"
+    [ -f "$old_common" ] || ng "$base の model/castlist/common.smithy が無い"
+    used=$(sed -n 's/^use ai\.common#\([A-Za-z0-9_]*\)$/\1/p' "$root"/model/model/*.smithy | sort -u)
+    refs=$(for s in $used; do common_shape "$old_common" "$s"; common_shape "$copies/common.smithy" "$s"; done | shape_refs)
+    checked=""
+    for s in $(printf '%s\n' $used $refs | sort -u); do
+      was=$(common_shape "$old_common" "$s")
+      [ -n "$was" ] || continue
+      [ "$was" = "$(common_shape "$copies/common.smithy" "$s")" ] ||
+        ng "ai.common#${s}（自分の定義が use する形か、それが参照する形）の定義が、castlist の $old_castlist_tag から $CASTLIST_TAG で替わった（$base と比べる時は castlist の定義を置き換えるので、ここで止める）"
+      checked="$checked $s"
+    done
+    rm -rf "$old/model/castlist"
+    cp -R "$copies" "$old/model/castlist"
+    echo "castlist の定義（model/castlist/）は、$base の物（${old_castlist_tag}）を今の物（${CASTLIST_TAG}）に置き換えて比べる（castlist の定義の差は比べない。ai.common の形は字が同じなのを見た:${checked}）"
+  fi
   smithy_cp diff --mode project --old "$old/model" --severity DANGER || ng "定義が $base から壊す形に変わった（上の DANGER・ERROR）"
   echo "定義は $base から壊す形に変わっていない"
   exit 0

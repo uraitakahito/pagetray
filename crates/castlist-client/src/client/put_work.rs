@@ -19,7 +19,6 @@ impl super::Client {
     ///   - [`sent_at(DateTime)`](crate::operation::put_work::builders::PutWorkFluentBuilder::sent_at) / [`set_sent_at(Option<DateTime>)`](crate::operation::put_work::builders::PutWorkFluentBuilder::set_sent_at):<br>required: **true**<br>送り手の時刻。<br>
     /// - On success, responds with [`PutWorkOutput`](crate::operation::put_work::PutWorkOutput) with field(s):
     ///   - [`id(String)`](crate::operation::put_work::PutWorkOutput::id): 送り手の id。
-    ///   - [`actor_id(String)`](crate::operation::put_work::PutWorkOutput::actor_id): セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     ///   - [`issuer(String)`](crate::operation::put_work::PutWorkOutput::issuer): 出し手。
     ///   - [`kind(String)`](crate::operation::put_work::PutWorkOutput::kind): 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
     ///   - [`occurred_at(DateTime)`](crate::operation::put_work::PutWorkOutput::occurred_at): 出来事の起きた時刻（ミリ秒まで）。
@@ -35,7 +34,7 @@ impl super::Client {
     ///   - [`received_at(DateTime)`](crate::operation::put_work::PutWorkOutput::received_at): 時刻（RFC 3339）。
     ///   - [`clock_skew(bool)`](crate::operation::put_work::PutWorkOutput::clock_skew): (undocumented)
     ///   - [`status(i32)`](crate::operation::put_work::PutWorkOutput::status): 新しく足せば 201、同じ id で同じ本文なら 200。
-    ///   - [`session_id(Option<String>)`](crate::operation::put_work::PutWorkOutput::session_id): 行のセッションの id。actorId と同じ物
+    ///   - [`session_id(Option<String>)`](crate::operation::put_work::PutWorkOutput::session_id): 行のセッションの id。
     /// - On failure, responds with [`SdkError<PutWorkError>`](crate::operation::put_work::PutWorkError)
     pub fn put_work(&self) -> crate::operation::put_work::builders::PutWorkFluentBuilder {
         crate::operation::put_work::builders::PutWorkFluentBuilder::new(self.handle.clone())

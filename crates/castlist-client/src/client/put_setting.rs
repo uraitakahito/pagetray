@@ -12,7 +12,6 @@ impl super::Client {
     ///   - [`sent_at(DateTime)`](crate::operation::put_setting::builders::PutSettingFluentBuilder::sent_at) / [`set_sent_at(Option<DateTime>)`](crate::operation::put_setting::builders::PutSettingFluentBuilder::set_sent_at):<br>required: **true**<br>送り手の時刻。<br>
     /// - On success, responds with [`PutSettingOutput`](crate::operation::put_setting::PutSettingOutput) with field(s):
     ///   - [`id(Option<String>)`](crate::operation::put_setting::PutSettingOutput::id): 送り手の id。登録の時に頼んだ物には無い。
-    ///   - [`actor_id(String)`](crate::operation::put_setting::PutSettingOutput::actor_id): セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     ///   - [`model(String)`](crate::operation::put_setting::PutSettingOutput::model): 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     ///   - [`effort(String)`](crate::operation::put_setting::PutSettingOutput::effort): 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     ///   - [`source(String)`](crate::operation::put_setting::PutSettingOutput::source): model と effort の出: 頼んだ（`requested`）・見た（`observed`）。
@@ -20,7 +19,7 @@ impl super::Client {
     ///   - [`received_at(DateTime)`](crate::operation::put_setting::PutSettingOutput::received_at): 時刻（RFC 3339）。
     ///   - [`clock_skew(bool)`](crate::operation::put_setting::PutSettingOutput::clock_skew): (undocumented)
     ///   - [`status(i32)`](crate::operation::put_setting::PutSettingOutput::status): 新しく足せば 201、同じ id で同じ本文か、最新と同じなら 200。
-    ///   - [`session_id(Option<String>)`](crate::operation::put_setting::PutSettingOutput::session_id): 行のセッションの id。actorId と同じ物
+    ///   - [`session_id(Option<String>)`](crate::operation::put_setting::PutSettingOutput::session_id): 行のセッションの id。
     /// - On failure, responds with [`SdkError<PutSettingError>`](crate::operation::put_setting::PutSettingError)
     pub fn put_setting(&self) -> crate::operation::put_setting::builders::PutSettingFluentBuilder {
         crate::operation::put_setting::builders::PutSettingFluentBuilder::new(self.handle.clone())

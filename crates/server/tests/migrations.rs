@@ -13,8 +13,8 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 /// 出した版（1.0.0 から）が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB を
 /// sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
-/// 値は `git show <出した版の tag>:crates/server/migrations/<file> | shasum -a 256`（0001 は v1.0.0、0002 は v1.1.0、0003 は v3.0.0）。
-const RELEASED: [(&str, &str); 3] = [
+/// 値は `git show <出した版の tag>:crates/server/migrations/<file> | shasum -a 256`（0001 は v1.0.0、0002 は v1.1.0、0003 は v3.0.0、0004 は v4.0.0）。
+const RELEASED: [(&str, &str); 4] = [
     (
         "0001_init.sql",
         "c70cb75ceb0c5da65701fcf6df1cf036dff939ad5c6a040d033ae3320fb7451e",
@@ -27,9 +27,13 @@ const RELEASED: [(&str, &str); 3] = [
         "0003_drop_artifacts.sql",
         "283b2b9c4379a861fe3f0979b96cd417e8bc071602cac62f2a6015122801a0b2",
     ),
+    (
+        "0004_rename_session.sql",
+        "cc8d194e2d305f438d650f5ef7e066d6cd1523cce3a4494f57ff2aa4d954364f",
+    ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 1] = ["0004_rename_session.sql"];
+const UNRELEASED: [&str; 0] = [];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")

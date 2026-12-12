@@ -176,11 +176,6 @@ impl ::aws_smithy_runtime_api::client::interceptors::Intercept
         };
 
         let mut captured = ::aws_smithy_types::telemetry::CapturedTelemetryAttributes::default();
-        if requested.should_capture("actorId") {
-            if let ::std::option::Option::Some(value) = input.actor_id.as_deref() {
-                captured.insert("actorId", value);
-            }
-        }
         if requested.should_capture("kind") {
             if let ::std::option::Option::Some(value) = input.kind.as_deref() {
                 captured.insert("kind", value);
@@ -305,32 +300,27 @@ impl ::aws_smithy_runtime_api::client::ser_de::SerializeRequest for ListWorkRequ
                         }
                     }
                 }
-                if let ::std::option::Option::Some(inner_5) = &_input.actor_id {
+                if let ::std::option::Option::Some(inner_5) = &_input.kind {
                     {
-                        query.push_kv("actorId", &::aws_smithy_http::query::fmt_string(inner_5));
+                        query.push_kv("kind", &::aws_smithy_http::query::fmt_string(inner_5));
                     }
                 }
-                if let ::std::option::Option::Some(inner_6) = &_input.kind {
-                    {
-                        query.push_kv("kind", &::aws_smithy_http::query::fmt_string(inner_6));
-                    }
-                }
-                if let ::std::option::Option::Some(inner_7) = &_input.max_results {
+                if let ::std::option::Option::Some(inner_6) = &_input.max_results {
                     {
                         query.push_kv(
                             "maxResults",
-                            ::aws_smithy_types::primitive::Encoder::from(*inner_7).encode(),
+                            ::aws_smithy_types::primitive::Encoder::from(*inner_6).encode(),
                         );
                     }
                 }
-                if let ::std::option::Option::Some(inner_8) = &_input.next_token {
+                if let ::std::option::Option::Some(inner_7) = &_input.next_token {
                     {
-                        query.push_kv("nextToken", &::aws_smithy_http::query::fmt_string(inner_8));
+                        query.push_kv("nextToken", &::aws_smithy_http::query::fmt_string(inner_7));
                     }
                 }
-                if let ::std::option::Option::Some(inner_9) = &_input.session_id {
+                if let ::std::option::Option::Some(inner_8) = &_input.session_id {
                     {
-                        query.push_kv("sessionId", &::aws_smithy_http::query::fmt_string(inner_9));
+                        query.push_kv("sessionId", &::aws_smithy_http::query::fmt_string(inner_8));
                     }
                 }
                 ::std::result::Result::Ok(())
@@ -432,10 +422,10 @@ mod list_work_test {
                 "project:castlist".to_owned(),
                 "tpm.role:auditor".to_owned(),
             ]))
-            .set_actor_id(::std::option::Option::Some(
+            .set_kind(::std::option::Option::Some("review".to_owned()))
+            .set_session_id(::std::option::Option::Some(
                 "019abcde-0000-7000-8000-000000000001".to_owned(),
             ))
-            .set_kind(::std::option::Option::Some("review".to_owned()))
             .set_max_results(::std::option::Option::Some(10))
             .set_next_token(::std::option::Option::Some("abc".to_owned()))
             .send()
@@ -447,7 +437,7 @@ mod list_work_test {
             "to=2026-11-25T00%3A00%3A00Z",
             "label=project%3Acastlist",
             "label=tpm.role%3Aauditor",
-            "actorId=019abcde-0000-7000-8000-000000000001",
+            "sessionId=019abcde-0000-7000-8000-000000000001",
             "kind=review",
             "maxResults=10",
             "nextToken=abc",
@@ -461,7 +451,7 @@ mod list_work_test {
         ::pretty_assertions::assert_eq!(uri.path(), "/api/work", "path was incorrect");
     }
 
-    /// 行は PutWork の答えと同じ形。actors は、頁に出てきたセッションを 1 度ずつ
+    /// 行は PutWork の答えと同じ形。sessions は、頁に出てきたセッションを 1 度ずつ
     /// Test ID: ListWorkResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -473,9 +463,6 @@ mod list_work_test {
             .set_work(::std::option::Option::Some(vec![
                 crate::types::Work::builder()
                     .set_id(::std::option::Option::Some("w-1".to_owned()))
-                    .set_actor_id(::std::option::Option::Some(
-                        "019abcde-0000-7000-8000-000000000001".to_owned(),
-                    ))
                     .set_session_id(::std::option::Option::Some(
                         "019abcde-0000-7000-8000-000000000001".to_owned(),
                     ))
@@ -494,20 +481,6 @@ mod list_work_test {
                         ::aws_smithy_types::DateTime::from_fractional_secs(1795514702, 0_f64),
                     ))
                     .set_clock_skew(::std::option::Option::Some(false))
-                    .build()
-                    .unwrap(),
-            ]))
-            .set_actors(::std::option::Option::Some(vec![
-                crate::types::WorkActor::builder()
-                    .set_id(::std::option::Option::Some(
-                        "019abcde-0000-7000-8000-000000000001".to_owned(),
-                    ))
-                    .set_name(::std::option::Option::Some("se.1".to_owned()))
-                    .set_labels(::std::option::Option::Some({
-                        let mut ret = ::std::collections::HashMap::new();
-                        ret.insert("project".to_owned(), "castlist".to_owned());
-                        ret
-                    }))
                     .build()
                     .unwrap(),
             ]))
@@ -531,7 +504,7 @@ mod list_work_test {
         let mut http_response = ::aws_smithy_runtime_api::http::Response::try_from(::http_1x::response::Builder::new()
         .header("Content-Type", "application/json")
         .status(200)
-                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T12:00:00Z\",\"work\":[{\"id\":\"w-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"incident\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"incidentType\":\"safety\",\"tags\":[\"guard\"],\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}],\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"nextToken\":\"abc\"}"))
+                    .body(::aws_smithy_types::body::SdkBody::from("{\"asOf\":\"2026-11-24T12:00:00Z\",\"work\":[{\"id\":\"w-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"incident\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"incidentType\":\"safety\",\"tags\":[\"guard\"],\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}],\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"nextToken\":\"abc\"}"))
                     .unwrap()
                     ).unwrap();
         use ::aws_smithy_runtime_api::client::runtime_plugin::RuntimePlugin;
@@ -574,11 +547,6 @@ mod list_work_test {
             "Unexpected value for `work`"
         );
         ::pretty_assertions::assert_eq!(
-            parsed.actors,
-            expected_output.actors,
-            "Unexpected value for `actors`"
-        );
-        ::pretty_assertions::assert_eq!(
             parsed.next_token,
             expected_output.next_token,
             "Unexpected value for `next_token`"
@@ -600,7 +568,6 @@ mod list_work_test {
                 ::aws_smithy_types::DateTime::from_fractional_secs(1795521600, 0_f64),
             ))
             .set_work(::std::option::Option::Some(vec![]))
-            .set_actors(::std::option::Option::Some(vec![]))
             .set_sessions(::std::option::Option::Some(vec![]))
             .build()
             .unwrap();
@@ -609,7 +576,7 @@ mod list_work_test {
                 .header("Content-Type", "application/json")
                 .status(200)
                 .body(::aws_smithy_types::body::SdkBody::from(
-                    "{\"asOf\":\"2026-11-24T12:00:00Z\",\"work\":[],\"actors\":[],\"sessions\":[]}",
+                    "{\"asOf\":\"2026-11-24T12:00:00Z\",\"work\":[],\"sessions\":[]}",
                 ))
                 .unwrap(),
         )
@@ -652,11 +619,6 @@ mod list_work_test {
             parsed.work,
             expected_output.work,
             "Unexpected value for `work`"
-        );
-        ::pretty_assertions::assert_eq!(
-            parsed.actors,
-            expected_output.actors,
-            "Unexpected value for `actors`"
         );
         ::pretty_assertions::assert_eq!(
             parsed.next_token,

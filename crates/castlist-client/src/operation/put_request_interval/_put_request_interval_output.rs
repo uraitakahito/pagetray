@@ -6,9 +6,6 @@
 pub struct PutRequestIntervalOutput {
     /// 送り手の id。
     pub id: ::std::string::String,
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub actor_id: ::std::string::String,
     /// 出し手。
     pub issuer: ::std::string::String,
     /// リクエストの時刻（ミリ秒まで）。
@@ -41,7 +38,7 @@ pub struct PutRequestIntervalOutput {
     pub clock_skew: bool,
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub status: i32,
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub session_id: ::std::option::Option<::std::string::String>,
 }
 impl PutRequestIntervalOutput {
@@ -49,12 +46,6 @@ impl PutRequestIntervalOutput {
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(&self) -> &str {
-        use std::ops::Deref;
-        self.actor_id.deref()
     }
     /// 出し手。
     pub fn issuer(&self) -> &str {
@@ -123,7 +114,7 @@ impl PutRequestIntervalOutput {
     pub fn status(&self) -> i32 {
         self.status
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn session_id(&self) -> ::std::option::Option<&str> {
         self.session_id.as_deref()
     }
@@ -143,7 +134,6 @@ impl PutRequestIntervalOutput {
 #[non_exhaustive]
 pub struct PutRequestIntervalOutputBuilder {
     pub(crate) id: ::std::option::Option<::std::string::String>,
-    pub(crate) actor_id: ::std::option::Option<::std::string::String>,
     pub(crate) issuer: ::std::option::Option<::std::string::String>,
     pub(crate) at: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) model: ::std::option::Option<::std::string::String>,
@@ -177,24 +167,6 @@ impl PutRequestIntervalOutputBuilder {
     /// 送り手の id。
     pub fn get_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.id
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    /// This field is required.
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
-        self.actor_id = ::std::option::Option::Some(input.into());
-        self
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-        self.actor_id = input;
-        self
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
-        &self.actor_id
     }
     /// 出し手。
     /// This field is required.
@@ -441,25 +413,24 @@ impl PutRequestIntervalOutputBuilder {
     pub fn get_status(&self) -> &::std::option::Option<i32> {
         &self.status
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     /// This field is required.
     pub fn session_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.session_id = ::std::option::Option::Some(input.into());
         self
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn set_session_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.session_id = input;
         self
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn get_session_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.session_id
     }
     /// Consumes the builder and constructs a [`PutRequestIntervalOutput`](crate::operation::put_request_interval::PutRequestIntervalOutput).
     /// This method will fail if any of the following fields are not set:
     /// - [`id`](crate::operation::put_request_interval::builders::PutRequestIntervalOutputBuilder::id)
-    /// - [`actor_id`](crate::operation::put_request_interval::builders::PutRequestIntervalOutputBuilder::actor_id)
     /// - [`issuer`](crate::operation::put_request_interval::builders::PutRequestIntervalOutputBuilder::issuer)
     /// - [`at`](crate::operation::put_request_interval::builders::PutRequestIntervalOutputBuilder::at)
     /// - [`model`](crate::operation::put_request_interval::builders::PutRequestIntervalOutputBuilder::model)
@@ -486,11 +457,6 @@ impl PutRequestIntervalOutputBuilder {
                 id: self.id
                     .ok_or_else(||
                         ::aws_smithy_types::error::operation::BuildError::missing_field("id", "id was not specified but it is required when building PutRequestIntervalOutput")
-                    )?
-                ,
-                actor_id: self.actor_id
-                    .ok_or_else(||
-                        ::aws_smithy_types::error::operation::BuildError::missing_field("actor_id", "actor_id was not specified but it is required when building PutRequestIntervalOutput")
                     )?
                 ,
                 issuer: self.issuer

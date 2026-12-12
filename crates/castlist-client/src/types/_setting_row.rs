@@ -6,9 +6,6 @@
 pub struct SettingRow {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub id: ::std::option::Option<::std::string::String>,
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
@@ -21,24 +18,15 @@ pub struct SettingRow {
     pub received_at: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
-    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
-    #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
-    pub actor_name: ::std::string::String,
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub session_id: ::std::option::Option<::std::string::String>,
-    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。actorName と同じ物
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
     pub session_name: ::std::option::Option<::std::string::String>,
 }
 impl SettingRow {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub fn id(&self) -> ::std::option::Option<&str> {
         self.id.as_deref()
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(&self) -> &str {
-        use std::ops::Deref;
-        self.actor_id.deref()
     }
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub fn model(&self) -> &str {
@@ -67,17 +55,11 @@ impl SettingRow {
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
     }
-    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
-    #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_name(&self) -> &str {
-        use std::ops::Deref;
-        self.actor_name.deref()
-    }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn session_id(&self) -> ::std::option::Option<&str> {
         self.session_id.as_deref()
     }
-    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。actorName と同じ物
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
     pub fn session_name(&self) -> ::std::option::Option<&str> {
         self.session_name.as_deref()
     }
@@ -96,14 +78,12 @@ impl SettingRow {
 #[non_exhaustive]
 pub struct SettingRowBuilder {
     pub(crate) id: ::std::option::Option<::std::string::String>,
-    pub(crate) actor_id: ::std::option::Option<::std::string::String>,
     pub(crate) model: ::std::option::Option<::std::string::String>,
     pub(crate) effort: ::std::option::Option<::std::string::String>,
     pub(crate) source: ::std::option::Option<::std::string::String>,
     pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) clock_skew: ::std::option::Option<bool>,
-    pub(crate) actor_name: ::std::option::Option<::std::string::String>,
     pub(crate) session_id: ::std::option::Option<::std::string::String>,
     pub(crate) session_name: ::std::option::Option<::std::string::String>,
 }
@@ -121,24 +101,6 @@ impl SettingRowBuilder {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub fn get_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.id
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    /// This field is required.
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
-        self.actor_id = ::std::option::Option::Some(input.into());
-        self
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn set_actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-        self.actor_id = input;
-        self
-    }
-    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
-    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn get_actor_id(&self) -> &::std::option::Option<::std::string::String> {
-        &self.actor_id
     }
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     /// This field is required.
@@ -236,64 +198,44 @@ impl SettingRowBuilder {
     pub fn get_clock_skew(&self) -> &::std::option::Option<bool> {
         &self.clock_skew
     }
-    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
-    /// This field is required.
-    #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor_name(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
-        self.actor_name = ::std::option::Option::Some(input.into());
-        self
-    }
-    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
-    #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn set_actor_name(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-        self.actor_name = input;
-        self
-    }
-    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
-    #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn get_actor_name(&self) -> &::std::option::Option<::std::string::String> {
-        &self.actor_name
-    }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     /// This field is required.
     pub fn session_id(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.session_id = ::std::option::Option::Some(input.into());
         self
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn set_session_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.session_id = input;
         self
     }
-    /// 行のセッションの id。actorId と同じ物
+    /// 行のセッションの id。
     pub fn get_session_id(&self) -> &::std::option::Option<::std::string::String> {
         &self.session_id
     }
-    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。actorName と同じ物
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
     /// This field is required.
     pub fn session_name(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.session_name = ::std::option::Option::Some(input.into());
         self
     }
-    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。actorName と同じ物
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
     pub fn set_session_name(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.session_name = input;
         self
     }
-    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。actorName と同じ物
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
     pub fn get_session_name(&self) -> &::std::option::Option<::std::string::String> {
         &self.session_name
     }
     /// Consumes the builder and constructs a [`SettingRow`](crate::types::SettingRow).
     /// This method will fail if any of the following fields are not set:
-    /// - [`actor_id`](crate::types::builders::SettingRowBuilder::actor_id)
     /// - [`model`](crate::types::builders::SettingRowBuilder::model)
     /// - [`effort`](crate::types::builders::SettingRowBuilder::effort)
     /// - [`source`](crate::types::builders::SettingRowBuilder::source)
     /// - [`sent_at`](crate::types::builders::SettingRowBuilder::sent_at)
     /// - [`received_at`](crate::types::builders::SettingRowBuilder::received_at)
     /// - [`clock_skew`](crate::types::builders::SettingRowBuilder::clock_skew)
-    /// - [`actor_name`](crate::types::builders::SettingRowBuilder::actor_name)
     pub fn build(
         self,
     ) -> ::std::result::Result<
@@ -302,12 +244,6 @@ impl SettingRowBuilder {
     > {
         ::std::result::Result::Ok(crate::types::SettingRow {
             id: self.id,
-            actor_id: self.actor_id.ok_or_else(|| {
-                ::aws_smithy_types::error::operation::BuildError::missing_field(
-                    "actor_id",
-                    "actor_id was not specified but it is required when building SettingRow",
-                )
-            })?,
             model: self.model.ok_or_else(|| {
                 ::aws_smithy_types::error::operation::BuildError::missing_field(
                     "model",
@@ -342,12 +278,6 @@ impl SettingRowBuilder {
                 ::aws_smithy_types::error::operation::BuildError::missing_field(
                     "clock_skew",
                     "clock_skew was not specified but it is required when building SettingRow",
-                )
-            })?,
-            actor_name: self.actor_name.ok_or_else(|| {
-                ::aws_smithy_types::error::operation::BuildError::missing_field(
-                    "actor_name",
-                    "actor_name was not specified but it is required when building SettingRow",
                 )
             })?,
             session_id: self.session_id,

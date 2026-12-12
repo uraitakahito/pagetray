@@ -5,9 +5,6 @@
 pub struct ListEventsInput {
     /// 出来事の種類。重ねれば、どれか。
     pub r#type: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    /// このセッションの出来事。
-    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
-    pub actor: ::std::option::Option<::std::string::String>,
     /// 受けた時刻の窓の始め（含む）。
     pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 受けた時刻の窓の終わり（含む）。
@@ -22,7 +19,7 @@ pub struct ListEventsInput {
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
-    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    /// このセッションの出来事。
     pub session: ::std::option::Option<::std::string::String>,
 }
 impl ListEventsInput {
@@ -31,11 +28,6 @@ impl ListEventsInput {
     /// If no value was sent for this field, a default will be set. If you want to determine if no value was sent, use `.r#type.is_none()`.
     pub fn r#type(&self) -> &[::std::string::String] {
         self.r#type.as_deref().unwrap_or_default()
-    }
-    /// このセッションの出来事。
-    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor(&self) -> ::std::option::Option<&str> {
-        self.actor.as_deref()
     }
     /// 受けた時刻の窓の始め（含む）。
     pub fn from(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
@@ -65,7 +57,7 @@ impl ListEventsInput {
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
-    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    /// このセッションの出来事。
     pub fn session(&self) -> ::std::option::Option<&str> {
         self.session.as_deref()
     }
@@ -84,7 +76,6 @@ impl ListEventsInput {
 #[non_exhaustive]
 pub struct ListEventsInputBuilder {
     pub(crate) r#type: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    pub(crate) actor: ::std::option::Option<::std::string::String>,
     pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
     pub(crate) reason: ::std::option::Option<::std::string::String>,
@@ -117,23 +108,6 @@ impl ListEventsInputBuilder {
     /// 出来事の種類。重ねれば、どれか。
     pub fn get_type(&self) -> &::std::option::Option<::std::vec::Vec<::std::string::String>> {
         &self.r#type
-    }
-    /// このセッションの出来事。
-    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn actor(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
-        self.actor = ::std::option::Option::Some(input.into());
-        self
-    }
-    /// このセッションの出来事。
-    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn set_actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-        self.actor = input;
-        self
-    }
-    /// このセッションの出来事。
-    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
-    pub fn get_actor(&self) -> &::std::option::Option<::std::string::String> {
-        &self.actor
     }
     /// 受けた時刻の窓の始め（含む）。
     pub fn from(mut self, input: ::aws_smithy_types::DateTime) -> Self {
@@ -233,17 +207,17 @@ impl ListEventsInputBuilder {
     pub fn get_next_token(&self) -> &::std::option::Option<::std::string::String> {
         &self.next_token
     }
-    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    /// このセッションの出来事。
     pub fn session(mut self, input: impl ::std::convert::Into<::std::string::String>) -> Self {
         self.session = ::std::option::Option::Some(input.into());
         self
     }
-    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    /// このセッションの出来事。
     pub fn set_session(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
         self.session = input;
         self
     }
-    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    /// このセッションの出来事。
     pub fn get_session(&self) -> &::std::option::Option<::std::string::String> {
         &self.session
     }
@@ -256,7 +230,6 @@ impl ListEventsInputBuilder {
     > {
         ::std::result::Result::Ok(crate::operation::list_events::ListEventsInput {
             r#type: self.r#type,
-            actor: self.actor,
             from: self.from,
             to: self.to,
             reason: self.reason,

@@ -7,17 +7,15 @@ impl super::Client {
     ///   - [`from(DateTime)`](crate::operation::list_work::builders::ListWorkFluentBuilder::from) / [`set_from(Option<DateTime>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::set_from):<br>required: **true**<br>起きた時刻（`occurredAt`）の窓の始め（含む）。<br>
     ///   - [`to(DateTime)`](crate::operation::list_work::builders::ListWorkFluentBuilder::to) / [`set_to(Option<DateTime>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::set_to):<br>required: **true**<br>起きた時刻（`occurredAt`）の窓の終わり（含まない）。`from` から 31 日まで。<br>
     ///   - [`label(impl Into<String>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::label) / [`set_label(Option<Vec::<String>>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::set_label):<br>required: **false**<br>ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。<br>
-    ///   - [`actor_id(impl Into<String>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::actor_id) / [`set_actor_id(Option<String>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::set_actor_id):<br>required: **false**<br>そのセッションの行。<br>
     ///   - [`kind(impl Into<String>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::kind) / [`set_kind(Option<String>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::set_kind):<br>required: **false**<br>その種類の行。<br>
     ///   - [`max_results(i32)`](crate::operation::list_work::builders::ListWorkFluentBuilder::max_results) / [`set_max_results(Option<i32>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::set_max_results):<br>required: **false**<br>1 頁の数（既定 100）。<br>
     ///   - [`next_token(impl Into<String>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::next_token) / [`set_next_token(Option<String>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::set_next_token):<br>required: **false**<br>前の答えの `nextToken`。<br>
-    ///   - [`session_id(impl Into<String>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::session_id) / [`set_session_id(Option<String>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::set_session_id):<br>required: **false**<br>そのセッションの行。actorId と両方あって値が違えば 400。<br>
+    ///   - [`session_id(impl Into<String>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::session_id) / [`set_session_id(Option<String>)`](crate::operation::list_work::builders::ListWorkFluentBuilder::set_session_id):<br>required: **false**<br>そのセッションの行。<br>
     /// - On success, responds with [`ListWorkOutput`](crate::operation::list_work::ListWorkOutput) with field(s):
     ///   - [`as_of(DateTime)`](crate::operation::list_work::ListWorkOutput::as_of): 読み始める前の castlist の時刻。
     ///   - [`work(Vec::<Work>)`](crate::operation::list_work::ListWorkOutput::work): 受けた順。
-    ///   - [`actors(Vec::<WorkActor>)`](crate::operation::list_work::ListWorkOutput::actors): この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
     ///   - [`next_token(Option<String>)`](crate::operation::list_work::ListWorkOutput::next_token): 次の頁の印。終わりなら無い。
-    ///   - [`sessions(Option<Vec::<WorkSession>>)`](crate::operation::list_work::ListWorkOutput::sessions): この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+    ///   - [`sessions(Option<Vec::<WorkSession>>)`](crate::operation::list_work::ListWorkOutput::sessions): この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
     /// - On failure, responds with [`SdkError<ListWorkError>`](crate::operation::list_work::ListWorkError)
     pub fn list_work(&self) -> crate::operation::list_work::builders::ListWorkFluentBuilder {
         crate::operation::list_work::builders::ListWorkFluentBuilder::new(self.handle.clone())

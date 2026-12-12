@@ -43,14 +43,14 @@ pub(crate) struct Handle {
 /// # Using the `Client`
 ///
 /// A client has a function for every operation that can be performed by the service.
-/// For example, the [`GetActor`](crate::operation::get_actor) operation has
-/// a [`Client::get_actor`], function which returns a builder for that operation.
+/// For example, the [`GetGraph`](crate::operation::get_graph) operation has
+/// a [`Client::get_graph`], function which returns a builder for that operation.
 /// The fluent builder ultimately has a `send()` function that returns an async future that
 /// returns a result, as illustrated below:
 ///
 /// ```rust,ignore
-/// let result = client.get_actor()
-///     .actor_id("example")
+/// let result = client.get_graph()
+///     .label("example")
 ///     .send()
 ///     .await;
 /// ```
@@ -117,7 +117,7 @@ impl Client {
 /// # let client: castlist_client::Client = unimplemented!();
 /// use ::http_1x::header::{HeaderName, HeaderValue};
 ///
-/// let result = client.get_actor()
+/// let result = client.get_graph()
 ///     .customize()
 ///     .mutate_request(|req| {
 ///         // Add `x-example-header` with value
@@ -133,15 +133,9 @@ impl Client {
 /// ```
 pub mod customize;
 
-mod get_actor;
-
-mod get_actor_setting_at;
-
 mod get_graph;
 
 mod get_health;
-
-mod get_lineage;
 
 mod get_request_interval_frame;
 
@@ -154,10 +148,6 @@ mod get_session_setting_at;
 mod get_timeline;
 
 mod get_tool_use_frame;
-
-mod list_actor_settings;
-
-mod list_actors;
 
 mod list_events;
 
@@ -183,10 +173,6 @@ mod put_usage;
 
 mod put_work;
 
-mod register_actor;
-
 mod register_session;
-
-mod resolve_actors;
 
 mod resolve_sessions;

@@ -11,14 +11,13 @@ impl super::Client {
     ///   - [`sent_at(DateTime)`](crate::operation::put_event::builders::PutEventFluentBuilder::sent_at) / [`set_sent_at(Option<DateTime>)`](crate::operation::put_event::builders::PutEventFluentBuilder::set_sent_at):<br>required: **true**<br>送り手の時刻。<br>
     /// - On success, responds with [`PutEventOutput`](crate::operation::put_event::PutEventOutput) with field(s):
     ///   - [`id(String)`](crate::operation::put_event::PutEventOutput::id): 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
-    ///   - [`actor_id(String)`](crate::operation::put_event::PutEventOutput::actor_id): セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     ///   - [`r#type(String)`](crate::operation::put_event::PutEventOutput::type): 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     ///   - [`detail(Document)`](crate::operation::put_event::PutEventOutput::detail): 送られた JSON の物と同じ中身（無ければ空の物）。鍵の順と字の並びは、送られた物と同じとは限らない。
     ///   - [`sent_at(DateTime)`](crate::operation::put_event::PutEventOutput::sent_at): 時刻（RFC 3339）。
     ///   - [`received_at(DateTime)`](crate::operation::put_event::PutEventOutput::received_at): 時刻（RFC 3339）。
     ///   - [`clock_skew(bool)`](crate::operation::put_event::PutEventOutput::clock_skew): (undocumented)
     ///   - [`status(i32)`](crate::operation::put_event::PutEventOutput::status): 新しく足せば 201、同じ id で同じ本文なら 200。
-    ///   - [`session_id(Option<String>)`](crate::operation::put_event::PutEventOutput::session_id): 行のセッションの id。actorId と同じ物
+    ///   - [`session_id(Option<String>)`](crate::operation::put_event::PutEventOutput::session_id): 行のセッションの id。
     /// - On failure, responds with [`SdkError<PutEventError>`](crate::operation::put_event::PutEventError)
     pub fn put_event(&self) -> crate::operation::put_event::builders::PutEventFluentBuilder {
         crate::operation::put_event::builders::PutEventFluentBuilder::new(self.handle.clone())
