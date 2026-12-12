@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: pagetray\n"
-"POT-Creation-Date: 2026-12-12T07:59:16+09:00\n"
+"POT-Creation-Date: 2026-12-12T18:39:31+09:00\n"
 "Last-Translator: pagetray contributors\n"
 "Language-Team: none\n"
 "Language: en\n"
@@ -719,10 +719,41 @@ msgstr ""
 "taken while the server is running."
 
 #: src/run.md
-msgid "'select count(*) from messages'    # 開けて、件数が合うか\n"
+msgid "~/pagetray-backups/pagetray-$(date +%Y%m%d-%H%M).db"
+msgstr "~/pagetray-backups/pagetray-$(date +%Y%m%d-%H%M).db"
+
+#: src/run.md
+msgid "\"$B\""
+msgstr "\"$B\""
+
+#: src/run.md
+msgid "\"$B\" 'select count(*) from messages'    # 開けて、件数が合うか\n"
 msgstr ""
-"'select count(*) from messages'    # does it open, and does the count "
+"\"$B\" 'select count(*) from messages'    # does it open, and does the count "
 "match?\n"
+
+#: src/run.md
+msgid ""
+"置き場は `~/pagetray-backups/`（無ければ本人だけが入れる 700 で作る）。file "
+"は `umask 077` で、作る時から本人だけが読める 600 にする（中身はメッセージの"
+"記録の本文）。CLI の `pagetray backup -o <file>` も、4.0.1 より後の版は file "
+"を作る時から 600 にする（4.0.1 までは umask のままの mode なので、`(umask "
+"077 && pagetray backup -o \"$B\")` と打つ）。CLI は folder を作らないので、先"
+"に上の `mkdir` を打つ。"
+msgstr ""
+"The backups go in `~/pagetray-backups/` (if it does not exist, create it as "
+"700, which only you can enter). With `umask 077`, each file is 600 from the "
+"moment it is created, readable only by you (it holds the text of the message "
+"records). The CLI's `pagetray backup -o <file>` also creates the file as 600 "
+"in versions after 4.0.1 (up to 4.0.1 it uses the mode the umask gives, so "
+"type `(umask 077 && pagetray backup -o \"$B\")`). The CLI does not create "
+"the folder, so run the `mkdir` above first."
+
+#: src/run.md
+msgid "名に日時を入れるのは、写しを取り直した時に前の物を上書きしないため。"
+msgstr ""
+"The date and time are in the name so that taking a new backup does not "
+"overwrite an earlier one."
 
 #: src/run.md
 msgid ""
@@ -1322,6 +1353,14 @@ msgstr ""
 #: src/cli.md
 msgid "# まだ届いていない、tpm 宛ての記録\n"
 msgstr "# records addressed to tpm that have not been delivered yet\n"
+
+#: src/cli.md
+msgid ""
+"# 600 で作る（4.0.1 より後の版は umask 077 が無くても）。置き場は run.md の"
+"「DB の写しを取る」\n"
+msgstr ""
+"# created as 600 (versions after 4.0.1 do so even without umask 077). For "
+"the folder, see \"Back up the DB\" in run.md\n"
 
 #: src/cli.md
 msgid "DB の写し（`backup`）"

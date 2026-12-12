@@ -3,6 +3,7 @@
 mod common;
 
 use common::{Server, closed_url, run_with};
+use std::os::unix::fs::PermissionsExt;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -154,6 +155,11 @@ fn leftovers(name: &str) -> Vec<std::path::PathBuf> {
         .collect()
 }
 
+/// file の mode の下 9 bit。
+fn mode(file: &std::path::Path) -> u32 {
+    std::fs::metadata(file).unwrap().permissions().mode() & 0o777
+}
+
 #[test]
 fn backup_writes_a_sqlite_file_and_leaves_no_partial_file() {
     let s = Server::start();
@@ -167,6 +173,13 @@ fn backup_writes_a_sqlite_file_and_leaves_no_partial_file() {
         ran.stdout,
         format!("写した: {}（{} bytes）\n", file.display(), bytes.len())
     );
+    // 写しは作る時から持ち主だけが読める（t-9z75）。
+    assert_eq!(mode(&file), 0o600);
+    // 前からある 644 の file に書いても、600 の新しい file に替わる。
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644)).unwrap();
+    let ran = s.run(&["backup", "-o", file.to_str().unwrap()]);
+    assert_eq!(ran.code, 0, "{}", ran.stderr);
+    assert_eq!(mode(&file), 0o600);
     std::fs::remove_file(&file).unwrap();
 
     // 書けない先。

@@ -16,6 +16,7 @@ use client::{Failure, REFUSED, Route, Store, TIMEOUT};
 use i18n::{text, text_with};
 use serde_json::json;
 use std::io::{Read, Write};
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -200,7 +201,15 @@ async fn backup(store: &Store, args: &BackupArgs) -> Result<Vec<u8>, Failure> {
         )
     };
     let written = async {
-        let mut file = std::fs::File::create(&partial).map_err(cannot_write)?;
+        // 写しには本文がみな入るので、作る時から持ち主だけが読める 600 にする（後から chmod しない。t-9z75）。
+        // 同じ名の書きかけ（落ちた前の回の残り）は消してから create_new で作る（開き直すと前の mode のまま）。
+        let _ = std::fs::remove_file(&partial);
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&partial)
+            .map_err(cannot_write)?;
         let mut size: u64 = 0;
         while let Some(chunk) = reply.chunk_within(TIMEOUT).await? {
             file.write_all(&chunk).map_err(cannot_write)?;
