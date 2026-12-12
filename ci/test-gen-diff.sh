@@ -29,6 +29,8 @@ gen_script=ci/gen.sh
 castlist_tag_down='s/\nCASTLIST_TAG=v\K[0-9.]+\n/0.0.1\n/'
 # 参照される形（SessionSummary の kind の型）の中身を替える（字の比べだけを見る。替え方は何でもよい）。
 common_kind_pattern='s/(\n\@pattern\("\^\(ai\|human)(\)\$"\)\nstring SessionKind\n)/$1|robot$2/'
+# 参照される形の trait の行と形の行の間に空の行を入れる（中身は替えない。trait を拾い、空の行では止めないかを見る。t-4qug）。
+common_kind_blank='s/(\n\@pattern\("\^\(ai\|human\)\$"\)\n)(string SessionKind\n)/$1\n$2/'
 
 ng() {
   echo "NG: $*" >&2
@@ -117,6 +119,7 @@ run_case "ai.common の項目を並べ替える" "$common_reorder" "" 1 ChangedM
 run_case "CASTLIST_TAG を上げ、ai.castlist の項目の型を替える" "$castlist_change_type" "" 0 "置き換えて比べる" "$castlist_model" "$castlist_tag_down" "$gen_script"
 run_case "CASTLIST_TAG を上げ、use する ai.common の形の中身を替える" "$common_reorder" "" 1 "ai.common#SessionSummary" "$common_model" "$castlist_tag_down" "$gen_script"
 run_case "CASTLIST_TAG を上げ、use する形が参照する ai.common の形の中身を替える" "$common_kind_pattern" "" 1 "ai.common#SessionKind" "$common_model" "$castlist_tag_down" "$gen_script"
+run_case "CASTLIST_TAG を上げ、use する形が参照する ai.common の形の trait の後に空の行を入れる" "$common_kind_blank" "" 0 "置き換えて比べる" "$common_model" "$castlist_tag_down" "$gen_script"
 echo "ci/gen.sh --diff は、壊す変わり 3 つを止め、変えない定義と版の大きい数を上げた壊す変わりを通し、小さい数だけを上げた壊す変わりを止めた"
 echo "castlist から取った定義は、ai.castlist の項目の並べ替えだけを通し、ai.castlist の型の替えと ai.common の並べ替えを止めた"
-echo "CASTLIST_TAG を上げた時は、castlist の定義の差を比べず、use する ai.common の形（と参照する形）の中身の替わりを止めた"
+echo "CASTLIST_TAG を上げた時は、castlist の定義の差を比べず、use する ai.common の形（と参照する形）の中身の替わりを止め、trait の後の空の行では止めなかった"
