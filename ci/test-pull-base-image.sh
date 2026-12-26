@@ -33,6 +33,7 @@ m=mirror.gcr.io/library/rust@$d
 g=ghcr.io/example/b@sha256:$(printf 'b%.0s' $(seq 1 64))
 printf '# FROM public.ecr.aws/docker/library/old@sha256:%s\nFROM %s AS build\nRUN true\nFROM build AS again\nFROM scratch\nCOPY --from=build / /\n' "$(printf 'c%.0s' $(seq 1 64))" "$a" >"$work/Containerfile"
 printf 'FROM --platform=linux/arm64 %s\n' "$g" >"$work/ghcr"
+printf 'FROM %s AS build\nFROM %s\n' "$a" "$g" >"$work/two"
 printf 'FROM scratch\n' >"$work/none"
 printf 'FROM public.ecr.aws/docker/library/rust:1-alpine AS build\n' >"$work/nodigest"
 
@@ -111,6 +112,11 @@ $eof" - "$work/Containerfile" "$work/args.txt"
 total=3 expect "予備の無い置き場は、長さを使い切れば落ちる" 1 3 "予備の置き場の無い image" "$eof
 $eof
 $eof" - "$work/ghcr" "$work/args.txt"
+# 長さは FROM の image みなで分け合う。1 つ目を取るのに長さ（3 秒）を使い切ったら、2 つ目は 1 度落ちたら取り直さない。
+total=3 expect "長さは image みなで分け合い、使い切った後の image は取り直さない" 1 4 "予備の置き場の無い image" "$eof
+$eof
+ok
+$eof" - "$work/two" "$work/args.txt"
 expect "login が断られたら、すぐ落ちる" 1 1 "login を断った" "unauthorized: incorrect username or password" - "$work/Containerfile" "$work/args.txt"
 expect "digest の物が無ければ、すぐ落ちる" 1 1 "::error::" "Error response from daemon: manifest unknown" - "$work/Containerfile" "$work/args.txt"
 expect "予備に digest の物が無ければ、予備が持っていないと分けて出し、すぐ落ちる" 1 2 "::error::予備の $m が、この digest を持っていない" "$limit
